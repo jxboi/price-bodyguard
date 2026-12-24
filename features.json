@@ -86,7 +86,7 @@
       "A Friday 8pm plan nudges on Friday, names 8 and says around $8",
       "With no plan set, no nudge appears"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "got-it",
