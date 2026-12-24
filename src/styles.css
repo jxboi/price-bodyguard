@@ -519,8 +519,26 @@ button:focus-visible {
   white-space: nowrap;
 }
 
-.area-option[aria-current] {
+/* A thin and a bold copy of the name in one place, as wide as the bold one, so that the
+   bold can fade from one area to the next and nothing beside it moves. */
+.area-name {
+  display: grid;
+}
+
+.area-name > *,
+.area-name::after {
+  grid-area: 1 / 1;
+  transition: opacity var(--glide);
+}
+
+.area-name::after {
+  content: attr(data-name) / '';
   font-weight: 600;
+}
+
+.area-option[aria-current] .area-name > *,
+.area-option:not([aria-current]) .area-name::after {
+  opacity: 0;
 }
 
 /* Fades from one area to the next. */
@@ -537,7 +555,6 @@ button:focus-visible {
 
 .area-range {
   margin-left: auto;
-  font-weight: 400;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }

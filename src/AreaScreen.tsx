@@ -30,7 +30,9 @@ export function AreaScreen({ area, time, heading, onBack, onPick }: Props) {
               aria-current={option === area ? 'true' : undefined}
               onClick={() => onPick(option)}
             >
-              <span>{option}</span>
+              <span className="area-name" data-name={option}>
+                <span>{option}</span>
+              </span>
               <CheckIcon />
               <span className="area-range">
                 <CrossFade text={formatRange(feeRange(option, clockDay(time), clockHour(time)))} />

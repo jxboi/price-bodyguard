@@ -217,3 +217,67 @@ test('with less motion it only fades', async ({ page }) => {
   expect(animated).toContain('opacity')
   expect(animated.filter((property) => !['opacity', 'visibility', 'color', 'background-color'].includes(property))).toEqual([])
 })
+
+/** Does something and follows the list of areas on every frame, from its left edge, to well past the change. */
+async function followList(page: Page, act: () => void) {
+  return page.evaluate(async (act) => {
+    const frames: { checks: number[]; names: number[][]; thin: number[]; bold: number[]; right: number[] }[] = []
+    new Function(`(${act})()`)()
+    const start = performance.now()
+    while (performance.now() - start < 700) {
+      await new Promise(requestAnimationFrame)
+      const list = document.querySelector('.areas')!.getBoundingClientRect()
+      const each = <T>(selector: string, read: (element: Element) => T) =>
+        [...document.querySelectorAll(`.areas ${selector}`)].map(read)
+      // The text itself, because its element can be wider.
+      const text = (element: Element) => {
+        const range = document.createRange()
+        range.selectNodeContents(element)
+        return range.getBoundingClientRect()
+      }
+      frames.push({
+        checks: each('.check-icon', (icon) => icon.getBoundingClientRect().left - list.left),
+        names: each('.area-name > span', (name) => [text(name).left - list.left, text(name).right - list.left]),
+        thin: each('.area-name > span', (name) => Number(getComputedStyle(name).opacity)),
+        bold: each('.area-name', (name) => Number(getComputedStyle(name, '::after').opacity)),
+        right: each('.area-range .cross-fade > *', (fee) => list.right - text(fee).right),
+      })
+    }
+    return frames
+  }, String(act))
+}
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`the bold fades from one area to the other and nothing moves, with motion set to ${reducedMotion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion })
+    await area(page).tap()
+    await settle(page)
+    const frames = await followList(page, () => document.querySelectorAll<HTMLElement>('.area-option')[1].click())
+    const end = frames.at(-1)!
+    // Jurong East is the second in the list and Tampines the last.
+    expect(end.bold).toEqual([0, 1, 0, 0, 0])
+    expect(end.thin).toEqual([1, 0, 1, 1, 1])
+    for (const row of [1, 4]) {
+      for (const weight of ['thin', 'bold'] as const) {
+        const between = frames.filter((frame) => frame[weight][row] > 0.05 && frame[weight][row] < 0.95)
+        expect(between.length).toBeGreaterThan(2)
+      }
+    }
+    for (const { checks, names } of frames) {
+      checks.forEach((left, row) => expect(left).toBeCloseTo(end.checks[row], 1))
+      names.flat().forEach((side, index) => expect(side).toBeCloseTo(end.names.flat()[index], 1))
+    }
+  })
+
+  test(`fees stay on the right edge as the hour turns, with motion set to ${reducedMotion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion })
+    await area(page).tap()
+    await settle(page)
+    // From 4pm to 10pm, so that fees get longer and shorter.
+    for (let hour = 0; hour < 6; hour++) {
+      const frames = await followList(page, () => document.querySelectorAll<HTMLElement>('.test-clock button')[1].click())
+      expect(frames.filter(({ right }) => right.length > 5).length).toBeGreaterThan(2)
+      for (const { right } of frames) for (const gap of right) expect(Math.abs(gap)).toBeLessThan(0.5)
+    }
+  })
+}
