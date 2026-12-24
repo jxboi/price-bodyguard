@@ -45,6 +45,7 @@ Font: the phone's system font, with Inter as the fallback.
 - **Opening button, once the evening's nudge time, 5pm, has come:** "Nudge me next time".
 - **Line above the opening button:** "Eating later? I'll remind you in time."
 - **The same line, when a plan is set:** "Thursday 7pm. I'll nudge you at 5pm.", or "Thursday 10pm. I'll nudge you then." when waiting is fine.
+- **The same line, while a reminder is on its way:** "I'll nudge you again at 5:15pm."
 - **Plan screen, when today's nudge time has gone:** "I'll nudge you at 5pm next Thursday."
 - **Plan button:** "Nudge me", with a thin outline bell.
 - **Nudge:** "Hey, dinner at 7 tonight, right? Delivery's about to get expensive. Order by 5:30 and you'll save around $9." Buttons: "Remind in 15 min" and "Got it".

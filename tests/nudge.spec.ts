@@ -78,15 +78,6 @@ test('a new plan takes the place of the old one', async ({ page }) => {
   await expect(lockScreen(page)).toBeHidden()
 })
 
-test('"Remind in 15 min" leaves the nudge for the app', async ({ page }) => {
-  await setPlan(page)
-  await skipTo(page, 5)
-  await page.getByRole('button', { name: 'Remind in 15 min' }).tap()
-  await expect(lockScreen(page)).toBeHidden()
-  await expect(mainButton(page)).toBeFocused()
-  await expect(actionLabel(page)).toHaveText("Eating later? I'll remind you in time.")
-})
-
 test('an unanswered nudge ages, then leaves once 5:30 has passed', async ({ page }) => {
   await setPlan(page)
   await skipTo(page, 5)

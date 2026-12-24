@@ -657,30 +657,53 @@ button:focus-visible {
 .nudge-reply {
   position: absolute;
   inset: 0 0 auto;
+  opacity: 0;
   transition: opacity var(--glide);
 }
 
+.answered .nudge-reply {
+  opacity: 1;
+}
+
 @starting-style {
-  .nudge-reply {
+  .answered .nudge-reply {
     opacity: 0;
   }
 }
 
 .nudge-buttons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
   border-top: 1px solid #d9dfe6;
 }
 
 .nudge-buttons button {
+  flex: 1 1 0;
+  min-width: 0;
   height: 50px;
   font-size: 16px;
   font-weight: 500;
   white-space: nowrap;
 }
 
-.nudge-buttons button + button {
-  border-left: 1px solid #d9dfe6;
+.nudge-buttons .remind {
+  overflow: clip;
+  border-right: 1px solid #d9dfe6;
+  transition:
+    flex-grow var(--glide),
+    opacity var(--glide);
+}
+
+/* Once a reminder would come too late, "Got it" glides over to fill the row. */
+.nudge-buttons .too-late {
+  flex-grow: 0;
+  border-right-width: 0;
+  visibility: hidden;
+  opacity: 0;
+  /* Stays visible until it has faded. */
+  transition:
+    flex-grow var(--glide),
+    opacity var(--glide),
+    visibility 0s 250ms;
 }
 
 .nudge-buttons .got-it {
@@ -748,6 +771,10 @@ button:focus-visible {
   .nudge-words,
   .nudge-answers {
     transition: none;
+  }
+
+  .nudge-buttons .remind {
+    transition: opacity var(--glide);
   }
 
   .day-marker-layer {

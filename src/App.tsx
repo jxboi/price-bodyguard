@@ -1,10 +1,10 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { clockDay, clockHour, clockStart, type ClockTime } from './clock'
+import { clockDay, clockHour, clockStart, minutesPerDay, type ClockTime } from './clock'
 import { LockScreen } from './LockScreen'
-import { gotItReply, isNudging, replyDuration } from './nudge'
+import { currentNudge, gotItReply, remindLater, reminderPromise, remindReply, replyDuration, type Reminder } from './nudge'
 import { OpeningScreen } from './OpeningScreen'
-import { activatePlan, planReminder, type ActivePlan } from './plan'
+import { activatePlan, planReminder, type ActivePlan, type Plan } from './plan'
 import { PlanScreen } from './PlanScreen'
 import { TestClock } from './TestClock'
 
@@ -18,7 +18,10 @@ export function App() {
   const [planOpen, setPlanOpen] = useState(false)
   const [time, setTime] = useState(clockStart)
   const [plan, setPlan] = useState<ActivePlan>()
-  const nudging = plan !== undefined && isNudging(plan, time)
+  // Kept apart from the plan, so planning another day does not lose a promised reminder.
+  const [reminder, setReminder] = useState<Reminder>()
+  const nudge = currentNudge(plan, reminder, time)
+  const nudging = nudge !== undefined
   // What the app says back once the nudge is answered, for a moment.
   const [reply, setReply] = useState<string>()
   const locked = nudging || reply !== undefined
@@ -49,18 +52,35 @@ export function App() {
     // Someone who has moved on to the test control keeps their place there.
     const focus = document.activeElement
     const focusMoves = focus === document.body || lockScreen.current!.contains(focus)
-    flushSync(() => {
-      setPlan(undefined)
-      setReply(undefined)
-    })
+    flushSync(() => setReply(undefined))
     const lastPlace = planOpen ? planHeading : planButton
     if (focusMoves) lastPlace.current!.focus({ preventScroll: true })
   }
 
-  // The plan ends at once, so it can never nudge twice, even if the clock is skipped mid-reply.
+  // What was answered ends at once, so it can never come twice, even if the clock is skipped mid-reply.
   const gotIt = () => {
-    setPlan(undefined)
+    if (nudge?.kind === 'reminder') setReminder(undefined)
+    else setPlan(undefined)
     setReply(gotItReply)
+  }
+  const remind = () => {
+    const next = remindLater(plan!, time)
+    setPlan(undefined)
+    setReminder(next)
+    setReply(remindReply(next))
+  }
+
+  const startPlan = (picked: Plan) => {
+    const next = activatePlan(picked, time)
+    setPlan(next)
+    // A new time for tonight takes the place of the dinner the reminder was about.
+    if (reminder && next.nudgeAt - reminder.at < minutesPerDay / 2) setReminder(undefined)
+  }
+
+  // The newest promise, so that setting a plan always shows that it worked.
+  const promise = () => {
+    if (plan && time < plan.nudgeAt) return planReminder(plan, time)
+    if (reminder && time < reminder.at) return reminderPromise(reminder)
   }
 
   const leaveAfterReply = useEffectEvent(unlock)
@@ -85,7 +105,7 @@ export function App() {
             <OpeningScreen
               today={clockDay(time)}
               hour={clockHour(time)}
-              reminder={plan && time < plan.nudgeAt ? planReminder(plan, time) : undefined}
+              reminder={promise()}
               planButton={planButton}
               onPlan={openPlan}
             />
@@ -96,7 +116,7 @@ export function App() {
               heading={planHeading}
               onBack={closePlan}
               onSet={(picked) => {
-                setPlan(activatePlan(picked, time))
+                startPlan(picked)
                 closePlan()
               }}
             />
@@ -104,10 +124,10 @@ export function App() {
         </div>
         <LockScreen
           ref={lockScreen}
-          plan={nudging ? plan : undefined}
+          nudge={nudge}
           reply={reply}
           time={time}
-          onRemind={unlock}
+          onRemind={remind}
           onGotIt={gotIt}
         />
       </main>

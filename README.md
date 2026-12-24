@@ -23,6 +23,8 @@ The app runs on a simulated clock that starts on Thursday 24 December at 4pm. Us
 
 Tap "Nudge me before it climbs", then "Nudge me", and skip to 5pm. The nudge appears on a simulated lock screen. Tap "Got it" and it replies, then the app comes back after 3 seconds.
 
+Tap "Remind in 15 min" instead and skip 15 minutes to see the reminder at 5:15. Skipping straight to 6pm passes it by.
+
 ## Test it
 
 ```sh

@@ -2,6 +2,10 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: "Remind in 15 min" is only offered while the reminder would still come before 5:30. On a nudge left unanswered until 5:15 it folds away and "Got it" fills the row, because "15 minutes left before the fee climbs" would be untrue at 5:30.
+- 2026-12-24: After "Sure. Back at 5:15." the app comes back, as it does after "Got it", and the grey line above the button says "I'll nudge you again at 5:15pm." until then. The user needs a sign that the reminder is still coming, and the line leaves out the day because it is always tonight.
+- 2026-12-24: Planning another day keeps a reminder that is on its way, because the app has promised it. A new time for tonight takes its place, because the dinner it was about has changed.
+- 2026-12-24: A reminder nobody answers leaves after 5:30, like the first nudge. Skipping the clock straight from 5pm to 6pm passes it by, as a phone left alone would.
 - 2026-12-24: The main button changes to "Nudge me next time" at 5pm, not 6pm. The nudge comes at 5pm, so from then on a plan for that evening's climb is for next week, and offering to beat the climb would be untrue. This replaces the timing in the older line about that button.
 - 2026-12-24: The reply to "Got it" takes the message's place on the same nudge, the buttons fold away, and after 3 seconds the app comes back by itself. That is long enough to read one short line and asks for no extra tap. Skipping the clock ends it sooner. "Remind in 15 min" still just closes the nudge until the `remind` feature.
 - 2026-12-24: Once today's nudge time has come, a plan for today is for the same day next week, and the plan screen says "I'll nudge you at 5pm next Thursday." A nudge for a time already gone would be a false promise, and the opening screen already says what to do about tonight. The words are in `src/plan.ts`.
