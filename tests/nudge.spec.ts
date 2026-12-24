@@ -172,3 +172,48 @@ test('the line about a set plan stays on one line for every day and time', async
     expect(right).toBeLessThanOrEqual(page.viewportSize()!.width - 24)
   }
 })
+
+test('the line between the buttons moves and fades with the button that folds away', async ({ page }) => {
+  await setPlan(page)
+  await skip(page, 'to 5pm')
+  await page.waitForTimeout(400)
+  const remind = page.locator('.remind')
+  const fullWidth = (await remind.boundingBox())!.width
+
+  /** How much darker the button's right edge is than the nudge around it. */
+  const lineStrength = async () => {
+    const box = (await remind.boundingBox())!
+    // The top of the button, clear of both labels.
+    const clip = { x: Math.round(box.x + box.width) - 3, y: Math.round(box.y) + 4, width: 6, height: 1 }
+    const picture = (await page.screenshot({ clip, scale: 'css' })).toString('base64')
+    return page.evaluate(async (picture) => {
+      const image = new Image()
+      image.src = `data:image/png;base64,${picture}`
+      await image.decode()
+      const canvas = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+      canvas.drawImage(image, 0, 0)
+      const reds = canvas.getImageData(0, 0, image.width, 1).data.filter((_, index) => index % 4 === 0)
+      return Math.max(...reds) - Math.min(...reds)
+    }, picture)
+  }
+  const strengths = [await lineStrength()]
+  expect(strengths[0]).toBeGreaterThan(20)
+
+  // Folds it away with the change held still, then looks at a few moments of it.
+  await page.getByRole('button', { name: 'Skip 15 min' }).evaluate((button: HTMLElement) => {
+    button.click()
+    return Promise.resolve().then(() => {
+      for (const change of document.querySelector('.nudge-buttons')!.getAnimations({ subtree: true })) change.pause()
+    })
+  })
+  for (const time of [30, 80]) {
+    await page.locator('.nudge-buttons').evaluate((buttons, time) => {
+      for (const change of buttons.getAnimations({ subtree: true })) change.currentTime = time
+    }, time)
+    expect((await remind.boundingBox())!.width).toBeLessThan(fullWidth - 10)
+    strengths.push(await lineStrength())
+  }
+  expect(strengths[1]).toBeLessThan(strengths[0])
+  expect(strengths[2]).toBeLessThan(strengths[1])
+  expect(strengths[2]).toBeGreaterThan(3)
+})

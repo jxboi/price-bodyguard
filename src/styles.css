@@ -689,16 +689,24 @@ button:focus-visible {
 
 .nudge-buttons .remind {
   overflow: clip;
-  border-right: 1px solid #d9dfe6;
   transition:
     flex-grow var(--glide),
     opacity var(--glide);
 }
 
+/* The line between the buttons. It takes no width of its own, so it moves with the
+   edge of "Got it" and fades with the label when this button folds away. */
+.nudge-buttons .remind::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 1px;
+  background: #d9dfe6;
+}
+
 /* Once a reminder would come too late, "Got it" glides over to fill the row. */
 .nudge-buttons .too-late {
   flex-grow: 0;
-  border-right-width: 0;
   visibility: hidden;
   opacity: 0;
   /* Stays visible until it has faded. */
@@ -728,6 +736,11 @@ button:focus-visible {
   inset: 3px;
   border: 2px solid;
   border-radius: 6px;
+}
+
+/* As far from the line between the buttons as from the nudge's edge. */
+.nudge-buttons .remind::after {
+  right: 4px;
 }
 
 .nudge-buttons button:first-child::after,
