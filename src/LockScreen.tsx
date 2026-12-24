@@ -1,25 +1,35 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState, type Ref } from 'react'
 import { clockFace, formatDate, type ClockTime } from './clock'
 import { CrossFade } from './CrossFade'
 import { nudgeAge, nudgeMessage } from './nudge'
 import type { ActivePlan } from './plan'
 
 type Props = {
-  /** The plan to nudge about. Empty when there is nothing to say, which hides the screen. */
+  ref: Ref<HTMLElement>
+  /** The plan to nudge about. With no plan and no reply there is nothing to say, which hides the screen. */
   plan?: ActivePlan
+  /** The answer to the button just pressed. It takes the place of the message. */
+  reply?: string
   time: ClockTime
   onRemind: () => void
   onGotIt: () => void
 }
 
 /** A stand-in for the phone's lock screen, where a real nudge would arrive. */
-export function LockScreen({ plan, time, onRemind, onGotIt }: Props) {
+export function LockScreen({ ref, plan, reply, time, onRemind, onGotIt }: Props) {
   // What it last showed stays on it while it fades away.
-  const [shown, setShown] = useState<{ plan: ActivePlan; time: ClockTime }>()
+  const [shown, setShown] = useState<{ plan: ActivePlan; time: ClockTime; reply?: string }>()
   if (plan && (plan !== shown?.plan || time !== shown.time)) setShown({ plan, time })
+  if (reply && shown && reply !== shown.reply) setShown({ ...shown, reply })
+
+  // The button that was pressed goes away, so focus waits on the nudge itself.
+  const nudge = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (reply) nudge.current!.focus({ preventScroll: true })
+  }, [reply])
 
   return (
-    <section className="lock-screen" aria-label="Lock screen" inert={!plan}>
+    <section className="lock-screen" aria-label="Lock screen" ref={ref} inert={!plan && !reply}>
       <Skyline />
       {shown && (
         <>
@@ -27,22 +37,35 @@ export function LockScreen({ plan, time, onRemind, onGotIt }: Props) {
           <p className="lock-time">
             <CrossFade text={clockFace(shown.time)} />
           </p>
-          <div className="nudge">
+          <div
+            // Each plan's nudge starts afresh, not from the reply to the last one.
+            key={shown.plan.nudgeAt}
+            className={shown.reply ? 'nudge answered' : 'nudge'}
+            ref={nudge}
+            tabIndex={-1}
+          >
             <div className="nudge-body" role="alert">
               <img className="nudge-icon" src="/icon.svg" alt="" />
               <h2 className="nudge-app">Price bodyguard</h2>
               <span className="nudge-age">
                 <CrossFade text={nudgeAge(shown.plan, shown.time)} />
               </span>
-              <p className="nudge-message">{nudgeMessage(shown.plan)}</p>
+              <div className="nudge-words">
+                <p className="nudge-message" aria-hidden={shown.reply !== undefined}>
+                  {nudgeMessage(shown.plan)}
+                </p>
+                {shown.reply && <p className="nudge-reply">{shown.reply}</p>}
+              </div>
             </div>
-            <div className="nudge-buttons">
-              <button type="button" onClick={onRemind}>
-                Remind in 15 min
-              </button>
-              <button className="got-it" type="button" onClick={onGotIt}>
-                Got it
-              </button>
+            <div className="nudge-answers" inert={shown.reply !== undefined}>
+              <div className="nudge-buttons">
+                <button type="button" onClick={onRemind}>
+                  Remind in 15 min
+                </button>
+                <button className="got-it" type="button" onClick={onGotIt}>
+                  Got it
+                </button>
+              </div>
             </div>
           </div>
         </>

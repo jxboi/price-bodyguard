@@ -8,7 +8,7 @@ export type Plan = { day: Day; hour: Hour }
 export const mealHours = hours.filter((hour) => hour >= 17)
 
 /** Early nudges come at 5pm, before fees climb. */
-const earlyHour: Hour = 17
+export const earlyHour: Hour = 17
 
 /** What ordering at 5pm saves compared with the chosen hour, in dollars. */
 export function saving({ day, hour }: Plan): number {

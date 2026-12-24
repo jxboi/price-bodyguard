@@ -42,7 +42,7 @@ Font: the phone's system font, with Inter as the fallback.
 - **Opening screen, when it gets cheaper later:** "Worth waiting. Drops around 9pm."
 - **Opening screen, when no change is coming:** "Good time to order."
 - **Opening button:** "Nudge me before it climbs", with no icon.
-- **Opening button, once the evening's climb has come:** "Nudge me next time".
+- **Opening button, once the evening's nudge time, 5pm, has come:** "Nudge me next time".
 - **Line above the opening button:** "Eating later? I'll remind you in time."
 - **The same line, when a plan is set:** "Thursday 7pm. I'll nudge you at 5pm.", or "Thursday 10pm. I'll nudge you then." when waiting is fine.
 - **Plan screen, when today's nudge time has gone:** "I'll nudge you at 5pm next Thursday."

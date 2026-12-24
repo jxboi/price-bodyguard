@@ -13,6 +13,12 @@ export function isNudging(plan: ActivePlan, now: ClockTime): boolean {
   return isWorthOrderingEarly(plan) && now >= plan.nudgeAt && now <= plan.nudgeAt + timeToOrder
 }
 
+/** What the app says after "Got it". */
+export const gotItReply = 'Nice. Enjoy your dinner.'
+
+/** How long a reply stays before the app comes back, in milliseconds: time to read one short line. */
+export const replyDuration = 3000
+
 export function nudgeMessage(plan: ActivePlan): string {
   const orderBy = clockFace(plan.nudgeAt + timeToOrder)
   return `Hey, dinner at ${plan.hour - 12} tonight, right? Delivery's about to get expensive. Order by ${orderBy} and you'll save around $${saving(plan)}.`

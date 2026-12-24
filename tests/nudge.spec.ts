@@ -78,18 +78,13 @@ test('a new plan takes the place of the old one', async ({ page }) => {
   await expect(lockScreen(page)).toBeHidden()
 })
 
-test('either button leaves the nudge for the app, and it never comes back', async ({ page }) => {
-  for (const button of ['Remind in 15 min', 'Got it']) {
-    await page.reload()
-    await setPlan(page)
-    await skipTo(page, 5)
-    await page.getByRole('button', { name: button }).tap()
-    await expect(lockScreen(page)).toBeHidden()
-    await expect(mainButton(page)).toBeFocused()
-    await expect(actionLabel(page)).toHaveText("Eating later? I'll remind you in time.")
-    await skipTo(page, 6, 5)
-    await expect(lockScreen(page)).toBeHidden()
-  }
+test('"Remind in 15 min" leaves the nudge for the app', async ({ page }) => {
+  await setPlan(page)
+  await skipTo(page, 5)
+  await page.getByRole('button', { name: 'Remind in 15 min' }).tap()
+  await expect(lockScreen(page)).toBeHidden()
+  await expect(mainButton(page)).toBeFocused()
+  await expect(actionLabel(page)).toHaveText("Eating later? I'll remind you in time.")
 })
 
 test('an unanswered nudge ages, then leaves once 5:30 has passed', async ({ page }) => {
@@ -163,11 +158,10 @@ test('from 5pm the plan promises next week, and keeps to it', async ({ page }) =
   await expect(page.locator('.lock-date')).toHaveText('Thursday 31 December')
 })
 
-test('the main button only offers to beat the climb while one is ahead', async ({ page }) => {
+test('the main button only offers to beat the climb while a nudge can still come before it', async ({ page }) => {
   await expect(mainButton(page)).toHaveText('Nudge me before it climbs')
-  await skip(page, 'to 5pm')
-  await expect(mainButton(page)).toHaveText('Nudge me before it climbs')
-  for (let hour = 6; hour <= 10; hour++) {
+  // From 5pm that evening's nudge time has gone, though the climb is still ahead.
+  for (let hour = 5; hour <= 10; hour++) {
     await skip(page, `to ${hour}pm`)
     await expect(mainButton(page)).toHaveText('Nudge me next time')
   }

@@ -21,7 +21,7 @@ The app runs on a simulated clock that starts on Thursday 24 December at 4pm. Us
 
 ### See the nudge
 
-Tap "Nudge me before it climbs", then "Nudge me", and skip to 5pm. The nudge appears on a simulated lock screen.
+Tap "Nudge me before it climbs", then "Nudge me", and skip to 5pm. The nudge appears on a simulated lock screen. Tap "Got it" and it replies, then the app comes back after 3 seconds.
 
 ## Test it
 

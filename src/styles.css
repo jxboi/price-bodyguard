@@ -568,6 +568,11 @@ button:focus-visible {
   translate: 0 -32px;
 }
 
+/* It only takes focus to hold the user's place while it replies. It is not a control. */
+.nudge:focus {
+  outline: none;
+}
+
 /* The first nudge is new to the page, so it needs a place to start from. */
 @starting-style {
   .nudge {
@@ -608,11 +613,57 @@ button:focus-visible {
   justify-items: end;
 }
 
-.nudge-message {
+/* Once answered, the message and the buttons fold away and the reply fades in where
+   the message began. Folding a grid row lets the height glide without measuring it. */
+.nudge-words,
+.nudge-answers {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--glide);
+}
+
+.answered .nudge-words,
+.answered .nudge-answers {
+  grid-template-rows: 0fr;
+}
+
+.nudge-words {
+  position: relative;
   grid-column: 2 / -1;
+  /* Room for the reply, which is one line. */
+  min-height: 22px;
   margin-top: 2px;
   font-size: 16px;
   line-height: 22px;
+}
+
+.nudge-message,
+.nudge-buttons {
+  min-height: 0;
+  overflow: clip;
+  transition: opacity var(--glide);
+}
+
+.answered .nudge-message,
+.answered .nudge-buttons {
+  visibility: hidden;
+  opacity: 0;
+  /* Stays visible until it has faded. */
+  transition:
+    opacity var(--glide),
+    visibility 0s 250ms;
+}
+
+.nudge-reply {
+  position: absolute;
+  inset: 0 0 auto;
+  transition: opacity var(--glide);
+}
+
+@starting-style {
+  .nudge-reply {
+    opacity: 0;
+  }
 }
 
 .nudge-buttons {
@@ -692,6 +743,11 @@ button:focus-visible {
 
   .lock-screen[inert] .nudge {
     translate: none;
+  }
+
+  .nudge-words,
+  .nudge-answers {
+    transition: none;
   }
 
   .day-marker-layer {

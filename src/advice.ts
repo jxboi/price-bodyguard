@@ -1,4 +1,5 @@
 import { averageFee, formatHour, hours, isExpensive, worthwhileSaving, type Day, type Hour } from './fees'
+import { earlyHour } from './plan'
 
 /** The next change in the evening's fee that is worth acting on, if there is one. */
 type Change = { kind: 'drop' | 'climb'; hour: Hour }
@@ -22,7 +23,8 @@ export function advice(day: Day, now: Hour): string {
   return 'Good time to order.'
 }
 
-/** The main button's words. Once the evening's climb has come, the next one is on another day. */
+/** The main button's words. Once the evening's nudge time has come, the next one is on another day. */
 export function nudgeOffer(day: Day, now: Hour): string {
-  return nextChange(day, now)?.kind === 'climb' ? 'Nudge me before it climbs' : 'Nudge me next time'
+  const canBeatClimb = now < earlyHour && nextChange(day, now)?.kind === 'climb'
+  return canBeatClimb ? 'Nudge me before it climbs' : 'Nudge me next time'
 }
