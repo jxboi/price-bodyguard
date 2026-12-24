@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { DayPicker } from './DayPicker'
 import { feeRange, formatRange, type Day, type Hour } from './fees'
 import { HoursAhead } from './HoursAhead'
 
@@ -5,6 +7,8 @@ import { HoursAhead } from './HoursAhead'
 const now: { day: Day; hour: Hour } = { day: 'Thu', hour: 16 }
 
 export function OpeningScreen() {
+  const [day, setDay] = useState(now.day)
+
   return (
     <>
       <header className="top-bar">
@@ -21,7 +25,8 @@ export function OpeningScreen() {
       </h1>
       <p className="advice">Good time to order. Climbs around 6pm.</p>
 
-      <HoursAhead day={now.day} />
+      <DayPicker day={day} onPick={setDay} />
+      <HoursAhead day={day} />
     </>
   )
 }
