@@ -22,7 +22,7 @@ import { activatePlan, addPlan, isSameEvening, planTitle, type ActivePlan, type 
 import { PlanScreen } from './PlanScreen'
 import { PlansScreen } from './PlansScreen'
 import { forget, load, save } from './saved'
-import { addFeeOffer, addSeenFee } from './shared'
+import { addFeeOffer, addSeenFee, removeFeeSeenNow } from './shared'
 import { TapGuard, type Spot } from './TapGuard'
 import { TestClock } from './TestClock'
 
@@ -298,6 +298,10 @@ export function App() {
               onBack={closeFee}
               onAdd={(fee) => {
                 setSeen(addSeenFee(seen, { at: time, fee }))
+                closeFee()
+              }}
+              onRemove={() => {
+                setSeen(removeFeeSeenNow(seen, time))
                 closeFee()
               }}
             />

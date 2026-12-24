@@ -667,6 +667,25 @@ button:focus-visible {
   color: var(--text);
 }
 
+/* Its space is always kept, so that nothing moves when it goes. */
+.remove-fee {
+  display: block;
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 22px;
+  white-space: nowrap;
+  transition: opacity var(--glide);
+}
+
+.remove-fee[inert] {
+  visibility: hidden;
+  opacity: 0;
+  /* Stays visible until it has faded. */
+  transition:
+    opacity var(--glide),
+    visibility 0s 250ms;
+}
+
 /* A cheaper time nearby, in the colour of cheap times. Always one line: it shrinks
    to fit phones narrower than 390px. */
 .offer {

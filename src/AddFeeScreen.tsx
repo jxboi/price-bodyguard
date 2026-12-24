@@ -3,7 +3,7 @@ import { BackBar } from './BackBar'
 import { clockDay, clockHour, type ClockTime } from './clock'
 import { CrossFade } from './CrossFade'
 import { feeRange, formatRange, isExpensive } from './fees'
-import { dearestFee, firstGuess, type SeenFee } from './shared'
+import { dearestFee, feeSeenNow, firstGuess, type SeenFee } from './shared'
 
 type Props = {
   time: ClockTime
@@ -11,15 +11,20 @@ type Props = {
   heading: Ref<HTMLHeadingElement>
   onBack: () => void
   onAdd: (fee: number) => void
+  onRemove: () => void
 }
 
-/** Adds the fee the user sees right now. Drafted wording, waiting for the owner: see docs/for-owner.md. */
-export function AddFeeScreen({ time, seen, heading, onBack, onAdd }: Props) {
+/** Adds the fee the user sees right now, or changes or removes the one added this hour. Drafted wording, waiting for the owner: see docs/for-owner.md. */
+export function AddFeeScreen({ time, seen, heading, onBack, onAdd, onRemove }: Props) {
   // Empty until the user moves it, so that it starts from the hour it is now.
   const [picked, setPicked] = useState<number>()
   // Under a finger the marker and the number keep up with it. Any other change glides.
   const [dragging, setDragging] = useState(false)
   const fee = picked ?? firstGuess(seen, time)
+  // Only for a fee that was there from the start, so that saving the first one does not
+  // bring the button up on a screen that is leaving.
+  const [isChanging] = useState(() => feeSeenNow(seen, time) !== undefined)
+  const canRemove = isChanging && feeSeenNow(seen, time) !== undefined
   const day = clockDay(time)
   const hour = clockHour(time)
   const usual = feeRange(day, hour)
@@ -73,6 +78,9 @@ export function AddFeeScreen({ time, seen, heading, onBack, onAdd }: Props) {
         <p className="usual-fee">
           <CrossFade text={`Usual fee right now, ${formatRange(usual)}`} />
         </p>
+        <button className="text-button remove-fee" type="button" inert={!canRemove} onClick={onRemove}>
+          <span>Remove fee</span>
+        </button>
       </div>
 
       <footer className="action">

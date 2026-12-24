@@ -18,7 +18,12 @@ export function feeSeenNow(seen: SeenFee[], now: ClockTime): SeenFee | undefined
 
 /** Adds a fee. It takes the place of one added earlier in the same hour, so a slip is put right by adding again. */
 export function addSeenFee(seen: SeenFee[], added: SeenFee): SeenFee[] {
-  return [...seen.filter(({ at }) => !isSameHour(at, added.at)), added]
+  return [...removeFeeSeenNow(seen, added.at), added]
+}
+
+/** Takes back the fee added in the hour it is now. Those from other hours stay. */
+export function removeFeeSeenNow(seen: SeenFee[], now: ClockTime): SeenFee[] {
+  return seen.filter(({ at }) => !isSameHour(at, now))
 }
 
 /** Where the choice starts: the fee already added this hour, or the usual one. */

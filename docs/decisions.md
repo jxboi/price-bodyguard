@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: "Remove fee" sits under the usual fee on the screen where a fee is changed, in teal like the other words that can be tapped. It is away from "Save fee", so a thumb does not hit it by mistake, and it is only there when a fee was added this hour.
+- 2026-12-24: Removing a fee goes straight back to the opening screen, where the line says "Add the fee you see" again. There is no "Undo", unlike for a plan, because adding the fee again takes the same few taps.
 - 2026-12-24: While a tap moves to another screen, 0.3 seconds, the spot that was tapped does nothing. The second tap of a double tap used to press whatever slid in under the finger. Only that spot rests, so the back arrow still turns a slide around halfway.
 - 2026-12-24: After "Undo", a long list glides to the plan that came back once its row has unfolded, as after "Change plan". The words in the "Undo" line rise within the line, so "Your plans" stays still when its plans fit.
 - 2026-12-24: "Share a price" is three features: add the fee seen now, take one back, and let the fees shape the forecast. Until the last one, an added fee is only kept, and nothing on screen says it does more.
