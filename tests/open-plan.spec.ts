@@ -47,7 +47,7 @@ test('the main button is in view, full width, without an icon', async ({ page })
 test('the whole list can be scrolled clear of the button', async ({ page }) => {
   await page.locator('.opening-screen').evaluate((screen) => screen.scrollTo(0, screen.scrollHeight))
   const lastRow = (await page.getByRole('listitem').last().boundingBox())!
-  const action = (await page.locator('.action').boundingBox())!
+  const action = (await page.locator('.opening-screen .action').boundingBox())!
   // 24px is the height of the fade above the button.
   expect(lastRow.y + lastRow.height).toBeLessThan(action.y - 24 + 0.5)
   await expect(openButton(page)).toBeInViewport({ ratio: 1 })

@@ -3,13 +3,15 @@ import { expect, test, type Page } from '@playwright/test'
 const teal = 'rgb(14, 110, 110)'
 const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
-const day = (page: Page, name: string) => page.getByRole('radio', { name })
+// The plan screen has a day picker too.
+const opening = (page: Page) => page.locator('.opening-screen')
+const day = (page: Page, name: string) => opening(page).getByRole('radio', { name })
 const row = (page: Page, time: string) =>
   page.getByRole('listitem').filter({ has: page.getByText(time, { exact: true }) })
 
 /** Starts recording where an element is, on every frame, until its movement stops. */
 const recordLefts = (page: Page, selector: string) =>
-  page.locator(selector).evaluate((element) => {
+  opening(page).locator(selector).evaluate((element) => {
     const lefts: number[] = []
     const record = () => {
       lefts.push(element.getBoundingClientRect().left)
@@ -36,10 +38,10 @@ test('shows Monday to Sunday with today, Thursday, selected in teal', async ({ p
     await expect(options.nth(index)).toBeChecked({ checked: name === 'Thursday' })
   }
 
-  const marker = page.locator('.day-marker')
+  const marker = opening(page).locator('.day-marker')
   await expect(marker).toHaveCSS('background-color', teal)
   const box = (await marker.boundingBox())!
-  const thursday = (await page.getByText('Thu', { exact: true }).boundingBox())!
+  const thursday = (await opening(page).getByText('Thu', { exact: true }).boundingBox())!
   expect(box.x).toBeCloseTo(thursday.x - 10, 0)
   expect(box.x + box.width).toBeCloseTo(thursday.x + thursday.width + 10, 0)
 })
@@ -89,8 +91,8 @@ test('arrow keys move between days', async ({ page }) => {
 
 test('day names line up with the screen edges and are easy to tap', async ({ page }) => {
   const width = page.viewportSize()!.width
-  const monday = (await page.getByText('Mon', { exact: true }).boundingBox())!
-  const sunday = (await page.getByText('Sun', { exact: true }).boundingBox())!
+  const monday = (await opening(page).getByText('Mon', { exact: true }).boundingBox())!
+  const sunday = (await opening(page).getByText('Sun', { exact: true }).boundingBox())!
   expect(monday.x).toBeCloseTo(24, 0)
   expect(sunday.x + sunday.width).toBeCloseTo(width - 24, 0)
 
@@ -114,7 +116,7 @@ const nameShades = async (page: Page) => {
 
     const marker = document.querySelector('.day-marker')!.getBoundingClientRect()
     const shades: { name: string; on: boolean; darkest: number; lightest: number }[] = []
-    for (const element of document.querySelectorAll('label.day > span')) {
+    for (const element of document.querySelectorAll('.opening-screen label.day > span')) {
       const box = element.getBoundingClientRect()
       const parts = [
         { on: false, from: box.left, to: Math.min(box.right, marker.left) },
@@ -155,7 +157,7 @@ test('every day name stays readable while the marker passes', async ({ page }) =
 
   const places = new Set<number>()
   for (const time of [0, 30, 60, 90, 120, 160, 200, 249]) {
-    const left = await page.locator('.day-marker-layer').evaluate((layer, time) => {
+    const left = await opening(page).locator('.day-marker-layer').evaluate((layer, time) => {
       for (const glide of layer.getAnimations()) glide.currentTime = time
       return layer.querySelector('.day-marker')!.getBoundingClientRect().left
     }, time)
@@ -168,7 +170,7 @@ test('every day name stays readable while the marker passes', async ({ page }) =
 test('with less motion, the marker and the name colours change together', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await day(page, 'Saturday').evaluate((input: HTMLInputElement) => input.click())
-  expect(await page.locator('.day-picker').evaluate((row) => row.getAnimations({ subtree: true }).length)).toBe(0)
+  expect(await opening(page).locator('.day-picker').evaluate((row) => row.getAnimations({ subtree: true }).length)).toBe(0)
   expectReadable(await nameShades(page))
 })
 
