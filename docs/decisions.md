@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: "Nudge me" slides back to the opening screen for now, and sets nothing. The approved plan screen shows the button, but what it sets belongs to the `nudge` feature, which should decide what the user sees after tapping it.
+- 2026-12-24: On small phones the plan screen's bars get shorter so that the day, time, fee and button all fit without scrolling. All days share one scale, so bars can be compared from day to day.
 - 2026-12-24: The main button and its grey line stay at the bottom of the opening screen, always in view, and a list too long for the phone fades out as it scrolls behind them. The judge proposed it, and on a small phone the button would otherwise start out of sight.
 - 2026-12-24: With reduced motion on, the plan fades in over the opening screen and fades out again. The design rules allow a simple fade, and it still shows that the screen changed.
 - 2026-12-24: Both screens stay loaded while the app is open, so going back finds the same day picked and the same scroll position, and a slide can turn around halfway.

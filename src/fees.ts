@@ -33,6 +33,10 @@ const averageFees: Record<Day, Record<Hour, number>> = {
   Sun: { 16: 5, 17: 7, 18: 14, 19: 16, 20: 12, 21: 7, 22: 6 },
 }
 
+export function averageFee(day: Day, hour: Hour): number {
+  return averageFees[day][hour]
+}
+
 /** The usual range is 80% to 120% of the average, in whole dollars. */
 export function feeRange(day: Day, hour: Hour): FeeRange {
   const average = averageFees[day][hour]

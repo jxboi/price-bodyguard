@@ -1,6 +1,15 @@
-import type { Ref } from 'react'
+import { useState, type Ref } from 'react'
+import { CrossFade } from './CrossFade'
+import { DayPicker } from './DayPicker'
+import { feeRange, formatRange } from './fees'
+import { HourPicker } from './HourPicker'
+import { formatPlan, nudgePromise, type Plan } from './plan'
+
+const firstPlan: Plan = { day: 'Thu', hour: 19 }
 
 export function PlanScreen({ heading, onBack }: { heading: Ref<HTMLHeadingElement>; onBack: () => void }) {
+  const [plan, setPlan] = useState(firstPlan)
+
   return (
     <>
       <header className="top-bar">
@@ -13,7 +22,45 @@ export function PlanScreen({ heading, onBack }: { heading: Ref<HTMLHeadingElemen
       <h1 className="plan-heading" ref={heading} tabIndex={-1}>
         When are you eating?
       </h1>
+
+      <DayPicker day={plan.day} onPick={(day) => setPlan({ ...plan, day })} />
+      <HourPicker day={plan.day} hour={plan.hour} onPick={(hour) => setPlan({ ...plan, hour })} />
+
+      <footer className="action">
+        <h2 className="plan-fee">
+          <span className="plan-fee-label">
+            <CrossFade text={`Usual fee, ${formatPlan(plan)}`} />
+          </span>{' '}
+          <span className="plan-fee-range">
+            <CrossFade text={formatRange(feeRange(plan.day, plan.hour))} />
+          </span>
+        </h2>
+        <p className="promise">
+          <CrossFade text={nudgePromise(plan)} />
+        </p>
+        {/* Nothing nudges yet, so this only returns to the opening screen. The nudge
+            feature makes it set the plan. */}
+        <button className="main-button" type="button" onClick={onBack}>
+          <BellIcon />
+          Nudge me
+        </button>
+      </footer>
     </>
+  )
+}
+
+function BellIcon() {
+  return (
+    <svg className="bell" viewBox="0 0 18 20" aria-hidden="true">
+      <path
+        d="M1.5 14.5c1.3-1.4 1.9-3 1.9-5.4V7.4a5.6 5.6 0 0 1 11.2 0v1.7c0 2.4.6 4 1.9 5.4ZM7 17.6c1.1 1.1 2.9 1.1 4 0"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   )
 }
 
