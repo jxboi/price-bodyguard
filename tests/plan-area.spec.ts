@@ -163,6 +163,90 @@ test('the area above the opening line folds away and fades, and the line stays p
   for (const { bottom } of frames) expect(bottom).toBeCloseTo(frames[0].bottom, 0)
 })
 
+/**
+ * Presses a button and follows the area's name through every frame of its fade,
+ * and one frame past it: where the words are on the screen, and inside what holds them.
+ */
+const follow = (page: Page, button: string, holder: string) =>
+  page.evaluate(
+    async ([button, holder]) => {
+      const frames: { top: number; inTop: number; inRight: number; opacity: number }[] = []
+      document.querySelector<HTMLElement>(button)!.click()
+      const start = performance.now()
+      while (performance.now() - start < 700) {
+        await new Promise(requestAnimationFrame)
+        const held = document.querySelector(holder)!
+        const words = held.querySelector('.area-tag .cross-fade > :not(.leaving)')!
+        if (!words.firstChild) continue
+        const range = document.createRange()
+        range.selectNodeContents(words.firstChild)
+        const { top, right } = range.getBoundingClientRect()
+        const box = held.getBoundingClientRect()
+        const opacity = Number(getComputedStyle(words).opacity)
+        frames.push({ top, inTop: top - box.top, inRight: box.right - right, opacity })
+      }
+      return frames
+    },
+    [button, holder],
+  )
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test.describe(`with motion set to ${reducedMotion}`, () => {
+    const friday = { ...jurongTonight, day: 'Fri', nudgeAt: thursday + (24 + 17) * 60 }
+    const at4pm = { time: thursday + 16 * 60, area: 'Tampines', seen: [] }
+    const onLine = '.action-label .area-tag'
+
+    /** It fades in, stays in one place inside its holder, and is never higher than where it ends. */
+    const expectSteady = (frames: Awaited<ReturnType<typeof follow>>) => {
+      expect(frames.filter(({ opacity }) => opacity > 0.05 && opacity < 0.95).length).toBeGreaterThan(2)
+      const end = frames.at(-1)!
+      expect(end.opacity).toBe(1)
+      for (const { top, inTop } of frames) {
+        expect(Math.abs(inTop - end.inTop)).toBeLessThan(0.5)
+        expect(top).toBeGreaterThan(end.top - 0.5)
+      }
+    }
+
+    test.beforeEach(({ page }) => page.emulateMedia({ reducedMotion }))
+
+    test('the name fades in without a jump when another area is chosen', async ({ page }) => {
+      await start(page, { ...at4pm, area: 'Jurong East', plans: [friday] })
+      await page.locator('.area').tap()
+      await settle(page)
+      expectSteady(await follow(page, '.areas li:last-child button', onLine))
+    })
+
+    test('and when the clock moves the line on to a plan for another area', async ({ page }) => {
+      const reminder = { plan: { ...jurongTonight, area: 'Tampines' }, at: thursday + 17 * 60 + 15 }
+      await start(page, { ...at4pm, time: thursday + 17 * 60, plans: [friday], reminder })
+      await expect(tags(page).locator('visible=true')).toHaveCount(0)
+      expectSteady(await follow(page, '.test-clock button:nth-of-type(2)', onLine))
+    })
+
+    for (const [area, before] of [['Tampines', ''], ['Bedok', 'Bedok']]) {
+      test(`and in "Your plans", in place of a plan for ${area}`, async ({ page }) => {
+        const saturday = { ...jurongTonight, area, day: 'Sat', nudgeAt: thursday + (48 + 17) * 60 }
+        await start(page, { ...at4pm, plans: [friday, saturday] })
+        await openPlans(page)
+        await expect(row(page, 1).locator('.area-tag')).toHaveText(before)
+        await row(page).locator('.change-plan').tap()
+        await settle(page)
+        await change(page).getByRole('radio', { name: 'Saturday' }).tap()
+        await settle(page)
+        // The row for Friday folds away above, so this follows the one for Saturday.
+        const frames = await follow(page, '.change-screen .main-button', '.plan:last-child .plan-details')
+        expect(frames.filter(({ opacity }) => opacity > 0.05 && opacity < 0.95).length).toBeGreaterThan(2)
+        const end = frames.at(-1)!
+        for (const { inTop, inRight } of frames) {
+          expect(Math.abs(inTop - end.inTop)).toBeLessThan(0.5)
+          expect(Math.abs(inRight)).toBeLessThan(0.5)
+        }
+        await expect(row(page).locator('.area-tag')).toHaveText('Jurong East')
+      })
+    }
+  })
+}
+
 test('the longest words fit on one line everywhere', async ({ page }) => {
   const { width } = page.viewportSize()!
   const inside = async (words: Locator) => {
