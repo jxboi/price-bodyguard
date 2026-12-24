@@ -1,5 +1,6 @@
 import { useRef, useState, type Ref } from 'react'
 import { flushSync } from 'react-dom'
+import { BackBar } from './BackBar'
 import { clockDay, type ClockTime } from './clock'
 import { CrossFade } from './CrossFade'
 import { DayPicker } from './DayPicker'
@@ -33,12 +34,7 @@ export function PlanScreen({ time, heading, onBack, onSet }: Props) {
 
   return (
     <>
-      <header className="top-bar">
-        <button className="back" type="button" aria-label="Back" onClick={onBack}>
-          <BackIcon />
-        </button>
-        <span className="chip">Sample prices</span>
-      </header>
+      <BackBar onBack={onBack} />
 
       <h1 className="plan-heading" ref={heading} tabIndex={-1}>
         When are you eating?
@@ -84,21 +80,6 @@ function BellIcon() {
         fill="none"
         stroke="currentColor"
         strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
-function BackIcon() {
-  return (
-    <svg className="back-icon" viewBox="0 0 12 20" aria-hidden="true">
-      <path
-        d="M10 2 2 10l8 8"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.75"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

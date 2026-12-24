@@ -2,6 +2,10 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: "Manage plans" is four features, in the roadmap's order: see, change, cancel, and hold more than one. One evening holds one plan, because it is one dinner.
+- 2026-12-24: The way to the plans is the opening screen's own line about the plan. It gets a small arrow at the right edge once there is a plan, and nothing else on the screen is added or moved. On a 320 px phone its text is slightly smaller, so the longest line leaves room for the arrow.
+- 2026-12-24: "Your plans" shows each plan's day and time, its usual fee and when the nudge comes. A reminder on its way is listed too, because the opening screen only has room for the newest promise.
+- 2026-12-24: A plan leaves the list when its nudge comes, because nothing more is coming for it unless a reminder is asked for. When the last one goes, the app moves back to the opening screen, because an empty list tells the user nothing.
 - 2026-12-24: When the time picked is expensive, a second line under the cheaper time says "Or pick it up yourself, no delivery fee". It is plain text in the text colour, not teal, because it only informs and cannot be tapped.
 - 2026-12-24: The pick up line also keeps its space when it is away. On small phones the bars give up a little more height, and both lines are as small as the nudge line under the fee, so the longest offer fits.
 - 2026-12-24: From 5pm on, today's times say which day they mean, such as "tonight 9pm" or "next Thursday 7pm", above the fee and in the opening screen's line about a plan. Some of them are then tonight and others next week. Before 5pm they are all tonight, so the agreed words stay.

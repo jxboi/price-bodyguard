@@ -88,7 +88,8 @@ button:focus-visible {
   translate: -100%;
 }
 
-.plan-screen[inert] {
+.plan-screen[inert],
+.plans-screen[inert] {
   translate: 100%;
 }
 
@@ -330,11 +331,45 @@ button:focus-visible {
 }
 
 .action-label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: 12px;
   color: var(--grey);
-  font-size: min(16px, 5.26cqi);
+  /* On small phones the longest line leaves room for the arrow. */
+  font-size: min(16px, 5cqi);
   line-height: 22px;
   white-space: nowrap;
+}
+
+/* Shows that the line leads somewhere, once there is a plan to see. */
+.forward-icon {
+  width: 8px;
+  height: 14px;
+  opacity: 0;
+  transition: opacity var(--glide);
+}
+
+.action-label:has(.see-plans) .forward-icon {
+  opacity: 1;
+}
+
+/* A full-size tap target over a line of 22px. */
+.see-plans {
+  position: absolute;
+  inset: -11px 0;
+}
+
+/* Close around the line: the full tap target reaches the main button. */
+.see-plans:focus-visible {
+  outline: none;
+}
+
+.action-label:has(.see-plans:focus-visible) {
+  border-radius: 2px;
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
 }
 
 .main-button {
@@ -558,6 +593,66 @@ button:focus-visible {
 .bell {
   width: 18px;
   height: 20px;
+}
+
+.plans {
+  margin: 20px 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+/* A plan that is over folds away. Folding a grid row lets the height glide
+   without measuring it. */
+.plan {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows var(--glide),
+    opacity var(--glide);
+}
+
+.plan[inert] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.plan-details {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  row-gap: 2px;
+  min-height: 0;
+  overflow: clip;
+  font-size: 16px;
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+/* The line and the space are in here so that they fold away too. */
+.plan-details::before {
+  content: '';
+  grid-column: 1 / -1;
+  height: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.plan-details::after {
+  content: '';
+  height: 10px;
+}
+
+.plan-title {
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.plan-range {
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-promise {
+  grid-column: 1 / -1;
+  color: var(--grey);
 }
 
 /* A stand-in for the phone's own lock screen, so its colours are not the app's.
@@ -835,11 +930,14 @@ button:focus-visible {
     transition: visibility 0s 300ms;
   }
 
-  .plan-screen {
+  .plan-screen,
+  .plans-screen,
+  .plan {
     transition: opacity var(--glide);
   }
 
-  .plan-screen[inert] {
+  .plan-screen[inert],
+  .plans-screen[inert] {
     opacity: 0;
     transition:
       opacity var(--glide),

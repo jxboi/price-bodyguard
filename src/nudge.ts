@@ -1,6 +1,6 @@
 import { clockFace, formatTime, type ClockTime } from './clock'
 import { feeRange, formatRange } from './fees'
-import { isWorthOrderingEarly, saving, type ActivePlan } from './plan'
+import { isWorthOrderingEarly, planPromise, saving, type ActivePlan } from './plan'
 
 /** How long a plan's nudge is good for, in minutes. The early one says so with its "Order by" time. */
 const timeToOrder = 30
@@ -82,6 +82,17 @@ function reminderMessage({ plan, at }: Reminder): string {
 /** The opening screen's line while a reminder is on its way. */
 export function reminderPromise({ at }: Reminder): string {
   return `I'll nudge you again at ${formatTime(at)}.`
+}
+
+/** A plan the user will still hear about, and what the app promises to do. */
+export type ComingNudge = { plan: ActivePlan; promise: string }
+
+/** Everything still to come, soonest first. A reminder is always for tonight, so it leads. */
+export function comingNudges(plan: ActivePlan | undefined, reminder: Reminder | undefined, now: ClockTime): ComingNudge[] {
+  const coming: ComingNudge[] = []
+  if (reminder && now < reminder.at) coming.push({ plan: reminder.plan, promise: reminderPromise(reminder) })
+  if (plan && now < plan.nudgeAt) coming.push({ plan, promise: planPromise(plan) })
+  return coming
 }
 
 /** How long ago the nudge came: "now" or "15 min ago". */

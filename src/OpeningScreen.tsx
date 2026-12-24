@@ -12,10 +12,13 @@ type Props = {
   /** What is coming for the plan that is set, if there is one. */
   reminder?: string
   planButton: Ref<HTMLButtonElement>
+  /** Lies over the line about the plan, while there is one. */
+  plansButton: Ref<HTMLButtonElement>
   onPlan: () => void
+  onSeePlans: () => void
 }
 
-export function OpeningScreen({ today, hour, reminder, planButton, onPlan }: Props) {
+export function OpeningScreen({ today, hour, reminder, planButton, plansButton, onPlan, onSeePlans }: Props) {
   // Empty while the list shows today, so that it moves on when the day does.
   const [otherDay, setOtherDay] = useState<Day>()
   const day = otherDay ?? today
@@ -44,14 +47,42 @@ export function OpeningScreen({ today, hour, reminder, planButton, onPlan }: Pro
       <HoursAhead day={day} />
 
       <footer className="action">
-        <p className="action-label">
-          <CrossFade text={reminder ?? "Eating later? I'll remind you in time."} />
-        </p>
+        {/* The button lies over the words, so that they stay in place and fade when they change. */}
+        <div className="action-label">
+          <p aria-hidden={reminder !== undefined}>
+            <CrossFade text={reminder ?? "Eating later? I'll remind you in time."} />
+          </p>
+          <ForwardIcon />
+          {reminder && (
+            <button
+              className="see-plans"
+              type="button"
+              aria-label={`${reminder} See your plans`}
+              ref={plansButton}
+              onClick={onSeePlans}
+            />
+          )}
+        </div>
         <button className="main-button" type="button" ref={planButton} onClick={onPlan}>
           <CrossFade text={nudgeOffer(today, hour)} />
         </button>
       </footer>
     </>
+  )
+}
+
+function ForwardIcon() {
+  return (
+    <svg className="forward-icon" viewBox="0 0 8 14" aria-hidden="true">
+      <path
+        d="m1 1 6 6-6 6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   )
 }
 

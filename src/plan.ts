@@ -96,10 +96,19 @@ export function nudgePromise(plan: Plan, now: ClockTime): string {
   return `I'll nudge you at ${formatHour(earlyHour)}, while it's ${formatRange(feeRange(plan.day, earlyHour))}.`
 }
 
+/** The plan's day and time where they start a line: "Tonight 9pm". */
+export function planTitle(plan: ActivePlan, now: ClockTime): string {
+  const words = formatPlan(plan, now)
+  return words[0].toUpperCase() + words.slice(1)
+}
+
+/** When the nudge comes, for next to the plan's day and time. */
+export function planPromise(plan: Plan): string {
+  return `I'll nudge you ${isWorthOrderingEarly(plan) ? `at ${formatHour(earlyHour)}` : 'then'}.`
+}
+
 /** The opening screen's line about a plan that is set and still to come. */
 export function planReminder(plan: ActivePlan, now: ClockTime): string {
   if (isNextWeek(plan, now)) return nextWeekPromise(plan)
-  const when = isWorthOrderingEarly(plan) ? `at ${formatHour(earlyHour)}` : 'then'
-  const words = `${formatPlan(plan, now)}. I'll nudge you ${when}.`
-  return words[0].toUpperCase() + words.slice(1)
+  return `${planTitle(plan, now)}. ${planPromise(plan)}`
 }

@@ -167,5 +167,62 @@
       "The drafted wording is listed in docs/for-owner.md"
     ],
     "status": "passing"
+  },
+  {
+    "id": "see-plans",
+    "screen": "plans",
+    "description": "The plans that are set can be seen in one place",
+    "checks": [
+      "With a plan set, tapping the line about it on the opening screen slides forward to \"Your plans\", and the back arrow slides the other way. With no plan set, the line cannot be tapped",
+      "Each plan shows its day and time, its usual fee and when the nudge comes: Thursday 7pm shows \"$11 to $17\" and \"I'll nudge you at 5pm.\", Thursday 10pm shows \"$4 to $6\" and \"I'll nudge you then.\"",
+      "A reminder on its way is listed too, together with a plan for another day",
+      "Once a plan's nudge has come it is no longer listed, and when nothing is left the app is back on the opening screen",
+      "At 390 px and 320 px nothing wraps or is cut off, on the opening screen's line too",
+      "It can be used by keyboard with a visible focus, the line is at least 44 px high to tap, and it has a name a screen reader can read",
+      "The drafted wording is listed in docs/for-owner.md"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "change-plan",
+    "screen": "plans",
+    "description": "A plan can be moved to another day or time",
+    "checks": [
+      "Tapping a plan in \"Your plans\" slides forward to the plan screen with that plan's day and time picked",
+      "Saving a new day or time changes that plan instead of adding one, and shows it changed in \"Your plans\"",
+      "The nudge comes for the new day and time, and never for the old one",
+      "Going back without saving leaves the plan as it was",
+      "A changed plan survives a reload",
+      "The drafted wording is listed in docs/for-owner.md"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "cancel-plan",
+    "screen": "plans",
+    "description": "A plan can be cancelled",
+    "checks": [
+      "A plan can be cancelled from \"Your plans\" without a question first, and it glides away",
+      "A plan cancelled by mistake can be brought back with one tap, for a moment",
+      "A cancelled plan never nudges, after a reload too, and a reminder on its way can be cancelled the same way",
+      "With no plan left, the opening screen says \"Eating later? I'll remind you in time.\" again",
+      "It can be used by keyboard with a visible focus, and is at least 44 px high",
+      "The drafted wording is listed in docs/for-owner.md"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "more-plans",
+    "screen": "plans",
+    "description": "More than one plan can be set at a time",
+    "checks": [
+      "Setting Thursday 7pm and then Friday 8pm keeps both, and \"Your plans\" lists the soonest first",
+      "Each plan brings its own nudge at its own time, and answering one leaves the others as they were",
+      "The opening screen's line is about the next nudge to come once the app is opened again",
+      "Setting another time for an evening that already has a plan changes that plan, so one dinner never nudges twice",
+      "All plans survive a reload, and a plan saved before this feature is still there",
+      "With a plan for every day of the week, the list can be read to its end at 390 px and 320 px"
+    ],
+    "status": "failing"
   }
 ]

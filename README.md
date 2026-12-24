@@ -35,6 +35,10 @@ Reload the page at any point, before the nudge or while a reminder is on its way
 
 When waiting is fine the nudge comes at the meal itself. Pick 10pm on the plan screen and skip hour by hour to 10pm.
 
+### See your plans
+
+Set a plan, then tap the line about it above the main button. "Your plans" lists what is coming. To see two at once, ask for the 5:15 reminder and then plan a dinner for Friday.
+
 ## Test it
 
 ```sh

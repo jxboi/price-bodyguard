@@ -1,11 +1,12 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import { clockDay, clockHour, minutesPerDay, type ClockTime } from './clock'
 import { LockScreen } from './LockScreen'
-import { currentNudge, gotItReply, remindLater, reminderPromise, remindReply, replyDuration, type Reminder } from './nudge'
+import { comingNudges, currentNudge, gotItReply, remindLater, reminderPromise, remindReply, replyDuration, type Reminder } from './nudge'
 import { OpeningScreen } from './OpeningScreen'
 import { activatePlan, planReminder, type ActivePlan, type Plan } from './plan'
 import { PlanScreen } from './PlanScreen'
+import { PlansScreen } from './PlansScreen'
 import { forget, load, save } from './saved'
 import { TestClock } from './TestClock'
 
@@ -15,8 +16,10 @@ function scrollToTop() {
   window.scrollTo({ top: 0, behavior: lessMotion ? 'instant' : 'smooth' })
 }
 
+type Screen = 'opening' | 'plan' | 'plans'
+
 export function App() {
-  const [planOpen, setPlanOpen] = useState(false)
+  const [lastOpened, setLastOpened] = useState<Screen>('opening')
   const [saved] = useState(load)
   const [time, setTime] = useState(saved.time)
   const [plan, setPlan] = useState<ActivePlan | undefined>(saved.plan)
@@ -29,22 +32,23 @@ export function App() {
   // What the app says back once the nudge is answered, for a moment.
   const [reply, setReply] = useState<string>()
   const locked = nudging || reply !== undefined
+  const coming = comingNudges(plan, reminder, time)
+  // With no plan left there is nothing to see among the plans.
+  const screen = lastOpened === 'plans' && coming.length === 0 ? 'opening' : lastOpened
   const planButton = useRef<HTMLButtonElement>(null)
+  const plansButton = useRef<HTMLButtonElement>(null)
   const planHeading = useRef<HTMLHeadingElement>(null)
+  const plansHeading = useRef<HTMLHeadingElement>(null)
   const lockScreen = useRef<HTMLElement>(null)
 
   // Focus follows the move, so the keyboard and screen readers carry on from the
   // new screen. It can only land there once that screen is no longer inert.
-  const openPlan = () => {
-    flushSync(() => setPlanOpen(true))
-    planHeading.current!.focus({ preventScroll: true })
+  const moveTo = (next: Screen, place: RefObject<HTMLElement | null>) => {
+    flushSync(() => setLastOpened(next))
+    place.current!.focus({ preventScroll: true })
     scrollToTop()
   }
-  const closePlan = () => {
-    flushSync(() => setPlanOpen(false))
-    planButton.current!.focus({ preventScroll: true })
-    scrollToTop()
-  }
+  const closePlan = () => moveTo('opening', planButton)
 
   // The test control may have been scrolled to, which hides the top of the phone.
   useEffect(() => {
@@ -57,7 +61,7 @@ export function App() {
     const focus = document.activeElement
     const focusMoves = focus === document.body || lockScreen.current!.contains(focus)
     flushSync(() => setReply(undefined))
-    const lastPlace = planOpen ? planHeading : planButton
+    const lastPlace = { opening: planButton, plan: planHeading, plans: plansHeading }[screen]
     if (focusMoves) lastPlace.current!.focus({ preventScroll: true })
   }
 
@@ -105,22 +109,24 @@ export function App() {
     location.reload()
   }
 
-  // Both screens stay on the page, so each keeps its choices and scroll position,
+  // Every screen stays on the page, so each keeps its choices and scroll position,
   // and a move can turn around halfway.
   return (
     <div className="stage">
       <main className="phone">
         <div inert={locked}>
-          <div className="screen opening-screen" inert={planOpen}>
+          <div className="screen opening-screen" inert={screen !== 'opening'}>
             <OpeningScreen
               today={clockDay(time)}
               hour={clockHour(time)}
               reminder={promise()}
               planButton={planButton}
-              onPlan={openPlan}
+              plansButton={plansButton}
+              onPlan={() => moveTo('plan', planHeading)}
+              onSeePlans={() => moveTo('plans', plansHeading)}
             />
           </div>
-          <div className="screen plan-screen" inert={!planOpen}>
+          <div className="screen plan-screen" inert={screen !== 'plan'}>
             <PlanScreen
               time={time}
               heading={planHeading}
@@ -129,6 +135,14 @@ export function App() {
                 startPlan(picked)
                 closePlan()
               }}
+            />
+          </div>
+          <div className="screen plans-screen" inert={screen !== 'plans'}>
+            <PlansScreen
+              coming={coming}
+              time={time}
+              heading={plansHeading}
+              onBack={() => moveTo('opening', plansButton)}
             />
           </div>
         </div>
