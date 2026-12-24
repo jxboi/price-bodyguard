@@ -38,7 +38,7 @@ test('says when it climbs, below the fee and on one line', async ({ page }) => {
 })
 
 test('has the area with a pin and the sample prices chip at the top', async ({ page }) => {
-  const top = page.locator('header')
+  const top = page.locator('.opening-screen header')
   const area = top.getByText('Tampines', { exact: true })
   await expect(area).toBeInViewport({ ratio: 1 })
   await expect(area.locator('svg')).toBeVisible()

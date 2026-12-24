@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type Ref } from 'react'
 import { DayPicker } from './DayPicker'
 import { feeRange, formatRange, type Day, type Hour } from './fees'
 import { HoursAhead } from './HoursAhead'
@@ -6,7 +6,12 @@ import { HoursAhead } from './HoursAhead'
 // The simulated clock starts here. The test-clock feature makes it move.
 const now: { day: Day; hour: Hour } = { day: 'Thu', hour: 16 }
 
-export function OpeningScreen() {
+type Props = {
+  planButton: Ref<HTMLButtonElement>
+  onPlan: () => void
+}
+
+export function OpeningScreen({ planButton, onPlan }: Props) {
   const [day, setDay] = useState(now.day)
 
   return (
@@ -27,6 +32,13 @@ export function OpeningScreen() {
 
       <DayPicker day={day} onPick={setDay} />
       <HoursAhead day={day} />
+
+      <footer className="action">
+        <p className="action-label">Eating later? I'll remind you in time.</p>
+        <button className="main-button" type="button" ref={planButton} onClick={onPlan}>
+          Nudge me before it climbs
+        </button>
+      </footer>
     </>
   )
 }
