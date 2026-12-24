@@ -313,6 +313,6 @@
       "In the rule in src/forecast.ts, a fee moves the usual fee of its own area only",
       "The app still shows the sample prices, whatever fees were added"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
