@@ -103,6 +103,52 @@ p {
   white-space: nowrap;
 }
 
+.hours {
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hour {
+  display: grid;
+  grid-template-columns: 56px 1fr 112px;
+  align-items: center;
+  height: 47px;
+  border-top: 1px solid var(--line);
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+.hour-time {
+  font-weight: 500;
+}
+
+.hour-time.cheapest {
+  color: var(--teal);
+}
+
+.hour-track {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--track);
+}
+
+.hour-bar {
+  position: absolute;
+  inset-block: 0;
+  border-radius: 4px;
+  background: var(--teal);
+}
+
+.hour-bar.expensive {
+  background: var(--orange);
+}
+
+.hour-range {
+  text-align: right;
+}
+
 /* On anything wider, the app sits in a phone frame with room around it. */
 @media (min-width: 431px) {
   .stage {

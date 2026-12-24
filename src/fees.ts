@@ -3,6 +3,8 @@ export type Day = 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat' | 'Sun'
 /** Hours are on the 24-hour clock, so 16 is 4pm. */
 export type Hour = 16 | 17 | 18 | 19 | 20 | 21 | 22
 
+export const hours: Hour[] = [16, 17, 18, 19, 20, 21, 22]
+
 export type FeeRange = { low: number; high: number }
 
 /**
@@ -27,4 +29,17 @@ export function feeRange(day: Day, hour: Hour): FeeRange {
 
 export function formatRange({ low, high }: FeeRange): string {
   return `$${low} to $${high}`
+}
+
+/** An average of $10 or more counts as expensive. */
+export function isExpensive(day: Day, hour: Hour): boolean {
+  return averageFees[day][hour] >= 10
+}
+
+export function cheapestHour(day: Day): Hour {
+  return hours.reduce((best, hour) => (averageFees[day][hour] < averageFees[day][best] ? hour : best))
+}
+
+export function formatHour(hour: Hour): string {
+  return `${hour - 12}pm`
 }
