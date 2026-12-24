@@ -1,5 +1,5 @@
 import type { Area } from './areas'
-import { averageFee, formatHour, hours, isExpensive, worthwhileSaving, type Day, type Hour } from './fees'
+import { averageFee, climbHour, formatHour, hours, isExpensive, worthwhileSaving, type Day, type Hour } from './fees'
 import { earlyHour } from './plan'
 
 /** The next change in the evening's fee that is worth acting on, if there is one. */
@@ -12,7 +12,7 @@ function nextChange(area: Area, day: Day, now: Hour): Change | undefined {
   const drop = later.find((hour) => fee - averageFee(area, day, hour) >= worthwhileSaving && !isExpensive(area, day, hour))
   if (drop) return { kind: 'drop', hour: drop }
 
-  const climb = later.find((hour) => averageFee(area, day, hour) - fee >= worthwhileSaving)
+  const climb = climbHour(area, day, now)
   if (climb) return { kind: 'climb', hour: climb }
 }
 

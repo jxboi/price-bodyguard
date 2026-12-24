@@ -1,6 +1,6 @@
 import { clockFace, formatTime, type ClockTime } from './clock'
-import { feeRange, formatRange } from './fees'
-import { isWorthOrderingEarly, planPromise, planReminder, saving, type ActivePlan } from './plan'
+import { climbHour, feeRange, formatRange } from './fees'
+import { earlyHour, isWorthOrderingEarly, planPromise, planReminder, saving, type ActivePlan } from './plan'
 
 /** How long a plan's nudge is good for, in minutes. The early one says so with its "Order by" time. */
 const timeToOrder = 30
@@ -67,8 +67,14 @@ export function remindReply({ at }: Reminder): string {
 /** How long a reply stays before the app comes back, in milliseconds: time to read one short line. */
 export const replyDuration = 3000
 
-function orderAdvice(plan: ActivePlan): string {
-  return `Order by ${clockFace(orderBy(plan))} and you'll save around $${saving(plan)}.`
+/** What is coming, and what to do about it. The words for a climb around 6pm depend on the message. */
+function climbAdvice(plan: ActivePlan, climbsSoon: string): string {
+  const climb = climbHour(plan.area, plan.day, earlyHour)!
+  const save = `and you'll save around $${saving(plan)}.`
+  if (climb === earlyHour + 1) return `${climbsSoon} Order by ${clockFace(orderBy(plan))} ${save}`
+  // The fee stays down for longer, so there is no such hurry. Drafted wording,
+  // waiting for the owner: see docs/for-owner.md.
+  return `The fee climbs around ${climb - 12}. Order before then ${save}`
 }
 
 function greeting(plan: ActivePlan): string {
@@ -76,7 +82,7 @@ function greeting(plan: ActivePlan): string {
 }
 
 function earlyMessage(plan: ActivePlan): string {
-  return `${greeting(plan)} Delivery's about to get expensive. ${orderAdvice(plan)}`
+  return `${greeting(plan)} ${climbAdvice(plan, "Delivery's about to get expensive.")}`
 }
 
 /** Drafted wording, waiting for the owner: see docs/for-owner.md. It claims no saving, because there is none. */
@@ -85,7 +91,7 @@ function cheapMessage(plan: ActivePlan): string {
 }
 
 function reminderMessage({ plan, at }: Reminder): string {
-  return `Me again. ${orderBy(plan) - at} minutes left before the fee climbs. ${orderAdvice(plan)}`
+  return `Me again. ${climbAdvice(plan, `${orderBy(plan) - at} minutes left before the fee climbs.`)}`
 }
 
 /** What the app promises while a reminder is on its way. */

@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: In Punggol, Monday to Thursday, the fee only climbs around 7pm, so its nudge and reminder say "The fee climbs around 7. Order before then" in place of "about to get expensive", "15 minutes left" and "Order by 5:30". The words changed and not the time, because `docs/first-slice.md` and the app's own promises say 5pm. Everywhere else the climb is around 6pm and the agreed words stay. The saving is still compared with the 5pm fee. The climb follows the same rule as on the opening screen, `climbHour` in `src/fees.ts`.
 - 2026-12-24: "Change area" is three features: choose an area, say which area a plan is for when it is not the one in use, and keep each added fee with its area. Until the last two, a plan for another area does not say so, and an added fee shows in every area for that hour.
 - 2026-12-24: There are five areas, Tampines and four more from different parts of the island, enough to see the prices differ and few enough to read at a glance. A search or a map would be more than five names need. Their invented prices are in `docs/areas.md`.
 - 2026-12-24: No area has an average above $19, the dearest in Tampines, so the approved charts keep their scale.

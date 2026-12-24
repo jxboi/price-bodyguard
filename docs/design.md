@@ -53,6 +53,7 @@ Font: the phone's system font, with Inter as the fallback.
 - **After "Got it":** "Nice. Enjoy your dinner."
 - **After "Remind in 15 min":** "Sure. Back at 5:15."
 - **Reminder:** "Me again. 15 minutes left before the fee climbs. Order by 5:30 and you'll save around $9." Button: "Got it".
+- **Nudge, where the fee climbs later than 6pm:** "Hey, dinner at 7 tonight, right? The fee climbs around 7. Order before then and you'll save around $7." The reminder: "Me again. The fee climbs around 7. Order before then and you'll save around $7."
 - Times inside the app always show am or pm. A nudge can leave it out when "tonight" makes it clear.
 
 ## Tried and dropped

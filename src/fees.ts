@@ -46,6 +46,11 @@ export function isExpensive(area: Area, day: Day, hour: Hour): boolean {
 /** The least a better time must save, in dollars, for it to be worth mentioning. */
 export const worthwhileSaving = 3
 
+/** The first hour after this one that is dearer by enough to matter, if the evening has one. */
+export function climbHour(area: Area, day: Day, from: Hour): Hour | undefined {
+  return hours.find((hour) => hour > from && averageFee(area, day, hour) - averageFee(area, day, from) >= worthwhileSaving)
+}
+
 export function cheapestHour(area: Area, day: Day): Hour {
   return hours.reduce((best, hour) => (averageFee(area, day, hour) < averageFee(area, day, best) ? hour : best))
 }
