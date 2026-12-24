@@ -52,7 +52,7 @@
       "\"Nudge me before it climbs\" slides forward to \"When are you eating?\"",
       "The back arrow slides the other way, to the opening screen"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "set-plan",
