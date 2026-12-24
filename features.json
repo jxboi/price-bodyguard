@@ -268,6 +268,6 @@
       "In the app nothing changes: with weeks of dear fees added, the big fee, the list, the advice, the plan screen, \"Your plans\" and the nudge still use the sample prices",
       "What the test showed, and what it means for using the fees for real, is in docs/decisions.md and docs/for-owner.md"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
