@@ -19,6 +19,10 @@ To try it on a real phone on the same Wi-Fi, run `npm run dev -- --host` and ope
 
 The app runs on a simulated clock that starts on Thursday 24 December at 4pm. Use the test control to skip 15 minutes or to the next hour. It is beside the phone frame, or below it in a narrow window. On a phone, scroll down past the bottom of the app to find it. Reloading goes back to 4pm.
 
+### See the nudge
+
+Tap "Nudge me before it climbs", then "Nudge me", and skip to 5pm. The nudge appears on a simulated lock screen.
+
 ## Test it
 
 ```sh
