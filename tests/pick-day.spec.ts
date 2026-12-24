@@ -101,3 +101,103 @@ test('day names line up with the screen edges and are easy to tap', async ({ pag
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
   }
 })
+
+/** The darkest and lightest pixel (0 to 255) in the part of a name on, and the part off, the marker. */
+const nameShades = async (page: Page) => {
+  const picture = (await page.screenshot({ scale: 'css' })).toString('base64')
+  return page.evaluate(async (picture) => {
+    const image = new Image()
+    image.src = `data:image/png;base64,${picture}`
+    await image.decode()
+    const canvas = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+    canvas.drawImage(image, 0, 0)
+
+    const marker = document.querySelector('.day-marker')!.getBoundingClientRect()
+    const shades: { name: string; on: boolean; darkest: number; lightest: number }[] = []
+    for (const element of document.querySelectorAll('label.day > span')) {
+      const box = element.getBoundingClientRect()
+      const parts = [
+        { on: false, from: box.left, to: Math.min(box.right, marker.left) },
+        { on: true, from: Math.max(box.left, marker.left), to: Math.min(box.right, marker.right) },
+        { on: false, from: Math.max(box.left, marker.right), to: box.right },
+      ]
+      for (const { on, from, to } of parts) {
+        const left = Math.ceil(from) + 1
+        const width = Math.floor(to) - 1 - left
+        // A thinner slice can fall between two letters.
+        if (width < 8) continue
+        const { data } = canvas.getImageData(left, Math.round(box.top), width, Math.round(box.height))
+        const greens = data.filter((_, index) => index % 4 === 1)
+        shades.push({ name: element.textContent!, on, darkest: Math.min(...greens), lightest: Math.max(...greens) })
+      }
+    }
+    return shades
+  }, picture)
+}
+
+const expectReadable = (shades: Awaited<ReturnType<typeof nameShades>>) => {
+  for (const { name, on, darkest, lightest } of shades) {
+    // Off the marker: grey letters on off-white. On it: light letters on teal.
+    expect(darkest, `${name} ${on ? 'on' : 'off'} the marker`).toBeLessThan(150)
+    expect(lightest, `${name} ${on ? 'on' : 'off'} the marker`).toBeGreaterThan(200)
+  }
+}
+
+test('every day name stays readable while the marker passes', async ({ page }) => {
+  await day(page, 'Monday').tap()
+  await page.waitForTimeout(400)
+  await day(page, 'Saturday').evaluate((input: HTMLInputElement) => {
+    input.click()
+    return Promise.resolve().then(() => {
+      for (const glide of document.querySelector('.day-marker-layer')!.getAnimations()) glide.pause()
+    })
+  })
+
+  const places = new Set<number>()
+  for (const time of [0, 30, 60, 90, 120, 160, 200, 249]) {
+    const left = await page.locator('.day-marker-layer').evaluate((layer, time) => {
+      for (const glide of layer.getAnimations()) glide.currentTime = time
+      return layer.querySelector('.day-marker')!.getBoundingClientRect().left
+    }, time)
+    places.add(left)
+    expectReadable(await nameShades(page))
+  }
+  expect(places.size).toBe(8)
+})
+
+test('with less motion, the marker and the name colours change together', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await day(page, 'Saturday').evaluate((input: HTMLInputElement) => input.click())
+  expect(await page.locator('.day-picker').evaluate((row) => row.getAnimations({ subtree: true }).length)).toBe(0)
+  expectReadable(await nameShades(page))
+})
+
+test('prices carry on from what is on screen when days are tapped quickly', async ({ page }) => {
+  await day(page, 'Monday').evaluate((input: HTMLInputElement) => input.click())
+  await page.waitForTimeout(100)
+
+  const { before, after } = await day(page, 'Friday').evaluate(async (input: HTMLInputElement) => {
+    const prices = document.querySelector('.hour:nth-child(4) .cross-fade')!
+    const strengths = () =>
+      Object.fromEntries([...prices.children].map((e) => [e.textContent, Number(getComputedStyle(e).opacity)]))
+    // Holds the fade still, so no time passes between the two readings.
+    const held = prices.getAnimations({ subtree: true })
+    for (const fade of held) fade.pause()
+    const before = strengths()
+    input.click()
+    await Promise.resolve()
+    const after = strengths()
+    for (const fade of held) fade.play()
+    return { before, after }
+  })
+
+  expect(Object.keys(before)).toEqual(['$11 to $17', '$10 to $14'])
+  expect(before['$10 to $14']).toBeGreaterThan(0)
+  expect(before['$10 to $14']).toBeLessThan(1)
+  expect(after['$11 to $17']).toBeCloseTo(before['$11 to $17'], 1)
+  expect(after['$10 to $14']).toBeCloseTo(before['$10 to $14'], 1)
+  expect(after['$14 to $20']).toBeCloseTo(0, 1)
+
+  // The words that were passed over do not linger.
+  await expect(row(page, '7pm')).toHaveText('7pm$14 to $20')
+})

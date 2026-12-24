@@ -126,7 +126,6 @@ p {
   justify-content: center;
   color: var(--grey);
   cursor: pointer;
-  transition: color var(--glide);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -140,10 +139,6 @@ p {
   justify-content: flex-end;
 }
 
-.day:has(:checked) {
-  color: var(--background);
-}
-
 /* Invisible, but still there for taps, the keyboard and screen readers. */
 .day input {
   position: absolute;
@@ -155,14 +150,52 @@ p {
   cursor: inherit;
 }
 
+/* The marker's place. Registered as lengths so they can glide, and shared so the
+   marker and the light names on it are in step on every frame. */
+@property --marker-left {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --marker-width {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+.day-marker-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition:
+    --marker-left var(--glide),
+    --marker-width var(--glide);
+}
+
 .day-marker {
   position: absolute;
   inset-block: 0;
+  left: var(--marker-left);
+  width: var(--marker-width);
   border-radius: 12px;
   background: var(--teal);
-  transition:
-    left var(--glide),
-    width var(--glide);
+}
+
+/* Laid out exactly like the grey names underneath, and cut to the marker. */
+.day-names-on-marker {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  clip-path: inset(0 calc(100% - var(--marker-left) - var(--marker-width)) 0 var(--marker-left));
+}
+
+.day-names-on-marker .day {
+  color: var(--background);
+}
+
+.day-names-on-marker .day::before {
+  content: attr(data-name);
 }
 
 .day-picker:has(:focus-visible) .day-marker {
@@ -182,7 +215,7 @@ p {
   align-items: center;
   height: 47px;
   border-top: 1px solid var(--line);
-  font-size: 17px;
+  font-size: 16px;
   white-space: nowrap;
 }
 
@@ -218,6 +251,7 @@ p {
 }
 
 .hour-range {
+  font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
@@ -228,25 +262,23 @@ p {
 
 .cross-fade > * {
   grid-area: 1 / 1;
+  transition: opacity var(--glide);
 }
 
-.arriving {
-  animation: fade-in var(--glide);
+.cross-fade > .leaving {
+  opacity: 0;
 }
 
-.leaving {
-  animation: fade-in var(--glide) reverse forwards;
-}
-
-@keyframes fade-in {
-  from {
+/* New words fade in. The first words on the page are just there. */
+@starting-style {
+  .cross-fade > * + * {
     opacity: 0;
   }
 }
 
 /* Nothing slides. Colours and words still fade. */
 @media (prefers-reduced-motion: reduce) {
-  .day-marker {
+  .day-marker-layer {
     transition: none;
   }
 

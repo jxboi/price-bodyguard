@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: With reduced motion on, the day marker and the name colours switch at once, with no fade. The design rules allow no animation there, and a fade would leave a name hard to read halfway through.
 - 2026-12-24: The teal marker behind the selected day reaches 10 px past the day's name on each side, so on Monday and Sunday it goes past the text edge. The names themselves stay lined up with the rest of the screen, as in the mockup.
 - 2026-12-24: Every range bar uses one fixed scale, $0 to $24, for all days. It matches the mockup, fits the dearest sample range ($15 to $23), and lets days be compared by eye.
 - 2026-12-24: On phones narrower than 390 px the big fee and the line under it shrink with the screen, to about 51 px and 14 px at 320. One line at full size does not fit there, and the wording is fixed.
