@@ -30,7 +30,7 @@
       "Thursday 7pm shows \"$11 to $17\" with an orange bar, and 4pm shows \"$3 to $5\" with a teal bar",
       "4pm is the only time label in teal on Thursday"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "pick-day",
