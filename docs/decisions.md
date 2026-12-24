@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: The fee slider reads the finger's moves itself, because the browser's own slider waits for about 15 px of a touch before it follows, and then hops. If the finger turns out to be scrolling the page, the fee goes back to what it was.
 - 2026-12-24: While a finger holds the slider, the marker stays under it between dollars too, and the number shows the nearest one. Let go, the marker glides to that dollar. When the finger lands away from it, the marker glides there and catches up on the way. The judge asked for it, because hops of a whole dollar looked broken. This replaces the older line about dragging.
 - 2026-12-24: "Your plans" only scrolls when a plan is out of sight, below the screen or behind the "Undo" line. When that line leaves, the room it needed glides away. A list too long for the screen keeps the room, so its end stays put.
 - 2026-12-24: `fees-in-forecast` is brought back to the roadmap: "test how the forecast would use it". Its checks had the added fees change every screen, which goes further, and would show one person's few fees as the usual price. Now the rule is tested on its own and the app keeps its sample prices. This replaces "let the fees shape the forecast" in the older line about "Share a price".

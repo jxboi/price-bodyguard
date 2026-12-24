@@ -135,11 +135,12 @@ test('the marker stays under a slow finger and glides to the nearest dollar when
   await open(page)
   const box = (await slider(page).boundingBox())!
   const x = (fee: number) => box.x + 14 + (fee / 30) * (box.width - 28)
-  // Two pixels at a time, for longer than it takes to catch up, and let go between two dollars.
+  // Two pixels at a time, and let go between two dollars.
   const moves = Array.from({ length: 60 }, (_, i) => ({ x: x(4) + i * 2 }))
   const end = moves.at(-1)!.x
   const places = await touchSlider(page, [...moves, { x: end, lift: true }])
-  for (const { finger, marker } of places.slice(40, -1)) expect(Math.abs(finger - marker)).toBeLessThan(2)
+  // From the very first move: the browser's own slider waits for some 15 px and then hops.
+  for (const { finger, marker } of places.slice(1, -1)) expect(Math.abs(finger - marker)).toBeLessThan(3)
   const nearest = Math.round(((end - x(0)) / (x(30) - x(0))) * 30)
   expect(await markerFee(page)).toBeCloseTo(nearest, 1)
   await expect(number(page)).toHaveText(`$${nearest}`)
@@ -147,6 +148,30 @@ test('the marker stays under a slow finger and glides to the nearest dollar when
 
   await slider(page).press('ArrowRight')
   await expect(number(page)).toHaveText(`$${nearest + 1}`)
+})
+
+test('a short drag keeps what it picked, and scrolling the page over the slider picks nothing', async ({ page }) => {
+  await open(page)
+  const box = (await slider(page).boundingBox())!
+  const x = box.x + 14 + (4 / 30) * (box.width - 28)
+  // Less than the browser's own slider needs to start, and more than one dollar.
+  const short = Array.from({ length: 13 }, (_, i) => ({ x: x + i }))
+  await touchSlider(page, [...short, { x: x + 12, lift: true }])
+  await settle(page)
+  await expect(number(page)).toHaveText('$5')
+  await expect(slider(page)).toHaveValue('5')
+
+  const devTools = await page.context().newCDPSession(page)
+  const y = box.y + box.height / 2
+  const far = box.x + box.width * 0.7
+  await devTools.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: far, y }] })
+  for (let i = 1; i <= 30; i++) {
+    await devTools.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: far + i / 5, y: y - i * 4 }] })
+  }
+  await devTools.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await settle(page)
+  await expect(number(page)).toHaveText('$5')
+  await expect(page.locator('.fee-seen')).not.toHaveClass(/held/)
 })
 
 test('a finger that lands far from the marker is caught up with, without a jump', async ({ page }) => {

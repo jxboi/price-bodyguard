@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type Ref } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type Ref } from 'react'
 import { flushSync } from 'react-dom'
 import { BackBar } from './BackBar'
 import { clockDay, clockHour, type ClockTime } from './clock'
@@ -28,6 +28,8 @@ export function AddFeeScreen({ time, seen, heading, onBack, onAdd, onRemove }: P
   // The marker's way to a finger that landed away from it, and whether it still has to set out.
   const catchUp = useRef<Animation>(undefined)
   const isLanding = useRef(false)
+  // Where the slider was pressed, and what was picked until then.
+  const pressed = useRef<{ x: number; y: number; picked?: number }>(undefined)
   const fee = picked ?? firstGuess(seen, time)
   // Only for a fee that was there from the start, so that saving the first one does not
   // bring the button up on a screen that is leaving.
@@ -51,8 +53,9 @@ export function AddFeeScreen({ time, seen, heading, onBack, onAdd, onRemove }: P
       easing: 'ease-out',
     })
   }
-  const press = () => {
+  const press = (event: PointerEvent<HTMLInputElement>) => {
     isLanding.current = true
+    pressed.current = { x: event.clientX, y: event.clientY, picked }
     glideToFinger(() => setHeld(fee))
   }
   const slide = (to: number) => {
@@ -64,6 +67,18 @@ export function AddFeeScreen({ time, seen, heading, onBack, onAdd, onRemove }: P
     else update()
     isLanding.current = false
   }
+  /** The browser's own slider only starts to follow a finger after some 15 px, so its moves are read here. */
+  const follow = ({ clientX, clientY, currentTarget }: PointerEvent<HTMLInputElement>) => {
+    if (!isHeld) return
+    const { x, y } = pressed.current!
+    // A finger on its way up or down is scrolling the page.
+    if (!dragging && Math.abs(clientX - x) <= Math.abs(clientY - y)) return
+    setDragging(true)
+    const track = currentTarget.getBoundingClientRect()
+    const markerWidth = marker.current!.offsetWidth
+    const part = (clientX - track.left - markerWidth / 2) / (track.width - markerWidth)
+    slide(Math.min(1, Math.max(0, part)) * dearestFee)
+  }
   // The finger may be lifted anywhere on the page.
   useEffect(() => {
     if (!isHeld) return
@@ -71,11 +86,16 @@ export function AddFeeScreen({ time, seen, heading, onBack, onAdd, onRemove }: P
       setHeld(undefined)
       setDragging(false)
     }
+    // The page scrolled after all, so the fee was not meant to change.
+    const takeBack = () => {
+      setPicked(pressed.current!.picked)
+      letGo()
+    }
     window.addEventListener('pointerup', letGo)
-    window.addEventListener('pointercancel', letGo)
+    window.addEventListener('pointercancel', takeBack)
     return () => {
       window.removeEventListener('pointerup', letGo)
-      window.removeEventListener('pointercancel', letGo)
+      window.removeEventListener('pointercancel', takeBack)
     }
   }, [isHeld])
 
@@ -116,7 +136,7 @@ export function AddFeeScreen({ time, seen, heading, onBack, onAdd, onRemove }: P
             aria-valuetext={`$${fee}`}
             onChange={(event) => slide(Number(event.target.value))}
             onPointerDown={press}
-            onPointerMove={() => setDragging(isHeld)}
+            onPointerMove={follow}
           />
           <span className="fee-track" aria-hidden="true">
             <span className={isExpensive(day, hour) ? 'usual-bar expensive' : 'usual-bar'} />
