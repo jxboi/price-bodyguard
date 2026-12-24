@@ -2,6 +2,10 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: An added fee belongs to the area in use when it was saved, so each area can hold one for the same hour. This ends the gap that the older line about "Change area" names for fees, and "one fee per hour" now means per area.
+- 2026-12-24: Fees added before there were areas count as Tampines, as plans do. The app only had Tampines prices then, and leaving them out would lose something the user added.
+- 2026-12-24: "What fee do you see?" does not name the area. It is always the one in use, which the opening screen shows just before, and the screen for a new plan names none either.
+- 2026-12-24: In the forecast rule a fee moves its own area only. A dear evening in Orchard says nothing about Bedok.
 - 2026-12-24: A plan for another area than the one in use shows a pin and the area's name, the same sign as at the top of the opening screen, so it needs no extra words. The agreed lines about the plan stay as they are beside it. This ends the gap that the older line about "Change area" names for plans.
 - 2026-12-24: On the opening screen the area has its own small line above the one about the plan. "Wednesday 7pm. I'll nudge you at 5pm." and "Jurong East" do not fit on one line of a small phone, and leaving out the day or the nudge time would say less. It folds away when the plan is for the area in use.
 - 2026-12-24: In "Your plans" the area is across from "Cancel", the only place in the row with room for "Jurong East" on a small phone, so every row keeps its height. On the screen that changes a plan it is at the top, where the opening screen has its area. The screen for a new plan names none, because it is always for the area in use.

@@ -52,7 +52,7 @@ test('only the fee from this hour goes, whatever the slider says', async ({ page
   await page.getByRole('button', { name: '$1 more' }).tap()
   await remove(page).tap()
   await expect(line(page)).toHaveText('Add the fee you see')
-  expect((await stored(page)).seen).toEqual([{ at: 5280, fee: 22 }])
+  expect((await stored(page)).seen).toEqual([{ area: 'Tampines', at: 5280, fee: 22 }])
 })
 
 test('it is only offered while there is a fee from this hour', async ({ page }) => {

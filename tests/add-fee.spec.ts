@@ -199,7 +199,7 @@ test('a saved fee shows until the hour is over, and saving again changes it', as
   await less(page).tap()
   await save(page).tap()
   await expect(line(page)).toHaveText('You saw $21. Change it')
-  expect((await stored(page)).seen).toEqual([{ at: 5295, fee: 21 }])
+  expect((await stored(page)).seen).toEqual([{ area: 'Tampines', at: 5295, fee: 21 }])
 
   await skip(page, 'to 5pm')
   await expect(line(page)).toHaveText('Add the fee you see')

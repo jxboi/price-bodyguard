@@ -51,7 +51,7 @@ In "Your plans", tap "Cancel" under a plan or a reminder. It glides away, and "U
 
 ### Add the fee you see
 
-Tap "Add the fee you see" on the opening screen, move the slider and tap "Save fee". The line then says what you saw, and tapping it lets you change it, or take it back with "Remove fee". Skip to the next hour and you can add another. The fees are kept in the browser only, and do not change the forecast.
+Tap "Add the fee you see" on the opening screen, move the slider and tap "Save fee". The line then says what you saw, and tapping it lets you change it, or take it back with "Remove fee". Skip to the next hour and you can add another. A fee belongs to the area it was seen in, so choose another area and the line offers to add one there. The fees are kept in the browser only, and do not change the forecast.
 
 ### Change area
 

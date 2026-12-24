@@ -35,8 +35,8 @@ export function AddFeeScreen({ area, time, seen, heading, onBack, onAdd, onRemov
   const fee = picked ?? firstGuess(seen, area, time)
   // Only for a fee that was there from the start, so that saving the first one does not
   // bring the button up on a screen that is leaving.
-  const [isChanging] = useState(() => feeSeenNow(seen, time) !== undefined)
-  const canRemove = isChanging && feeSeenNow(seen, time) !== undefined
+  const [isChanging] = useState(() => feeSeenNow(seen, area, time) !== undefined)
+  const canRemove = isChanging && feeSeenNow(seen, area, time) !== undefined
   const day = clockDay(time)
   const hour = clockHour(time)
   const usual = feeRange(area, day, hour)

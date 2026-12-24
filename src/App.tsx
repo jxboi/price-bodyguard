@@ -54,7 +54,7 @@ export function App() {
   const [plans, setPlans] = useState(saved.plans)
   // Kept apart from the plans, so planning another day does not lose a promised reminder.
   const [reminder, setReminder] = useState<Reminder | undefined>(saved.reminder)
-  // The fees the user saw and added.
+  // The fees the user saw and added, each for one area.
   const [seen, setSeen] = useState(saved.seen)
   // Whose fees the app shows. A plan keeps the area it was set for.
   const [area, setArea] = useState(saved.area)
@@ -289,7 +289,7 @@ export function App() {
               hour={clockHour(time)}
               reminder={lineAbout && openingLine(lineAbout, time)}
               reminderArea={lineAbout && otherArea(lineAbout.plan, area)}
-              feeOffer={addFeeOffer(seen, time)}
+              feeOffer={addFeeOffer(seen, area, time)}
               areaButton={areaButton}
               feeButton={feeButton}
               planButton={planButton}
@@ -321,11 +321,11 @@ export function App() {
               heading={feeHeading}
               onBack={closeFee}
               onAdd={(fee) => {
-                setSeen(addSeenFee(seen, { at: time, fee }))
+                setSeen(addSeenFee(seen, { area, at: time, fee }))
                 closeFee()
               }}
               onRemove={() => {
-                setSeen(removeFeeSeenNow(seen, time))
+                setSeen(removeFeeSeenNow(seen, area, time))
                 closeFee()
               }}
             />

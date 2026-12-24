@@ -1,22 +1,23 @@
 import { expect, test, type Page } from '@playwright/test'
+import { areas, type Area } from '../src/areas'
 import { clockStart, nextTimeAt } from '../src/clock'
 import { averageFee, days, formatRange, hours, isExpensive, rangeAround, type Day, type Hour } from '../src/fees'
 import { usualFeeWith } from '../src/forecast'
 import { addSeenFee, removeFeeSeenNow, type SeenFee } from '../src/shared'
 
 /** Made-up fees seen at the same day and hour, one a week, from when the clock starts. */
-function weekly(day: Day, hour: Hour, fees: number[]): SeenFee[] {
+function weekly(day: Day, hour: Hour, fees: number[], area: Area = 'Tampines'): SeenFee[] {
   let at = clockStart - 1
   return fees.map((fee) => {
     at = nextTimeAt(at, day, hour)
-    return { at, fee }
+    return { area, at, fee }
   })
 }
 
 /** The usual fee for Thursday 7pm, $14 in the sample, after each week. */
 function eachWeek(fees: number[], step?: number): number[] {
   const seen = weekly('Thu', 19, fees)
-  return seen.map((_, week) => usualFeeWith(seen.slice(0, week + 1), 'Thu', 19, step))
+  return seen.map((_, week) => usualFeeWith(seen.slice(0, week + 1), 'Tampines', 'Thu', 19, step))
 }
 
 const rounded = (fees: number[]) => fees.map((fee) => Math.round(fee * 10) / 10)
@@ -27,33 +28,46 @@ test.describe('the rule', () => {
   test.skip(({ viewport }) => viewport?.width !== 390)
 
   test('with no fees it gives the sample prices exactly', () => {
-    for (const day of days) {
-      for (const hour of hours) expect(usualFeeWith([], day, hour)).toBe(averageFee('Tampines', day, hour))
+    for (const area of areas) {
+      for (const day of days) {
+        for (const hour of hours) expect(usualFeeWith([], area, day, hour)).toBe(averageFee(area, day, hour))
+      }
     }
   })
 
-  test('a fee moves its own day and hour, its own way, and no other', () => {
-    for (const [fee, way] of [[22, 1], [6, -1]]) {
-      const seen = weekly('Thu', 19, [fee])
-      for (const day of days) {
-        for (const hour of hours) {
-          const moved = Math.sign(usualFeeWith(seen, day, hour) - averageFee('Tampines', day, hour))
-          expect(moved, `${day} ${hour}`).toBe(day === 'Thu' && hour === 19 ? way : 0)
+  test('a fee moves its own area, day and hour, its own way, and no other', () => {
+    for (const from of areas) {
+      for (const [fee, way] of [[22, 1], [6, -1]]) {
+        const seen = weekly('Thu', 19, [fee], from)
+        for (const area of areas) {
+          for (const day of days) {
+            for (const hour of hours) {
+              const moved = Math.sign(usualFeeWith(seen, area, day, hour) - averageFee(area, day, hour))
+              const isOwn = area === from && day === 'Thu' && hour === 19
+              expect(moved, `${from}: ${area} ${day} ${hour}`).toBe(isOwn ? way : 0)
+            }
+          }
         }
       }
     }
   })
 
+  test('fees seen in two areas at the same time each move their own', () => {
+    const seen = [...weekly('Thu', 19, [20, 20]), ...weekly('Thu', 19, [6], 'Bedok')]
+    expect(usualFeeWith(seen, 'Tampines', 'Thu', 19)).toBe(usualFeeWith(weekly('Thu', 19, [20, 20]), 'Tampines', 'Thu', 19))
+    expect(usualFeeWith(seen, 'Bedok', 'Thu', 19)).toBeCloseTo(10)
+  })
+
   test('changing or removing a fee changes the usual fee with it', () => {
     const [seen] = weekly('Thu', 19, [26])
-    const changed = addSeenFee([seen], { at: seen.at + 15, fee: 20 })
-    expect(usualFeeWith(changed, 'Thu', 19)).toBeCloseTo(16)
-    expect(usualFeeWith(removeFeeSeenNow(changed, seen.at), 'Thu', 19)).toBe(14)
+    const changed = addSeenFee([seen], { ...seen, at: seen.at + 15, fee: 20 })
+    expect(usualFeeWith(changed, 'Tampines', 'Thu', 19)).toBeCloseTo(16)
+    expect(usualFeeWith(removeFeeSeenNow(changed, 'Tampines', seen.at), 'Tampines', 'Thu', 19)).toBe(14)
   })
 
   test('the order fees are kept in does not matter, only when they were seen', () => {
     const seen = weekly('Thu', 19, [30, 14, 8])
-    expect(usualFeeWith([...seen].reverse(), 'Thu', 19)).toBe(usualFeeWith(seen, 'Thu', 19))
+    expect(usualFeeWith([...seen].reverse(), 'Tampines', 'Thu', 19)).toBe(usualFeeWith(seen, 'Tampines', 'Thu', 19))
   })
 })
 
@@ -118,7 +132,7 @@ async function walk(page: Page, seen: SeenFee[]): Promise<string[]> {
 test('in the app, weeks of dear fees leave the sample prices as they are', async ({ page }) => {
   const dear = hours.flatMap((hour) => weekly('Thu', hour, [30, 30, 30]))
   // The rule itself would change every one of these hours.
-  for (const hour of hours) expect(usualFeeWith(dear, 'Thu', hour)).toBeGreaterThan(20)
+  for (const hour of hours) expect(usualFeeWith(dear, 'Tampines', 'Thu', hour)).toBeGreaterThan(20)
 
   const said = await walk(page, dear)
   expect(said[0]).toContain('$3 to $5')

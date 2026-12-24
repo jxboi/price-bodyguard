@@ -11,6 +11,9 @@ export type Saved = { time: ClockTime; area: Area; plans: ActivePlan[]; reminder
 /** A plan as it may have been kept, before there were areas too. */
 type KeptPlan = Omit<ActivePlan, 'area'> & { area?: Area }
 
+/** An added fee as it may have been kept, before there were areas too. */
+type KeptFee = Omit<SeenFee, 'area'> & { area?: Area }
+
 /** What may have been kept. Areas, fees and holding more than one plan each came later. */
 type Kept = {
   time: ClockTime
@@ -18,7 +21,7 @@ type Kept = {
   plans?: KeptPlan[]
   plan?: KeptPlan
   reminder?: Omit<Reminder, 'plan'> & { plan: KeptPlan }
-  seen?: SeenFee[]
+  seen?: KeptFee[]
 }
 
 const key = 'price-bodyguard'
@@ -37,6 +40,10 @@ function isKeptPlan(value: unknown): value is KeptPlan {
   )
 }
 
+function isKeptFee(value: unknown): boolean {
+  return isObject(value) && isAreaOrMissing(value.area) && isSeenFee(value)
+}
+
 function isReminder(value: unknown): boolean {
   return isObject(value) && isKeptPlan(value.plan) && isClockTime(value.at)
 }
@@ -49,12 +56,12 @@ function isKept(value: unknown): value is Kept {
     (value.plans === undefined || (Array.isArray(value.plans) && value.plans.every(isKeptPlan))) &&
     (value.plan === undefined || isKeptPlan(value.plan)) &&
     (value.reminder === undefined || isReminder(value.reminder)) &&
-    (value.seen === undefined || (Array.isArray(value.seen) && value.seen.every((fee) => isObject(fee) && isSeenFee(fee))))
+    (value.seen === undefined || (Array.isArray(value.seen) && value.seen.every(isKeptFee)))
   )
 }
 
-/** Before there were areas, every plan was for the first one. */
-const withArea = (plan: KeptPlan): ActivePlan => ({ ...plan, area: plan.area ?? firstArea })
+/** Before there were areas, every plan and fee was for the first one. */
+const withArea = <T extends { area?: Area }>(kept: T) => ({ ...kept, area: kept.area ?? firstArea })
 
 /** What was there when the app was last open, or a fresh start if that is missing or unreadable. */
 export function load(): Saved {
@@ -67,7 +74,7 @@ export function load(): Saved {
         area,
         plans: plans.map(withArea),
         reminder: reminder && { ...reminder, plan: withArea(reminder.plan) },
-        seen,
+        seen: seen.map(withArea),
       }
     }
   } catch {
