@@ -195,7 +195,7 @@
       "A changed plan survives a reload",
       "The drafted wording is listed in docs/for-owner.md"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "cancel-plan",
