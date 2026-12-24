@@ -1,18 +1,22 @@
 import { useState, type Ref } from 'react'
+import { advice } from './advice'
+import { CrossFade } from './CrossFade'
 import { DayPicker } from './DayPicker'
 import { feeRange, formatRange, type Day, type Hour } from './fees'
 import { HoursAhead } from './HoursAhead'
 
-// The simulated clock starts here. The test-clock feature makes it move.
-const now: { day: Day; hour: Hour } = { day: 'Thu', hour: 16 }
-
 type Props = {
+  today: Day
+  /** The hour it is now. */
+  hour: Hour
   planButton: Ref<HTMLButtonElement>
   onPlan: () => void
 }
 
-export function OpeningScreen({ planButton, onPlan }: Props) {
-  const [day, setDay] = useState(now.day)
+export function OpeningScreen({ today, hour, planButton, onPlan }: Props) {
+  // Empty while the list shows today, so that it moves on when the day does.
+  const [otherDay, setOtherDay] = useState<Day>()
+  const day = otherDay ?? today
 
   return (
     <>
@@ -26,11 +30,15 @@ export function OpeningScreen({ planButton, onPlan }: Props) {
 
       <h1 className="fee-now">
         <span className="fee-now-label">Usual delivery fee right now</span>{' '}
-        <span className="fee-now-range">{formatRange(feeRange(now.day, now.hour))}</span>
+        <span className="fee-now-range">
+          <CrossFade text={formatRange(feeRange(today, hour))} />
+        </span>
       </h1>
-      <p className="advice">Good time to order. Climbs around 6pm.</p>
+      <p className="advice">
+        <CrossFade text={advice(today, hour)} />
+      </p>
 
-      <DayPicker day={day} onPick={setDay} />
+      <DayPicker day={day} onPick={(picked) => setOtherDay(picked === today ? undefined : picked)} />
       <HoursAhead day={day} />
 
       <footer className="action">

@@ -2,6 +2,10 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: The line under the big fee follows the clock. When a later hour that evening is at least $3 cheaper and not expensive it says "Worth waiting. Drops around 9pm.", and when no change is coming it says "Good time to order." The approved line would be untrue from 6pm on, and $3 is already the least saving worth a nudge.
+- 2026-12-24: On a phone the test control sits just below the app, a short scroll away. The app fills the whole screen there, so this keeps the control outside it without covering or shrinking anything.
+- 2026-12-24: The test control skips 15 minutes or to the next full hour. That reaches 5:15 for the reminder, and never jumps over an hour a nudge could come at.
+- 2026-12-24: The simulated clock goes from the end of the 10pm hour straight to 4pm the next day, because there are no sample prices in between. The list and the plan screen then start on the new day, unless the user picked another one.
 - 2026-12-24: "Nudge me" slides back to the opening screen for now, and sets nothing. The approved plan screen shows the button, but what it sets belongs to the `nudge` feature, which should decide what the user sees after tapping it.
 - 2026-12-24: On small phones the plan screen's bars get shorter so that the day, time, fee and button all fit without scrolling. All days share one scale, so bars can be compared from day to day.
 - 2026-12-24: The main button and its grey line stay at the bottom of the opening screen, always in view, and a list too long for the phone fades out as it scrolls behind them. The judge proposed it, and on a small phone the button would otherwise start out of sight.

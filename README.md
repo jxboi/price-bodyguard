@@ -15,6 +15,10 @@ Open the address it prints, usually http://localhost:5173. On a computer the app
 
 To try it on a real phone on the same Wi-Fi, run `npm run dev -- --host` and open the "Network" address on the phone.
 
+### Skip the clock
+
+The app runs on a simulated clock that starts on Thursday 24 December at 4pm. Use the test control to skip 15 minutes or to the next hour. It is beside the phone frame, or below it in a narrow window. On a phone, scroll down past the bottom of the app to find it. Reloading goes back to 4pm.
+
 ## Test it
 
 ```sh
