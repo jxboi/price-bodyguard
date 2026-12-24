@@ -1,6 +1,6 @@
 import { clockFace, formatTime, type ClockTime } from './clock'
 import { feeRange, formatRange } from './fees'
-import { isWorthOrderingEarly, planPromise, saving, type ActivePlan } from './plan'
+import { isWorthOrderingEarly, planPromise, planReminder, saving, type ActivePlan } from './plan'
 
 /** How long a plan's nudge is good for, in minutes. The early one says so with its "Order by" time. */
 const timeToOrder = 30
@@ -15,6 +15,8 @@ export type Reminder = { plan: ActivePlan; at: ClockTime }
 export type Nudge = {
   /** Before a climb, at the meal itself when waiting is fine, or the reminder the user asked for. */
   kind: 'early' | 'cheap' | 'reminder'
+  /** The plan it is about. */
+  plan: ActivePlan
   /** When it came. */
   at: ClockTime
   message: string
@@ -25,25 +27,32 @@ export type Nudge = {
 /** When a plan's messages end. After this their advice may no longer be true. */
 const orderBy = (plan: ActivePlan): ClockTime => plan.nudgeAt + timeToOrder
 
+/** Whether a plan's nudge can still come, or is waiting for an answer. */
+export function isOpen(plan: ActivePlan, now: ClockTime): boolean {
+  return now <= orderBy(plan)
+}
+
 export function remindLater(plan: ActivePlan, now: ClockTime): Reminder {
   return { plan, at: now + reminderWait }
 }
 
 /**
  * What is on the lock screen now, if anything. If nobody answers, it leaves once
- * the time to order has gone.
+ * the time to order has gone. There is never more than one, because an evening
+ * holds one plan or its reminder.
  */
-export function currentNudge(plan: ActivePlan | undefined, reminder: Reminder | undefined, now: ClockTime): Nudge | undefined {
-  if (reminder && now >= reminder.at && now <= orderBy(reminder.plan)) {
-    return { kind: 'reminder', at: reminder.at, message: reminderMessage(reminder), canRemind: false }
+export function currentNudge(plans: ActivePlan[], reminder: Reminder | undefined, now: ClockTime): Nudge | undefined {
+  if (reminder && now >= reminder.at && isOpen(reminder.plan, now)) {
+    return { kind: 'reminder', plan: reminder.plan, at: reminder.at, message: reminderMessage(reminder), canRemind: false }
   }
-  if (plan && now >= plan.nudgeAt && now <= orderBy(plan)) {
+  const plan = plans.find((plan) => now >= plan.nudgeAt && isOpen(plan, now))
+  if (plan) {
     // The meal is now, so there is no later order to be reminded of.
     if (!isWorthOrderingEarly(plan)) {
-      return { kind: 'cheap', at: plan.nudgeAt, message: cheapMessage(plan), canRemind: false }
+      return { kind: 'cheap', plan, at: plan.nudgeAt, message: cheapMessage(plan), canRemind: false }
     }
     const canRemind = now + reminderWait < orderBy(plan)
-    return { kind: 'early', at: plan.nudgeAt, message: earlyMessage(plan), canRemind }
+    return { kind: 'early', plan, at: plan.nudgeAt, message: earlyMessage(plan), canRemind }
   }
 }
 
@@ -79,8 +88,8 @@ function reminderMessage({ plan, at }: Reminder): string {
   return `Me again. ${orderBy(plan) - at} minutes left before the fee climbs. ${orderAdvice(plan)}`
 }
 
-/** The opening screen's line while a reminder is on its way. */
-export function reminderPromise({ at }: Reminder): string {
+/** What the app promises while a reminder is on its way. */
+function reminderPromise({ at }: Reminder): string {
   return `I'll nudge you again at ${formatTime(at)}.`
 }
 
@@ -93,11 +102,18 @@ export type ComingNudge = {
 }
 
 /** Everything still to come, soonest first. A reminder is always for tonight, so it leads. */
-export function comingNudges(plan: ActivePlan | undefined, reminder: Reminder | undefined, now: ClockTime): ComingNudge[] {
-  const coming: ComingNudge[] = []
-  if (reminder && now < reminder.at) coming.push({ kind: 'reminder', plan: reminder.plan, promise: reminderPromise(reminder) })
-  if (plan && now < plan.nudgeAt) coming.push({ kind: 'plan', plan, promise: planPromise(plan) })
-  return coming
+export function comingNudges(plans: ActivePlan[], reminder: Reminder | undefined, now: ClockTime): ComingNudge[] {
+  const coming = plans
+    .filter((plan) => now < plan.nudgeAt)
+    .sort((a, b) => a.nudgeAt - b.nudgeAt)
+    .map((plan): ComingNudge => ({ kind: 'plan', plan, promise: planPromise(plan) }))
+  if (!reminder || now >= reminder.at) return coming
+  return [{ kind: 'reminder', plan: reminder.plan, promise: reminderPromise(reminder) }, ...coming]
+}
+
+/** The opening screen's line about something still to come. */
+export function openingLine({ kind, plan, promise }: ComingNudge, now: ClockTime): string {
+  return kind === 'reminder' ? promise : planReminder(plan, now)
 }
 
 /** What was just cancelled. Drafted wording, waiting for the owner: see docs/for-owner.md. */

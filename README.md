@@ -17,7 +17,7 @@ To try it on a real phone on the same Wi-Fi, run `npm run dev -- --host` and ope
 
 ### Skip the clock
 
-The app runs on a simulated clock that starts on Thursday 24 December at 4pm. Use the test control to skip 15 minutes or to the next hour. It is beside the phone frame, or below it in a narrow window. On a phone, scroll down past the bottom of the app to find it. Reloading keeps the time and your plan. "Start over" clears both and goes back to Thursday 4pm.
+The app runs on a simulated clock that starts on Thursday 24 December at 4pm. Use the test control to skip 15 minutes or to the next hour. It is beside the phone frame, or below it in a narrow window. On a phone, scroll down past the bottom of the app to find it. Reloading keeps the time and your plans. "Start over" clears both and goes back to Thursday 4pm.
 
 ### See the way around
 
@@ -37,7 +37,9 @@ When waiting is fine the nudge comes at the meal itself. Pick 10pm on the plan s
 
 ### See your plans
 
-Set a plan, then tap the line about it above the main button. "Your plans" lists what is coming. To see two at once, ask for the 5:15 reminder and then plan a dinner for Friday.
+Set a plan, then tap the line about it above the main button. "Your plans" lists what is coming, soonest first.
+
+Set another plan for another day to hold both. The line shows the one just set, and after a reload the next nudge to come. Setting another time for the same evening changes that evening's plan.
 
 ### Change a plan
 

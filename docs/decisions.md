@@ -2,6 +2,11 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: An evening is a date, not a weekday. Tonight at 10pm and next Thursday at 7pm are two dinners, so both can be planned. This and the next lines replace "One plan at a time".
+- 2026-12-24: A plan moved to an evening that already has one takes its place, as setting a new one does. The other row folds away without a question, because one evening is one dinner.
+- 2026-12-24: The opening screen's line is about the plan just set, as a sign that it worked, until the app is opened again. Then it is about the next nudge to come. Leaving the app and coming back counts as opening it, and so does skipping the clock, because time has gone by.
+- 2026-12-24: A changed plan keeps its row while its place in the list stays the same, and its words fade. When its place changes, the old row folds away and a new one unfolds where it now belongs, and a long list scrolls to it if it is out of sight.
+- 2026-12-24: "Your plans" opens at the top each time, because the soonest plan is there. Coming back from changing a plan keeps the place in the list.
 - 2026-12-24: Every plan and reminder in "Your plans" has its own "Cancel" under its words, in teal like the other words that can be tapped. It is always in view, because a swipe or a long press would have to be guessed, and the arrow already takes the right edge.
 - 2026-12-24: After "Cancel", a line at the bottom of "Your plans" says what was cancelled and offers "Undo" for 6 seconds. That is twice as long as a reply on the nudge, because it has to be read and acted on. It stays longer while "Undo" has the keyboard's focus, so that it never goes away under someone.
 - 2026-12-24: When the last plan is cancelled, the app stays on "Your plans" until the moment to undo has gone, and then moves back to the opening screen. Moving at once would take "Undo" away.

@@ -680,6 +680,8 @@ button:focus-visible {
 .change-plan {
   position: absolute;
   inset: 0;
+  /* Clear of the screen's edges when a long list scrolls to it. */
+  scroll-margin-block: 24px;
 }
 
 /* Around the row, because the row cuts off anything of its own above and below it. */

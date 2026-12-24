@@ -1,66 +1,79 @@
 import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
-import { clockDay, clockHour, minutesPerDay, type ClockTime } from './clock'
+import { clockDay, clockHour, type ClockTime } from './clock'
 import { LockScreen } from './LockScreen'
 import {
   cancelNotice,
   comingNudges,
   currentNudge,
   gotItReply,
+  isOpen,
+  openingLine,
   remindLater,
-  reminderPromise,
   remindReply,
   replyDuration,
   type ComingNudge,
   type Reminder,
 } from './nudge'
 import { OpeningScreen } from './OpeningScreen'
-import { activatePlan, planReminder, planTitle, type ActivePlan, type Plan } from './plan'
+import { activatePlan, addPlan, isSameEvening, planTitle, type ActivePlan, type Plan } from './plan'
 import { PlanScreen } from './PlanScreen'
 import { PlansScreen } from './PlansScreen'
 import { forget, load, save } from './saved'
 import { TestClock } from './TestClock'
 
+const scrollBehavior = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth')
+
 /** Shows the top of the app again if the page was scrolled down to the test control. */
 function scrollToTop() {
-  const lessMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
-  window.scrollTo({ top: 0, behavior: lessMotion ? 'instant' : 'smooth' })
+  window.scrollTo({ top: 0, behavior: scrollBehavior() })
 }
 
 /** 'plan' sets a new plan, 'change' moves the one tapped in 'plans'. */
 type Screen = 'opening' | 'plan' | 'plans' | 'change'
 
 /** What was just cancelled, and everything that was set before it, to go back to. */
-type Cancelled = { titles: string[]; notice: string; before: { plan?: ActivePlan; reminder?: Reminder } }
+type Cancelled = { titles: string[]; notice: string; before: { plans: ActivePlan[]; reminder?: Reminder } }
 
 export function App() {
   const [lastOpened, setLastOpened] = useState<Screen>('opening')
   const [saved] = useState(load)
   const [time, setTime] = useState(saved.time)
-  const [plan, setPlan] = useState<ActivePlan | undefined>(saved.plan)
-  // Kept apart from the plan, so planning another day does not lose a promised reminder.
+  const [plans, setPlans] = useState(saved.plans)
+  // Kept apart from the plans, so planning another day does not lose a promised reminder.
   const [reminder, setReminder] = useState<Reminder | undefined>(saved.reminder)
-  useEffect(() => save({ time, plan, reminder }), [time, plan, reminder])
+  useEffect(() => save({ time, plans, reminder }), [time, plans, reminder])
 
-  const nudge = currentNudge(plan, reminder, time)
+  const nudge = currentNudge(plans, reminder, time)
   const nudging = nudge !== undefined
   // What the app says back once the nudge is answered, for a moment.
   const [reply, setReply] = useState<string>()
   const locked = nudging || reply !== undefined
-  const coming = comingNudges(plan, reminder, time)
+  const coming = comingNudges(plans, reminder, time)
+  // The plan just set. The opening screen's line is about it, as a sign that it worked,
+  // until the app is opened again. From then on it is about what comes next.
+  const [justSet, setJustSet] = useState<ActivePlan>()
+  useEffect(() => {
+    const leaveApp = () => {
+      if (document.hidden) setJustSet(undefined)
+    }
+    document.addEventListener('visibilitychange', leaveApp)
+    return () => document.removeEventListener('visibilitychange', leaveApp)
+  }, [])
   // Only there while it can still be undone. The plan itself is already gone.
   const [cancelled, setCancelled] = useState<Cancelled>()
+  // The plan that was tapped, or what it was changed to, and how many times one was
+  // tapped, so that the screen starts from the plan each time. It stays while the
+  // screen slides away.
+  const [change, setChange] = useState<{ plan: ActivePlan; count: number }>()
   // A plan whose nudge has come can no longer be changed, and with none left there
   // is nothing to see among the plans, except the chance to undo.
   const openScreen = (): Screen => {
-    if (lastOpened === 'change' && coming.some(({ kind }) => kind === 'plan')) return 'change'
+    if (lastOpened === 'change' && coming.some(({ plan }) => plan === change?.plan)) return 'change'
     if (lastOpened === 'change' || lastOpened === 'plans') return coming.length > 0 || cancelled ? 'plans' : 'opening'
     return lastOpened
   }
   const screen = openScreen()
-  // The plan as it was when it was tapped, and how many times one was, so that the
-  // screen starts from the plan each time. It stays while the screen slides away.
-  const [change, setChange] = useState<{ plan: Plan; count: number }>()
   const planButton = useRef<HTMLButtonElement>(null)
   const plansButton = useRef<HTMLButtonElement>(null)
   const planHeading = useRef<HTMLHeadingElement>(null)
@@ -81,23 +94,40 @@ export function App() {
     scrollToTop()
   }
   const closePlan = () => moveTo('opening', planButton)
-  const openChange = () => {
-    setChange({ plan: plan!, count: (change?.count ?? 0) + 1 })
+  const openPlans = () => {
+    // A long list may have been left further down.
+    plansScreen.current!.scrollTop = 0
+    moveTo('plans', plansHeading)
+  }
+  const openChange = (plan: ActivePlan) => {
+    setChange({ plan, count: (change?.count ?? 0) + 1 })
     moveTo('change', changeHeading)
   }
   const closeChange = () => moveTo('plans', changeButton)
+  const saveChange = async (picked: Plan) => {
+    const { plan, count } = change!
+    const next = startPlan(picked, plan)
+    setChange({ plan: next, count })
+    closeChange()
+    // On another day it can have a new place in a long list, out of sight.
+    const moves = plansScreen.current!.getAnimations({ subtree: true })
+    await Promise.allSettled(moves.map((move) => move.finished))
+    if (!plansScreen.current?.inert) changeButton.current?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() })
+  }
   // With no plan left, the line that leads to the plans cannot be tapped.
   const closePlans = () => moveTo('opening', coming.length > 0 ? plansButton : planButton)
+
+  const drop = (gone: ActivePlan) => setPlans(plans.filter((plan) => plan !== gone))
 
   // Several cancelled in a row are undone together, so that none is lost.
   const cancel = ({ kind, plan: gone }: ComingNudge) => {
     const titles = [...(cancelled?.titles ?? []), planTitle(gone, time)]
-    setCancelled({ titles, notice: cancelNotice(titles), before: cancelled?.before ?? { plan, reminder } })
+    setCancelled({ titles, notice: cancelNotice(titles), before: cancelled?.before ?? { plans, reminder } })
     if (kind === 'reminder') setReminder(undefined)
-    else setPlan(undefined)
+    else drop(gone)
   }
   const undoCancel = () => {
-    setPlan(cancelled!.before.plan)
+    setPlans(cancelled!.before.plans)
     setReminder(cancelled!.before.reminder)
     setCancelled(undefined)
   }
@@ -124,29 +154,27 @@ export function App() {
 
   // What was answered ends at once, so it can never come twice, even if the clock is skipped mid-reply.
   const gotIt = () => {
-    if (nudge?.kind === 'reminder') setReminder(undefined)
-    else setPlan(undefined)
+    if (nudge!.kind === 'reminder') setReminder(undefined)
+    else drop(nudge!.plan)
     setReply(gotItReply)
   }
   const remind = () => {
-    const next = remindLater(plan!, time)
-    setPlan(undefined)
+    const next = remindLater(nudge!.plan, time)
+    drop(nudge!.plan)
     setReminder(next)
     setReply(remindReply(next))
   }
 
-  const startPlan = (picked: Plan) => {
+  /** Sets a plan, in place of the one being changed if there is one. */
+  const startPlan = (picked: Plan, changed?: ActivePlan) => {
     const next = activatePlan(picked, time)
-    setPlan(next)
+    setPlans(addPlan(plans.filter((plan) => plan !== changed), next))
     // A new time for tonight takes the place of the dinner the reminder was about.
-    if (reminder && next.nudgeAt - reminder.at < minutesPerDay / 2) setReminder(undefined)
+    if (reminder && isSameEvening(reminder.plan, next)) setReminder(undefined)
+    return next
   }
 
-  // The newest promise, so that setting a plan always shows that it worked.
-  const promise = () => {
-    if (plan && time < plan.nudgeAt) return planReminder(plan, time)
-    if (reminder && time < reminder.at) return reminderPromise(reminder)
-  }
+  const lineAbout = coming.find(({ plan }) => plan === justSet) ?? coming[0]
 
   const leaveAfterReply = useEffectEvent(unlock)
   useEffect(() => {
@@ -157,6 +185,9 @@ export function App() {
 
   const skipClock = (next: ClockTime) => {
     setTime(next)
+    setPlans(plans.filter((plan) => isOpen(plan, next)))
+    // Time has gone by, as it does between two visits.
+    setJustSet(undefined)
     setReply(undefined)
     // Its nudge may have been due by now, so it can no longer simply come back.
     setCancelled(undefined)
@@ -178,11 +209,11 @@ export function App() {
             <OpeningScreen
               today={clockDay(time)}
               hour={clockHour(time)}
-              reminder={promise()}
+              reminder={lineAbout && openingLine(lineAbout, time)}
               planButton={planButton}
               plansButton={plansButton}
               onPlan={() => moveTo('plan', planHeading)}
-              onSeePlans={() => moveTo('plans', plansHeading)}
+              onSeePlans={openPlans}
             />
           </div>
           <div className="screen plan-screen" inert={screen !== 'plan'}>
@@ -191,7 +222,7 @@ export function App() {
               heading={planHeading}
               onBack={closePlan}
               onSet={(picked) => {
-                startPlan(picked)
+                setJustSet(startPlan(picked))
                 closePlan()
               }}
             />
@@ -205,6 +236,7 @@ export function App() {
               coming={coming}
               time={time}
               heading={plansHeading}
+              openedPlan={change?.plan}
               changeButton={changeButton}
               cancelled={cancelled}
               onBack={closePlans}
@@ -222,10 +254,7 @@ export function App() {
                 planToChange={change.plan}
                 heading={changeHeading}
                 onBack={closeChange}
-                onSet={(picked) => {
-                  startPlan(picked)
-                  closeChange()
-                }}
+                onSet={saveChange}
               />
             )}
           </div>

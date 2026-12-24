@@ -1,0 +1,241 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const opening = (page: Page) => page.locator('.opening-screen')
+const plans = (page: Page) => page.locator('.plans-screen')
+const line = (page: Page) => page.getByRole('button', { name: 'See your plans' })
+const actionLabel = (page: Page) => page.locator('.action-label')
+const titles = (page: Page) => page.locator('.plan-title')
+const change = (page: Page, plan: string) => page.getByRole('button', { name: `Change ${plan}`, exact: true })
+const cancel = (page: Page, plan: string) => page.getByRole('button', { name: `Cancel ${plan}`, exact: true })
+const lockScreen = (page: Page) => page.getByRole('region', { name: 'Lock screen' })
+const message = (page: Page) => page.locator('.nudge-message')
+const skip = (page: Page, to: string) => page.getByRole('button', { name: `Skip ${to}`, exact: true }).tap()
+
+/** Waits until nothing on the page is moving or fading. */
+const settle = (page: Page) =>
+  page.evaluate(() => Promise.allSettled(document.getAnimations().map((change) => change.finished)))
+
+async function pick(page: Page, screen: string, choices: string[]) {
+  await settle(page)
+  for (const name of choices) await page.locator(screen).getByRole('radio', { name, exact: true }).tap()
+}
+
+async function setPlan(page: Page, ...choices: string[]) {
+  await opening(page).locator('.main-button').tap()
+  await pick(page, '.plan-screen', choices)
+  await page.getByRole('button', { name: 'Nudge me', exact: true }).tap()
+  await settle(page)
+}
+
+async function openPlans(page: Page) {
+  await line(page).tap()
+  await settle(page)
+}
+
+async function changePlan(page: Page, plan: string, ...choices: string[]) {
+  await change(page, plan).tap()
+  await pick(page, '.change-screen', choices)
+  await page.getByRole('button', { name: 'Change plan', exact: true }).tap()
+  await settle(page)
+}
+
+/** Skips from the hour given to 5pm the next day, checking that nothing comes on the way. */
+async function skipQuietlyToNextDay(page: Page, day: string, from = 5) {
+  for (let hour = from + 1; hour <= 10; hour++) {
+    await skip(page, `to ${hour}pm`)
+    await expect(lockScreen(page)).toBeHidden()
+  }
+  await skip(page, `to ${day} 4pm`)
+  await expect(lockScreen(page)).toBeHidden()
+  await skip(page, 'to 5pm')
+}
+
+async function answer(page: Page, button: string) {
+  await page.getByRole('button', { name: button }).tap()
+  await expect(lockScreen(page)).toBeHidden({ timeout: 6000 })
+}
+
+const week = ['Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday']
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => document.fonts.ready)
+})
+
+test('two plans are both kept, soonest first, whichever was set first', async ({ page }) => {
+  await setPlan(page)
+  await setPlan(page, 'Friday', '8pm')
+  await openPlans(page)
+  await expect(titles(page)).toHaveText(['Thursday 7pm', 'Friday 8pm'])
+
+  await page.getByRole('button', { name: 'Start over' }).tap()
+  await setPlan(page, 'Sunday')
+  await setPlan(page, 'Friday')
+  await setPlan(page, 'Thursday')
+  await page.reload()
+  await openPlans(page)
+  await expect(titles(page)).toHaveText(['Thursday 7pm', 'Friday 7pm', 'Sunday 7pm'])
+})
+
+test('each plan brings its own nudge, and answering one leaves the other', async ({ page }) => {
+  await setPlan(page)
+  await setPlan(page, 'Friday', '8pm')
+  await skip(page, 'to 5pm')
+  await expect(message(page)).toContainText('dinner at 7 tonight, right?')
+  await answer(page, 'Got it')
+  await expect(actionLabel(page)).toHaveText("Friday 8pm. I'll nudge you at 5pm.")
+  await skipQuietlyToNextDay(page, 'Fri')
+  await expect(message(page)).toContainText('dinner at 8 tonight, right?')
+  await expect(message(page)).toContainText('save around $8.')
+  await answer(page, 'Got it')
+  await skipQuietlyToNextDay(page, 'Sat')
+  await expect(lockScreen(page)).toBeHidden()
+})
+
+test('a reminder for one plan, and a nudge nobody answers, leave the others', async ({ page }) => {
+  await setPlan(page)
+  await setPlan(page, 'Friday', '8pm')
+  await setPlan(page, 'Saturday', '6pm')
+  await skip(page, 'to 5pm')
+  await answer(page, 'Remind in 15 min')
+  await expect(actionLabel(page)).toHaveText("I'll nudge you again at 5:15pm.")
+  await skip(page, '15 min')
+  await expect(message(page)).toContainText('Me again.')
+  await answer(page, 'Got it')
+  await skipQuietlyToNextDay(page, 'Fri')
+  await expect(message(page)).toContainText('dinner at 8 tonight, right?')
+  await skipQuietlyToNextDay(page, 'Sat')
+  await expect(message(page)).toContainText('dinner at 6 tonight, right?')
+})
+
+test('the opening line shows the plan just set, then the next nudge once the app is opened again', async ({ page }) => {
+  await setPlan(page)
+  await setPlan(page, 'Friday', '8pm')
+  await expect(actionLabel(page)).toHaveText("Friday 8pm. I'll nudge you at 5pm.")
+  await page.reload()
+  await expect(actionLabel(page)).toHaveText("Thursday 7pm. I'll nudge you at 5pm.")
+
+  await setPlan(page, 'Saturday')
+  await expect(actionLabel(page)).toHaveText("Saturday 7pm. I'll nudge you at 5pm.")
+  await skip(page, '15 min')
+  await expect(actionLabel(page)).toHaveText("Thursday 7pm. I'll nudge you at 5pm.")
+})
+
+test('leaving the app without closing it counts as opening it again', async ({ page }) => {
+  await setPlan(page)
+  await setPlan(page, 'Friday')
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await expect(actionLabel(page)).toHaveText("Thursday 7pm. I'll nudge you at 5pm.")
+})
+
+test('another time for the same evening changes its plan, and it nudges once', async ({ page }) => {
+  await setPlan(page)
+  await setPlan(page, 'Friday')
+  await setPlan(page, 'Thursday', '10pm')
+  await openPlans(page)
+  await expect(titles(page)).toHaveText(['Thursday 10pm', 'Friday 7pm'])
+  for (const to of ['to 5pm', 'to 6pm', 'to 7pm', 'to 8pm', 'to 9pm']) {
+    await skip(page, to)
+    await expect(lockScreen(page)).toBeHidden()
+  }
+  await skip(page, 'to 10pm')
+  await expect(message(page)).toContainText('dinner at 10 tonight, right?')
+})
+
+test('the same weekday next week is another evening', async ({ page }) => {
+  await setPlan(page, 'Thursday', '10pm')
+  await skip(page, 'to 5pm')
+  await setPlan(page, 'Thursday', '7pm')
+  await openPlans(page)
+  await expect(titles(page)).toHaveText(['Tonight 10pm', 'Next Thursday 7pm'])
+})
+
+test('changing one plan leaves the others, and moves it to its place', async ({ page }) => {
+  for (const day of ['Thursday', 'Friday', 'Sunday']) await setPlan(page, day)
+  await openPlans(page)
+  await changePlan(page, 'Friday 7pm', 'Saturday', '8pm')
+  await expect(titles(page)).toHaveText(['Thursday 7pm', 'Saturday 8pm', 'Sunday 7pm'])
+  await expect(change(page, 'Saturday 8pm')).toBeFocused()
+  await changePlan(page, 'Thursday 7pm', 'Monday')
+  await expect(titles(page)).toHaveText(['Saturday 8pm', 'Sunday 7pm', 'Monday 7pm'])
+  await expect(change(page, 'Monday 7pm')).toBeFocused()
+
+  // Moved to an evening that has a plan, it takes that one's place.
+  await changePlan(page, 'Monday 7pm', 'Sunday', '6pm')
+  await expect(titles(page)).toHaveText(['Saturday 8pm', 'Sunday 6pm'])
+  await expect(change(page, 'Sunday 6pm')).toBeFocused()
+  await page.reload()
+  await openPlans(page)
+  await expect(titles(page)).toHaveText(['Saturday 8pm', 'Sunday 6pm'])
+})
+
+test('a nudge for one plan does not end the change of another', async ({ page }) => {
+  await setPlan(page)
+  await setPlan(page, 'Friday')
+  await openPlans(page)
+  await change(page, 'Friday 7pm').tap()
+  await pick(page, '.change-screen', ['8pm'])
+  await skip(page, 'to 5pm')
+  await expect(message(page)).toContainText('dinner at 7 tonight, right?')
+  await answer(page, 'Got it')
+  await page.getByRole('button', { name: 'Change plan', exact: true }).tap()
+  await expect(titles(page)).toHaveText(['Friday 8pm'])
+})
+
+test('cancelling one leaves the others, and Undo puts each back in its place', async ({ page }) => {
+  for (const day of ['Thursday', 'Friday', 'Saturday']) await setPlan(page, day)
+  await openPlans(page)
+  await cancel(page, 'Friday 7pm').tap()
+  await settle(page)
+  await expect(titles(page)).toHaveText(['Thursday 7pm', 'Saturday 7pm'])
+  await cancel(page, 'Thursday 7pm').tap()
+  await settle(page)
+  await expect(titles(page)).toHaveText(['Saturday 7pm'])
+  await page.getByRole('button', { name: 'Undo', exact: true }).tap()
+  await settle(page)
+  await expect(titles(page)).toHaveText(['Thursday 7pm', 'Friday 7pm', 'Saturday 7pm'])
+  await expect(cancel(page, 'Thursday 7pm')).toBeFocused()
+})
+
+test('a plan kept by the app before it could hold more than one is still there', async ({ page }) => {
+  await page.evaluate(() =>
+    localStorage.setItem('price-bodyguard', '{"time":5280,"plan":{"day":"Thu","hour":19,"nudgeAt":5340}}'),
+  )
+  await page.reload()
+  await expect(actionLabel(page)).toHaveText("Thursday 7pm. I'll nudge you at 5pm.")
+  await setPlan(page, 'Friday')
+  await page.reload()
+  await openPlans(page)
+  await expect(titles(page)).toHaveText(['Thursday 7pm', 'Friday 7pm'])
+  await skip(page, 'to 5pm')
+  await expect(message(page)).toContainText('dinner at 7 tonight, right?')
+})
+
+test('a plan for every day can be read to the end, and a moved one is brought into view', async ({ page }) => {
+  for (const day of [...week].reverse()) await setPlan(page, day)
+  await page.reload()
+  await openPlans(page)
+  await expect(titles(page)).toHaveText(week.map((day) => `${day} 7pm`))
+
+  const { width } = page.viewportSize()!
+  await page.mouse.move(width / 2, 300)
+  await page.mouse.wheel(0, 3000)
+  await expect(cancel(page, 'Wednesday 7pm')).toBeInViewport({ ratio: 1 })
+  expect(await plans(page).evaluate((screen) => screen.scrollWidth <= screen.clientWidth)).toBe(true)
+
+  // Coming back later starts at the top again.
+  await plans(page).evaluate((screen) => screen.querySelector<HTMLElement>('.back')!.click())
+  await settle(page)
+  await openPlans(page)
+  await expect(page.getByRole('heading', { name: 'Your plans' })).toBeInViewport({ ratio: 1 })
+
+  await cancel(page, 'Wednesday 7pm').tap()
+  await settle(page)
+  await plans(page).evaluate((screen) => (screen.scrollTop = 0))
+  await changePlan(page, 'Thursday 7pm', 'Wednesday')
+  await expect(titles(page).last()).toHaveText('Wednesday 7pm')
+  await expect(change(page, 'Wednesday 7pm')).toBeInViewport({ ratio: 1 })
+})

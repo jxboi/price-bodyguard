@@ -6,19 +6,21 @@ import { CrossFade } from './CrossFade'
 import { feeRange, formatRange } from './fees'
 import { ForwardIcon } from './ForwardIcon'
 import type { ComingNudge } from './nudge'
-import { formatPlan, planTitle } from './plan'
+import { formatPlan, isSameEvening, planTitle, type ActivePlan } from './plan'
 import { UndoBar } from './UndoBar'
 
 type Props = {
   coming: ComingNudge[]
   time: ClockTime
   heading: Ref<HTMLHeadingElement>
-  /** Lies over the plan that can be changed, while there is one. */
+  /** The plan tapped last, or what it was changed to. */
+  openedPlan?: ActivePlan
+  /** Lies over that plan, while it is still to come. */
   changeButton: Ref<HTMLButtonElement>
   /** What was just cancelled, while it can be undone. */
   cancelled?: { notice: string }
   onBack: () => void
-  onChange: () => void
+  onChange: (plan: ActivePlan) => void
   onCancel: (row: ComingNudge) => void
   onUndo: () => void
   onUndoEnd: () => void
@@ -26,16 +28,16 @@ type Props = {
 
 /** The plans that are set. Drafted wording, waiting for the owner: see docs/for-owner.md. */
 export function PlansScreen(props: Props) {
-  const { coming, time, heading, changeButton, cancelled, onBack, onChange, onCancel, onUndo, onUndoEnd } = props
+  const { coming, time, heading, openedPlan, changeButton, cancelled, onBack, onChange, onCancel, onUndo, onUndoEnd } = props
   const undoButton = useRef<HTMLButtonElement>(null)
   // The row cancelled last, where the user carries on if it comes back.
-  const [lastCancelled, setLastCancelled] = useState<ComingNudge['kind']>()
+  const [lastCancelled, setLastCancelled] = useState<ComingNudge>()
   const cancelButton = useRef<HTMLButtonElement>(null)
 
   // The button that was pressed goes away, so focus moves to the one that takes it back.
   const cancel = (row: ComingNudge) => {
     flushSync(() => {
-      setLastCancelled(row.kind)
+      setLastCancelled(row)
       onCancel(row)
     })
     undoButton.current!.focus({ preventScroll: true })
@@ -54,6 +56,7 @@ export function PlansScreen(props: Props) {
       <PlanList
         coming={coming}
         time={time}
+        openedPlan={openedPlan}
         changeButton={changeButton}
         lastCancelled={lastCancelled}
         cancelButton={cancelButton}
@@ -65,32 +68,55 @@ export function PlansScreen(props: Props) {
   )
 }
 
-type ListProps = Pick<Props, 'coming' | 'time' | 'changeButton' | 'onChange' | 'onCancel'> & {
-  lastCancelled?: ComingNudge['kind']
+type ListProps = Pick<Props, 'coming' | 'time' | 'openedPlan' | 'changeButton' | 'onChange' | 'onCancel'> & {
+  lastCancelled?: ComingNudge
   /** Goes to the row that was cancelled last. */
   cancelButton: Ref<HTMLButtonElement>
 }
 
-function PlanList({ coming, time, changeButton, lastCancelled, cancelButton, onChange, onCancel }: ListProps) {
-  const list = useRef<HTMLUListElement>(null)
-  // A plan that is changed keeps its row, where the old words fade to the new ones.
-  const isComing = ({ kind }: ComingNudge) => coming.some((nudge) => nudge.kind === kind)
+/** A plan in the list. The key stays with the row when its plan is changed. */
+type Row = { key: number; nudge: ComingNudge }
 
-  // Everything still visible: what is coming, and plans that are over and folding away.
-  const [shown, setShown] = useState(coming)
-  if (coming.some(({ plan, promise }) => !shown.some((row) => row.plan === plan && row.promise === promise))) {
-    const leaving = shown.filter((row) => !isComing(row))
-    setShown([...coming, ...leaving].sort((a, b) => a.plan.nudgeAt - b.plan.nudgeAt))
-  }
+const isSame = (a: ComingNudge, b?: ComingNudge) => a.kind === b?.kind && a.plan === b.plan
+const isSameDinner = (a: ComingNudge, b: ComingNudge) => a.kind === b.kind && isSameEvening(a.plan, b.plan)
+
+/**
+ * Everything coming, and the rows that are over and still folding away. A plan moved
+ * to another evening keeps its row if its place in the list is the same, and its words
+ * fade. Otherwise the old row folds away and a new one unfolds in the new place.
+ */
+function updateRows(rows: Row[], coming: ComingNudge[]): Row[] {
+  const rowOf = (nudge: ComingNudge) => rows.find((row) => isSameDinner(row.nudge, nudge))
+  const isStaying = (row: Row) => coming.some((nudge) => isSameDinner(nudge, row.nudge))
+  const added = coming.filter((nudge) => nudge.kind === 'plan' && !rowOf(nudge))
+  const gone = rows.filter((row) => row.nudge.kind === 'plan' && !isStaying(row))
+  const place = rows.filter((row) => isStaying(row) || row === gone[0]).indexOf(gone[0])
+  const moved = added.length === 1 && gone.length === 1 && coming.indexOf(added[0]) === place ? gone[0] : undefined
+
+  let nextKey = Math.max(0, ...rows.map(({ key }) => key)) + 1
+  const current = coming.map((nudge) => {
+    const row = rowOf(nudge) ?? (nudge === added[0] ? moved : undefined)
+    return { key: row?.key ?? nextKey++, nudge }
+  })
+  const leaving = rows.filter((row) => !isStaying(row) && row !== moved)
+  return [...current, ...leaving].sort((a, b) => a.nudge.plan.nudgeAt - b.nudge.plan.nudgeAt)
+}
+
+function PlanList(props: ListProps) {
+  const { coming, time, openedPlan, changeButton, lastCancelled, cancelButton, onChange, onCancel } = props
+  const list = useRef<HTMLUListElement>(null)
+  const [rows, setRows] = useState(() => updateRows([], coming))
+  if (coming.some((nudge) => !rows.some((row) => isSame(row.nudge, nudge)))) setRows(updateRows(rows, coming))
+  const isComing = (row: Row) => coming.some((nudge) => isSame(nudge, row.nudge))
 
   // Once every fold has finished, only what is coming stays on the page.
-  const hasLeaving = !shown.every(isComing)
+  const hasLeaving = !rows.every(isComing)
   useLayoutEffect(() => {
     if (!hasLeaving) return
     let changedAgain = false
     const folds = list.current!.getAnimations({ subtree: true })
     Promise.allSettled(folds.map((fold) => fold.finished)).then(() => {
-      if (!changedAgain) setShown(coming)
+      if (!changedAgain) setRows((rows) => rows.filter(isComing))
     })
     return () => {
       changedAgain = true
@@ -99,10 +125,10 @@ function PlanList({ coming, time, changeButton, lastCancelled, cancelButton, onC
 
   return (
     <ul className="plans" ref={list}>
-      {shown.map((row) => {
-        const { kind, plan, promise } = row
+      {rows.map((row) => {
+        const { kind, plan, promise } = row.nudge
         return (
-          <li className="plan" key={kind} inert={!isComing(row)}>
+          <li className="plan" key={row.key} inert={!isComing(row)}>
             <div className="plan-details">
               <h2 className="plan-title">
                 <CrossFade text={planTitle(plan, time)} />
@@ -121,8 +147,8 @@ function PlanList({ coming, time, changeButton, lastCancelled, cancelButton, onC
                     className="change-plan"
                     type="button"
                     aria-label={`Change ${formatPlan(plan, time)}`}
-                    ref={changeButton}
-                    onClick={onChange}
+                    ref={plan === openedPlan ? changeButton : undefined}
+                    onClick={() => onChange(plan)}
                   />
                 </>
               )}
@@ -130,8 +156,8 @@ function PlanList({ coming, time, changeButton, lastCancelled, cancelButton, onC
                 className="text-button cancel-plan"
                 type="button"
                 aria-label={`Cancel ${formatPlan(plan, time)}`}
-                ref={kind === lastCancelled ? cancelButton : undefined}
-                onClick={() => onCancel(row)}
+                ref={isSame(row.nudge, lastCancelled) ? cancelButton : undefined}
+                onClick={() => onCancel(row.nudge)}
               >
                 <span>Cancel</span>
               </button>

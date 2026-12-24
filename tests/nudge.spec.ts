@@ -70,14 +70,6 @@ test('with no plan set, nothing nudges', async ({ page }) => {
   }
 })
 
-test('a new plan takes the place of the old one', async ({ page }) => {
-  await setPlan(page)
-  await setPlan(page, 'Friday')
-  await expect(actionLabel(page)).toHaveText("Friday 7pm. I'll nudge you at 5pm.")
-  await skipTo(page, 5)
-  await expect(lockScreen(page)).toBeHidden()
-})
-
 test('an unanswered nudge ages, then leaves once 5:30 has passed', async ({ page }) => {
   await setPlan(page)
   await skipTo(page, 5)

@@ -1,4 +1,4 @@
-import { clockDay, clockHour, minutesPerDay, nextTimeAt, type ClockTime } from './clock'
+import { clockDay, clockHour, isSameDate, minutesPerDay, nextTimeAt, type ClockTime } from './clock'
 import { averageFee, dayNames, feeRange, formatHour, formatRange, hours, isExpensive, worthwhileSaving, type Day, type Hour } from './fees'
 
 /** When the user is eating. */
@@ -52,6 +52,16 @@ export type ActivePlan = Plan & { nudgeAt: ClockTime }
 /** Sets a plan. If today's nudge time has already gone, it is for the same day next week. */
 export function activatePlan(plan: Plan, now: ClockTime): ActivePlan {
   return { ...plan, nudgeAt: nextTimeAt(now, plan.day, nudgeHour(plan)) }
+}
+
+/** Whether both are about one dinner. A nudge always comes on the evening of its meal. */
+export function isSameEvening(a: ActivePlan, b: ActivePlan): boolean {
+  return isSameDate(a.nudgeAt, b.nudgeAt)
+}
+
+/** Adds a plan. It takes the place of any other for that evening, so one dinner never nudges twice. */
+export function addPlan(plans: ActivePlan[], added: ActivePlan): ActivePlan[] {
+  return [...plans.filter((plan) => !isSameEvening(plan, added)), added]
 }
 
 /** Whether the nudge is for today's weekday, but a week from now. */
