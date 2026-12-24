@@ -25,7 +25,8 @@
 }
 
 body,
-h1 {
+h1,
+p {
   margin: 0;
 }
 
@@ -34,11 +35,72 @@ h1 {
   min-height: 100dvh;
   padding: max(28px, env(safe-area-inset-top)) var(--edge) max(24px, env(safe-area-inset-bottom));
   background: var(--background);
+  /* Lets text size itself to the phone's inner width, in cqi units. */
+  container-type: inline-size;
 }
 
-.app-name {
-  font-size: 32px;
-  letter-spacing: -0.02em;
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 24px;
+  color: var(--grey);
+}
+
+.area {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+}
+
+.pin {
+  width: 14px;
+  height: 17px;
+}
+
+.chip {
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--chip);
+  font-size: 13px;
+  line-height: 24px;
+}
+
+.fee-now {
+  margin-top: 27px;
+  font-weight: inherit;
+}
+
+.fee-now-label,
+.fee-now-range {
+  display: block;
+}
+
+.fee-now-label {
+  color: var(--grey);
+  font-size: 17px;
+  line-height: 22px;
+}
+
+.fee-now-range {
+  /* 64px on a 390px phone, smaller on narrower ones. */
+  font-size: min(64px, 18.7cqi);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  /* Big type has a visible gap before its first letter. This lines the $ up
+     with the text above and below it. */
+  margin-left: -0.03em;
+  white-space: nowrap;
+}
+
+/* Always one line: it shrinks to fit phones narrower than 390px. */
+.advice {
+  margin-top: 2px;
+  font-size: min(18px, 5.26cqi);
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
 /* On anything wider, the app sits in a phone frame with room around it. */
