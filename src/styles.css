@@ -84,6 +84,7 @@ button:focus-visible {
     visibility 0s 300ms;
 }
 
+.fee-screen[inert],
 .plan-screen[inert],
 .plans-screen[inert],
 .change-screen[inert] {
@@ -422,6 +423,158 @@ button:focus-visible {
   margin-top: 24px;
 }
 
+/* Under the advice, before the days. Its tap target takes most of the space around it. */
+.add-fee {
+  align-self: flex-start;
+  margin-top: 2px;
+  font-size: 16px;
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+.add-fee + .day-picker {
+  margin-top: 12px;
+}
+
+.fee-seen {
+  margin-top: 32px;
+}
+
+.fee-seen-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fee-seen-number {
+  flex: 1;
+  font-size: 64px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  /* Lines the $ up with the text above and below it, as on the opening screen. */
+  margin-left: -0.03em;
+  white-space: nowrap;
+}
+
+/* For the last dollar, which a thumb on the slider can miss. */
+.fee-step {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--chip);
+  touch-action: manipulation;
+}
+
+.step-icon {
+  width: 16px;
+  height: 16px;
+  transition: opacity var(--glide);
+}
+
+/* It keeps the keyboard's place at either end. */
+.fee-step[aria-disabled='true'] {
+  cursor: default;
+}
+
+.fee-step[aria-disabled='true'] .step-icon {
+  opacity: 0.3;
+}
+
+/* Everything on the track is placed by the middle of the marker, which stops with
+   its edge on the text edge. */
+.fee-slider {
+  --marker: 28px;
+
+  position: relative;
+  height: 44px;
+  margin-top: 12px;
+}
+
+/* Invisible, but still there for the finger, the keyboard and screen readers. Its own
+   thumb is as wide as the marker, so both are always in the same place. */
+.fee-slider input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  appearance: none;
+  touch-action: pan-y;
+}
+
+.fee-slider input::-webkit-slider-thumb {
+  width: var(--marker);
+  height: 44px;
+  appearance: none;
+}
+
+.fee-slider input::-moz-range-thumb {
+  width: var(--marker);
+  height: 44px;
+  border: 0;
+}
+
+.fee-track {
+  position: absolute;
+  inset: 18px 0;
+  border-radius: 4px;
+  background: var(--track);
+  pointer-events: none;
+}
+
+.usual-bar {
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--marker) / 2 + var(--low) * (100% - var(--marker)));
+  width: calc((var(--high) - var(--low)) * (100% - var(--marker)));
+  border-radius: 4px;
+  background: var(--teal);
+  transition:
+    left var(--glide),
+    width var(--glide),
+    background-color var(--glide);
+}
+
+.usual-bar.expensive {
+  background: var(--orange);
+}
+
+/* A ring, so that the usual fee shows through it. */
+.fee-marker {
+  position: absolute;
+  top: calc(50% - var(--marker) / 2);
+  left: calc(var(--fee) * (100% - var(--marker)));
+  width: var(--marker);
+  height: var(--marker);
+  border: 3px solid var(--text);
+  border-radius: 50%;
+  transition: left var(--glide);
+}
+
+.fee-slider :focus-visible + .fee-track .fee-marker {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.dragging .fee-marker,
+.dragging .fee-seen-number .cross-fade > * {
+  transition: none;
+}
+
+.usual-fee {
+  margin-top: 4px;
+  color: var(--grey);
+  font-size: 16px;
+  line-height: 22px;
+  white-space: nowrap;
+}
+
 /* A bar for each hour. The chart gives up height first, so that everything fits
    on small phones without scrolling. */
 .hour-picker {
@@ -709,7 +862,7 @@ button:focus-visible {
   outline: none;
 }
 
-.text-button:focus-visible span {
+.text-button:focus-visible > span {
   border-radius: 2px;
   outline: 2px solid var(--text);
   outline-offset: 4px;
@@ -1044,6 +1197,7 @@ button:focus-visible {
     translate: none;
   }
 
+  .fee-screen,
   .plan-screen,
   .plans-screen,
   .change-screen,
@@ -1051,6 +1205,7 @@ button:focus-visible {
     transition: opacity var(--glide);
   }
 
+  .fee-screen[inert],
   .plan-screen[inert],
   .plans-screen[inert],
   .change-screen[inert] {
@@ -1091,7 +1246,12 @@ button:focus-visible {
     transition: none;
   }
 
-  .hour-bar {
+  .fee-marker {
+    transition: none;
+  }
+
+  .hour-bar,
+  .usual-bar {
     transition: background-color var(--glide);
   }
 

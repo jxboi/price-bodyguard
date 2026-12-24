@@ -17,7 +17,7 @@ To try it on a real phone on the same Wi-Fi, run `npm run dev -- --host` and ope
 
 ### Skip the clock
 
-The app runs on a simulated clock that starts on Thursday 24 December at 4pm. Use the test control to skip 15 minutes or to the next hour. It is beside the phone frame, or below it in a narrow window. On a phone, scroll down past the bottom of the app to find it. Reloading keeps the time and your plans. "Start over" clears both and goes back to Thursday 4pm.
+The app runs on a simulated clock that starts on Thursday 24 December at 4pm. Use the test control to skip 15 minutes or to the next hour. It is beside the phone frame, or below it in a narrow window. On a phone, scroll down past the bottom of the app to find it. Reloading keeps the time, your plans and the fees you added. "Start over" clears them all and goes back to Thursday 4pm.
 
 ### See the way around
 
@@ -48,6 +48,10 @@ In "Your plans", tap a plan with an arrow, pick another day or time and tap "Cha
 ### Cancel a plan
 
 In "Your plans", tap "Cancel" under a plan or a reminder. It glides away, and "Undo" at the bottom brings it back for 6 seconds. With nothing left, the app then goes back to the opening screen.
+
+### Add the fee you see
+
+Tap "Add the fee you see" on the opening screen, move the slider and tap "Save fee". The line then says what you saw, and tapping it lets you change it. Skip to the next hour and you can add another. The fees are kept in the browser only, and do not change the forecast yet.
 
 ## Test it
 

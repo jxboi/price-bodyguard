@@ -59,6 +59,8 @@ test.beforeEach(async ({ page }) => {
 
 test('a whole evening works by keyboard alone', async ({ page }) => {
   await press(page, 'Tab')
+  await expect(opening(page).getByRole('button', { name: 'Add the fee you see' })).toBeFocused()
+  await press(page, 'Tab')
   await expect(opening(page).getByRole('radio', { name: 'Thursday' })).toBeFocused()
   await press(page, 'ArrowRight')
   await expect(opening(page).getByRole('radio', { name: 'Friday' })).toBeChecked()

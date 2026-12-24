@@ -12,14 +12,19 @@ type Props = {
   hour: Hour
   /** What is coming for the plan that is set, if there is one. */
   reminder?: string
+  /** The words that lead to adding the fee the user sees. */
+  feeOffer: string
+  feeButton: Ref<HTMLButtonElement>
   planButton: Ref<HTMLButtonElement>
   /** Lies over the line about the plan, while there is one. */
   plansButton: Ref<HTMLButtonElement>
+  onAddFee: () => void
   onPlan: () => void
   onSeePlans: () => void
 }
 
-export function OpeningScreen({ today, hour, reminder, planButton, plansButton, onPlan, onSeePlans }: Props) {
+export function OpeningScreen(props: Props) {
+  const { today, hour, reminder, feeOffer, feeButton, planButton, plansButton, onAddFee, onPlan, onSeePlans } = props
   // Empty while the list shows today, so that it moves on when the day does.
   const [otherDay, setOtherDay] = useState<Day>()
   const day = otherDay ?? today
@@ -43,6 +48,9 @@ export function OpeningScreen({ today, hour, reminder, planButton, plansButton, 
       <p className="advice">
         <CrossFade text={advice(today, hour)} />
       </p>
+      <button className="text-button add-fee" type="button" ref={feeButton} onClick={onAddFee}>
+        <CrossFade text={feeOffer} />
+      </button>
 
       <DayPicker day={day} onPick={(picked) => setOtherDay(picked === today ? undefined : picked)} />
       <HoursAhead day={day} />

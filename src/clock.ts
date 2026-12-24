@@ -30,6 +30,11 @@ export function isSameDate(a: ClockTime, b: ClockTime): boolean {
   return Math.floor(a / minutesPerDay) === Math.floor(b / minutesPerDay)
 }
 
+/** Whether two times are in the same hour of the same date. */
+export function isSameHour(a: ClockTime, b: ClockTime): boolean {
+  return Math.floor(a / minutesPerHour) === Math.floor(b / minutesPerHour)
+}
+
 /** Whether a value read from outside the app is a time the clock can show. */
 export function isClockTime(value: unknown): value is ClockTime {
   return Number.isInteger(value) && (value as number) >= clockStart && hours.includes(clockHour(value as number))

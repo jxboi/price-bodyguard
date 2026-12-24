@@ -2,6 +2,13 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: "Share a price" is three features: add the fee seen now, take one back, and let the fees shape the forecast. Until the last one, an added fee is only kept, and nothing on screen says it does more.
+- 2026-12-24: The words say "add", not "share", and the screen says "It stays on this phone." Nothing leaves the phone, so "share" would be untrue.
+- 2026-12-24: The way in is a teal line under the advice, because the user compares the big fee with what Grab shows. The days and hours move down about 30 px for it. Everything still fits at 390×844, and on small phones the list already scrolls.
+- 2026-12-24: The fee starts at the usual one and is picked with a slider in whole dollars, with minus and plus for the last dollar. There is no typing, so no keyboard covers the screen. The usual range lies on the same track, so it shows how far off the fee is.
+- 2026-12-24: The slider ends at $30, above the dearest sample range of $23. A longer one would make each dollar too narrow for a thumb on a 320 px phone.
+- 2026-12-24: One fee per hour. Adding again in the same hour changes it, because the forecast works in hours and a slip should not count as a second fee.
+- 2026-12-24: While a finger drags the slider, the marker and the number follow it at once, and every other change glides. A marker that trails the finger feels broken.
 - 2026-12-24: When a plan is moved to an evening that already has one, "Your plans" shows the same line as after "Cancel": what made way, and "Undo". "Undo" also moves the changed plan back, because one evening holds one dinner. This replaces "without a question" in the older line about such a move. A reminder that makes way is treated the same.
 - 2026-12-24: That line says "replaced", not "cancelled". Moved from Monday to Sunday 7pm, "Sunday 7pm cancelled." would stand under a list that shows Sunday 7pm.
 - 2026-12-24: An evening is a date, not a weekday. Tonight at 10pm and next Thursday at 7pm are two dinners, so both can be planned. This and the next lines replace "One plan at a time".

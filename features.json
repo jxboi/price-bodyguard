@@ -224,5 +224,51 @@
       "With a plan for every day of the week, the list can be read to its end at 390 px and 320 px"
     ],
     "status": "passing"
+  },
+  {
+    "id": "add-fee",
+    "screen": "fee",
+    "description": "The fee the user sees right now can be added in a moment",
+    "checks": [
+      "Tapping \"Add the fee you see\" on the opening screen slides forward to \"What fee do you see?\", and the back arrow slides the other way and adds nothing",
+      "It starts at the usual fee for the hour it is now, $4 on Thursday 4pm, with the usual range marked on the slider and written below it",
+      "Dragging or tapping the slider and tapping minus or plus all change the big number, between $0 and $30, and the number and marker never disagree",
+      "\"Save fee\" goes back to the opening screen, where the line now says \"You saw $22. Change it\" for a $22 fee, until the hour is over",
+      "Tapping that line starts from the fee added, and saving again changes it instead of adding a second one",
+      "The fee survives a reload together with the plans, plans saved before this feature are still there, and \"Start over\" clears it. Nothing is sent anywhere",
+      "The usual fees, the advice and the nudges stay as they were",
+      "At 390 px and 320 px nothing wraps or is cut off, and the new screen fits without scrolling",
+      "It can be used by keyboard with a visible focus, every control is at least 44 px high and has a name a screen reader can read, and with reduced motion on nothing slides",
+      "The drafted wording is listed in docs/for-owner.md"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "remove-fee",
+    "screen": "fee",
+    "description": "A fee added by mistake can be taken back",
+    "checks": [
+      "A fee added this hour can be removed from the screen where it is changed, without a question first",
+      "The opening screen then says \"Add the fee you see\" again, after a reload too",
+      "With no fee added this hour, nothing on the screen offers to remove one",
+      "It can be used by keyboard with a visible focus, and is at least 44 px high",
+      "The drafted wording is listed in docs/for-owner.md"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "fees-in-forecast",
+    "screen": "opening",
+    "description": "The fees the user adds shape the usual fee",
+    "checks": [
+      "Adding a fee dearer than usual makes the usual range for that day and hour dearer, and a cheaper one makes it cheaper. Every other day and hour stays as it was",
+      "One odd fee moves the usual fee only part of the way, and seeing the same fee again the next week moves it further",
+      "The big fee, the list, the advice, the plan screen, \"Your plans\" and the nudge all use the same usual fee, so no two of them disagree",
+      "Changing or removing an added fee changes the usual fee with it, and with none left the sample prices are back exactly",
+      "The bars and numbers glide to their new values",
+      "The screen never presents the result as a real Grab price",
+      "The rule is tested on its own with a few made-up weeks of fees, and what that showed is in docs/decisions.md"
+    ],
+    "status": "failing"
   }
 ]

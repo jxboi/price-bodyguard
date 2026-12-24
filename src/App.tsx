@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
+import { AddFeeScreen } from './AddFeeScreen'
 import { clockDay, clockHour, type ClockTime } from './clock'
 import { LockScreen } from './LockScreen'
 import {
@@ -21,6 +22,7 @@ import { activatePlan, addPlan, isSameEvening, planTitle, type ActivePlan, type 
 import { PlanScreen } from './PlanScreen'
 import { PlansScreen } from './PlansScreen'
 import { forget, load, save } from './saved'
+import { addFeeOffer, addSeenFee } from './shared'
 import { TestClock } from './TestClock'
 
 const scrollBehavior = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth')
@@ -30,8 +32,8 @@ function scrollToTop() {
   window.scrollTo({ top: 0, behavior: scrollBehavior() })
 }
 
-/** 'plan' sets a new plan, 'change' moves the one tapped in 'plans'. */
-type Screen = 'opening' | 'plan' | 'plans' | 'change'
+/** 'plan' sets a new plan, 'change' moves the one tapped in 'plans', 'fee' adds the fee seen now. */
+type Screen = 'opening' | 'fee' | 'plan' | 'plans' | 'change'
 
 /** The plan that was tapped, or what it was changed to, and how many times one was tapped. */
 type Change = { plan: ActivePlan; count: number }
@@ -50,7 +52,9 @@ export function App() {
   const [plans, setPlans] = useState(saved.plans)
   // Kept apart from the plans, so planning another day does not lose a promised reminder.
   const [reminder, setReminder] = useState<Reminder | undefined>(saved.reminder)
-  useEffect(() => save({ time, plans, reminder }), [time, plans, reminder])
+  // The fees the user saw and added.
+  const [seen, setSeen] = useState(saved.seen)
+  useEffect(() => save({ time, plans, reminder, seen }), [time, plans, reminder, seen])
 
   const nudge = currentNudge(plans, reminder, time)
   const nudging = nudge !== undefined
@@ -83,6 +87,10 @@ export function App() {
     return lastOpened
   }
   const screen = openScreen()
+  // How many times a fee was about to be added, so that each time starts afresh.
+  const [feeVisits, setFeeVisits] = useState(0)
+  const feeButton = useRef<HTMLButtonElement>(null)
+  const feeHeading = useRef<HTMLHeadingElement>(null)
   const planButton = useRef<HTMLButtonElement>(null)
   const plansButton = useRef<HTMLButtonElement>(null)
   const planHeading = useRef<HTMLHeadingElement>(null)
@@ -104,6 +112,11 @@ export function App() {
     place.current!.focus({ preventScroll: true })
     scrollToTop()
   }
+  const openFee = () => {
+    setFeeVisits(feeVisits + 1)
+    moveTo('fee', feeHeading)
+  }
+  const closeFee = () => moveTo('opening', feeButton)
   const closePlan = () => moveTo('opening', planButton)
   const openPlans = () => {
     // A long list may have been left further down.
@@ -182,8 +195,14 @@ export function App() {
     const focus = document.activeElement
     const focusMoves = focus === document.body || lockScreen.current!.contains(focus)
     flushSync(() => setReply(undefined))
-    const lastPlace = { opening: planButton, plan: planHeading, plans: plansHeading, change: changeHeading }[screen]
-    if (focusMoves) lastPlace.current!.focus({ preventScroll: true })
+    const places = {
+      opening: planButton,
+      fee: feeHeading,
+      plan: planHeading,
+      plans: plansHeading,
+      change: changeHeading,
+    }
+    if (focusMoves) places[screen].current!.focus({ preventScroll: true })
   }
 
   // What was answered ends at once, so it can never come twice, even if the clock is skipped mid-reply.
@@ -244,10 +263,26 @@ export function App() {
               today={clockDay(time)}
               hour={clockHour(time)}
               reminder={lineAbout && openingLine(lineAbout, time)}
+              feeOffer={addFeeOffer(seen, time)}
+              feeButton={feeButton}
               planButton={planButton}
               plansButton={plansButton}
+              onAddFee={openFee}
               onPlan={() => moveTo('plan', planHeading)}
               onSeePlans={openPlans}
+            />
+          </div>
+          <div className="screen fee-screen" inert={screen !== 'fee'}>
+            <AddFeeScreen
+              key={feeVisits}
+              time={time}
+              seen={seen}
+              heading={feeHeading}
+              onBack={closeFee}
+              onAdd={(fee) => {
+                setSeen(addSeenFee(seen, { at: time, fee }))
+                closeFee()
+              }}
             />
           </div>
           <div className="screen plan-screen" inert={screen !== 'plan'}>
