@@ -254,7 +254,7 @@
       "It can be used by keyboard with a visible focus, and is at least 44 px high",
       "The drafted wording is listed in docs/for-owner.md"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "fees-in-forecast",
