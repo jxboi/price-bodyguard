@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: While a tap moves to another screen, 0.3 seconds, the spot that was tapped does nothing. The second tap of a double tap used to press whatever slid in under the finger. Only that spot rests, so the back arrow still turns a slide around halfway.
 - 2026-12-24: After "Undo", a long list glides to the plan that came back once its row has unfolded, as after "Change plan". The words in the "Undo" line rise within the line, so "Your plans" stays still when its plans fit.
 - 2026-12-24: "Share a price" is three features: add the fee seen now, take one back, and let the fees shape the forecast. Until the last one, an added fee is only kept, and nothing on screen says it does more.
 - 2026-12-24: The words say "add", not "share", and the screen says "It stays on this phone." Nothing leaves the phone, so "share" would be untrue.

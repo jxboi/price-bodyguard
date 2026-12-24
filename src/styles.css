@@ -1276,6 +1276,16 @@ button:focus-visible {
   }
 }
 
+/* Invisible. As big as the area a double tap can wander over. */
+.tap-guard {
+  position: fixed;
+  z-index: 1;
+  width: 96px;
+  height: 96px;
+  translate: -50% -50%;
+  touch-action: manipulation;
+}
+
 /* Not part of the app, so it borrows none of its look. On a phone the app fills
    the screen and this waits just below it, a short scroll away. */
 .test-clock {

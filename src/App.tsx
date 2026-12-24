@@ -23,6 +23,7 @@ import { PlanScreen } from './PlanScreen'
 import { PlansScreen } from './PlansScreen'
 import { forget, load, save } from './saved'
 import { addFeeOffer, addSeenFee } from './shared'
+import { TapGuard, type Spot } from './TapGuard'
 import { TestClock } from './TestClock'
 
 const scrollBehavior = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth')
@@ -101,6 +102,9 @@ export function App() {
   const cancelButton = useRef<HTMLButtonElement>(null)
   const undoButton = useRef<HTMLButtonElement>(null)
   const lockScreen = useRef<HTMLElement>(null)
+  // Where the screen was last pressed, and the press that led to the screen now open.
+  const lastPress = useRef<Spot>(undefined)
+  const [movedFrom, setMovedFrom] = useState<Spot>()
 
   // Focus follows the move, so the keyboard and screen readers carry on from the
   // new screen. It can only land there once that screen is no longer inert.
@@ -108,7 +112,9 @@ export function App() {
     flushSync(() => {
       setLastOpened(next)
       setCancelled(replaced)
+      setMovedFrom(lastPress.current)
     })
+    lastPress.current = undefined
     place.current!.focus({ preventScroll: true })
     scrollToTop()
   }
@@ -261,7 +267,12 @@ export function App() {
   // Every screen stays on the page, so each keeps its choices and scroll position,
   // and a move can turn around halfway.
   return (
-    <div className="stage">
+    <div
+      className="stage"
+      onPointerDownCapture={({ clientX, clientY }) => {
+        lastPress.current = { x: clientX, y: clientY }
+      }}
+    >
       <main className="phone">
         <div inert={locked}>
           <div className="screen opening-screen" inert={screen !== 'opening'}>
@@ -347,6 +358,7 @@ export function App() {
         />
       </main>
       <TestClock time={time} onSkip={skipClock} onStartOver={startOver} />
+      <TapGuard spot={movedFrom} />
     </div>
   )
 }
