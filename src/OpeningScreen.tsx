@@ -1,5 +1,5 @@
 import { useState, type Ref } from 'react'
-import { advice } from './advice'
+import { advice, nudgeOffer } from './advice'
 import { CrossFade } from './CrossFade'
 import { DayPicker } from './DayPicker'
 import { feeRange, formatRange, type Day, type Hour } from './fees'
@@ -9,11 +9,13 @@ type Props = {
   today: Day
   /** The hour it is now. */
   hour: Hour
+  /** What is coming for the plan that is set, if there is one. */
+  reminder?: string
   planButton: Ref<HTMLButtonElement>
   onPlan: () => void
 }
 
-export function OpeningScreen({ today, hour, planButton, onPlan }: Props) {
+export function OpeningScreen({ today, hour, reminder, planButton, onPlan }: Props) {
   // Empty while the list shows today, so that it moves on when the day does.
   const [otherDay, setOtherDay] = useState<Day>()
   const day = otherDay ?? today
@@ -42,9 +44,11 @@ export function OpeningScreen({ today, hour, planButton, onPlan }: Props) {
       <HoursAhead day={day} />
 
       <footer className="action">
-        <p className="action-label">Eating later? I'll remind you in time.</p>
+        <p className="action-label">
+          <CrossFade text={reminder ?? "Eating later? I'll remind you in time."} />
+        </p>
         <button className="main-button" type="button" ref={planButton} onClick={onPlan}>
-          Nudge me before it climbs
+          <CrossFade text={nudgeOffer(today, hour)} />
         </button>
       </footer>
     </>

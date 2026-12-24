@@ -7,7 +7,8 @@ import { dayNames, days, formatHour, hours, type Day, type Hour } from './fees'
 export type ClockTime = number
 
 const minutesPerHour = 60
-const minutesPerDay = 24 * minutesPerHour
+export const minutesPerDay = 24 * minutesPerHour
+const minutesPerWeek = 7 * minutesPerDay
 
 const firstHour = hours[0]
 const lastHour = hours[hours.length - 1]
@@ -39,11 +40,29 @@ export function skipToNextHour(time: ClockTime): ClockTime {
   return skipNight((Math.floor(time / minutesPerHour) + 1) * minutesPerHour)
 }
 
+/** The first time after now that it is this hour on this day. */
+export function nextTimeAt(now: ClockTime, day: Day, hour: Hour): ClockTime {
+  const week = Math.floor(now / minutesPerWeek) * minutesPerWeek
+  const time = week + days.indexOf(day) * minutesPerDay + hour * minutesPerHour
+  return time > now ? time : time + minutesPerWeek
+}
+
+/** The time as a phone's clock shows it: "5:00" or "5:15". */
+export function clockFace(time: ClockTime): string {
+  return `${clockHour(time) - 12}:${String(time % minutesPerHour).padStart(2, '0')}`
+}
+
+/** "Thursday 24 December". */
+export function formatDate(time: ClockTime): string {
+  // The clock counts from the Monday of that week, 21 December 2026.
+  const date = new Date(Date.UTC(2026, 11, 21, 0, time))
+  const month = date.toLocaleDateString('en-SG', { month: 'long', timeZone: 'UTC' })
+  return `${dayNames[clockDay(time)]} ${date.getUTCDate()} ${month}`
+}
+
 /** "5pm" or "5:15pm". */
 export function formatTime(time: ClockTime): string {
-  const minutes = time % minutesPerHour
-  const hour = clockHour(time)
-  return minutes === 0 ? formatHour(hour) : `${hour - 12}:${minutes}pm`
+  return time % minutesPerHour === 0 ? formatHour(clockHour(time)) : `${clockFace(time)}pm`
 }
 
 export function formatDayAndTime(time: ClockTime): string {

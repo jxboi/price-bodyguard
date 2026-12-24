@@ -1,3 +1,4 @@
+import { clockDay, minutesPerDay, nextTimeAt, type ClockTime } from './clock'
 import { averageFee, dayNames, feeRange, formatHour, formatRange, hours, worthwhileSaving, type Day, type Hour } from './fees'
 
 /** When the user is eating. */
@@ -10,22 +11,51 @@ export const mealHours = hours.filter((hour) => hour >= 17)
 const earlyHour: Hour = 17
 
 /** What ordering at 5pm saves compared with the chosen hour, in dollars. */
-function saving({ day, hour }: Plan): number {
+export function saving({ day, hour }: Plan): number {
   return averageFee(day, hour) - averageFee(day, earlyHour)
 }
 
+/** Whether ordering early saves enough to be worth a nudge. */
+export function isWorthOrderingEarly(plan: Plan): boolean {
+  return saving(plan) >= worthwhileSaving
+}
+
 /** The hour the nudge comes: early if that saves enough, otherwise at the meal itself. */
-export function nudgeHour(plan: Plan): Hour {
-  return saving(plan) >= worthwhileSaving ? earlyHour : plan.hour
+function nudgeHour(plan: Plan): Hour {
+  return isWorthOrderingEarly(plan) ? earlyHour : plan.hour
+}
+
+/** A plan the user has asked to be nudged about. */
+export type ActivePlan = Plan & { nudgeAt: ClockTime }
+
+/** Sets a plan. If today's nudge time has already gone, it is for the same day next week. */
+export function activatePlan(plan: Plan, now: ClockTime): ActivePlan {
+  return { ...plan, nudgeAt: nextTimeAt(now, plan.day, nudgeHour(plan)) }
+}
+
+/** Whether the nudge is for today's weekday, but a week from now. */
+function isNextWeek({ day, nudgeAt }: ActivePlan, now: ClockTime): boolean {
+  return day === clockDay(now) && nudgeAt - now >= minutesPerDay
 }
 
 export function formatPlan({ day, hour }: Plan): string {
   return `${dayNames[day]} ${formatHour(hour)}`
 }
 
-/** What the app promises to do about a plan. */
-export function nudgePromise(plan: Plan): string {
-  const nudgeAt = nudgeHour(plan)
-  if (nudgeAt === plan.hour) return "Cheap by then. I'll nudge you when it's time."
-  return `I'll nudge you at ${formatHour(nudgeAt)}, while it's ${formatRange(feeRange(plan.day, nudgeAt))}.`
+function nextWeekPromise(plan: Plan): string {
+  return `I'll nudge you at ${formatHour(nudgeHour(plan))} next ${dayNames[plan.day]}.`
+}
+
+/** What the app promises to do about a plan, if it is set now. */
+export function nudgePromise(plan: Plan, now: ClockTime): string {
+  if (isNextWeek(activatePlan(plan, now), now)) return nextWeekPromise(plan)
+  if (!isWorthOrderingEarly(plan)) return "Cheap by then. I'll nudge you when it's time."
+  return `I'll nudge you at ${formatHour(earlyHour)}, while it's ${formatRange(feeRange(plan.day, earlyHour))}.`
+}
+
+/** The opening screen's line about a plan that is set and still to come. */
+export function planReminder(plan: ActivePlan, now: ClockTime): string {
+  if (isNextWeek(plan, now)) return nextWeekPromise(plan)
+  const when = isWorthOrderingEarly(plan) ? `at ${formatHour(earlyHour)}` : 'then'
+  return `${formatPlan(plan)}. I'll nudge you ${when}.`
 }

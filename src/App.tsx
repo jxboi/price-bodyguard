@@ -1,7 +1,10 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { clockDay, clockHour, clockStart } from './clock'
+import { LockScreen } from './LockScreen'
+import { isNudging } from './nudge'
 import { OpeningScreen } from './OpeningScreen'
+import { activatePlan, planReminder, type ActivePlan } from './plan'
 import { PlanScreen } from './PlanScreen'
 import { TestClock } from './TestClock'
 
@@ -14,7 +17,8 @@ function scrollToTop() {
 export function App() {
   const [planOpen, setPlanOpen] = useState(false)
   const [time, setTime] = useState(clockStart)
-  const today = clockDay(time)
+  const [plan, setPlan] = useState<ActivePlan>()
+  const nudging = plan !== undefined && isNudging(plan, time)
   const planButton = useRef<HTMLButtonElement>(null)
   const planHeading = useRef<HTMLHeadingElement>(null)
 
@@ -31,17 +35,46 @@ export function App() {
     scrollToTop()
   }
 
+  // The test control may have been scrolled to, which hides the top of the phone.
+  useEffect(() => {
+    if (nudging) scrollToTop()
+  }, [nudging])
+
+  // Either answer ends the plan, so it can never nudge twice.
+  const endPlan = () => {
+    flushSync(() => setPlan(undefined))
+    const lastPlace = planOpen ? planHeading : planButton
+    lastPlace.current!.focus({ preventScroll: true })
+  }
+
   // Both screens stay on the page, so each keeps its choices and scroll position,
   // and a move can turn around halfway.
   return (
     <div className="stage">
       <main className="phone">
-        <div className="screen opening-screen" inert={planOpen}>
-          <OpeningScreen today={today} hour={clockHour(time)} planButton={planButton} onPlan={openPlan} />
+        <div inert={nudging}>
+          <div className="screen opening-screen" inert={planOpen}>
+            <OpeningScreen
+              today={clockDay(time)}
+              hour={clockHour(time)}
+              reminder={plan && time < plan.nudgeAt ? planReminder(plan, time) : undefined}
+              planButton={planButton}
+              onPlan={openPlan}
+            />
+          </div>
+          <div className="screen plan-screen" inert={!planOpen}>
+            <PlanScreen
+              time={time}
+              heading={planHeading}
+              onBack={closePlan}
+              onSet={(picked) => {
+                setPlan(activatePlan(picked, time))
+                closePlan()
+              }}
+            />
+          </div>
         </div>
-        <div className="screen plan-screen" inert={!planOpen}>
-          <PlanScreen today={today} heading={planHeading} onBack={closePlan} />
-        </div>
+        <LockScreen plan={nudging ? plan : undefined} time={time} onRemind={endPlan} onGotIt={endPlan} />
       </main>
       <TestClock time={time} onSkip={setTime} />
     </div>

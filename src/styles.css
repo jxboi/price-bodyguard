@@ -507,6 +507,142 @@ button:focus-visible {
   height: 20px;
 }
 
+/* A stand-in for the phone's own lock screen, so its colours are not the app's.
+   They come from docs/mockups/3-nudge.png. */
+.lock-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* On short phones everything moves up and the time shrinks, in cqh units. */
+  container-type: size;
+  overflow: clip;
+  background: #3d4f73;
+  color: #fff;
+  transition: opacity var(--glide);
+}
+
+.lock-screen[inert] {
+  visibility: hidden;
+  opacity: 0;
+  /* Stays visible until it has faded. */
+  transition:
+    opacity var(--glide),
+    visibility 0s 250ms;
+}
+
+.skyline {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+}
+
+.lock-date {
+  margin-top: min(88px, 10.4cqh);
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.lock-time {
+  font-size: min(90px, 10.7cqh);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  text-align: center;
+}
+
+/* The nudge drops into place as the screen appears, and lifts away as it leaves. */
+.nudge {
+  position: absolute;
+  inset: min(264px, 31.3cqh) 16px auto;
+  overflow: clip;
+  border-radius: 24px;
+  background: #f4f6f9;
+  color: #14202e;
+  transition: translate var(--slide);
+}
+
+.lock-screen[inert] .nudge {
+  translate: 0 -32px;
+}
+
+/* The first nudge is new to the page, so it needs a place to start from. */
+@starting-style {
+  .nudge {
+    translate: 0 -32px;
+  }
+}
+
+.nudge-body {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  column-gap: 12px;
+  align-items: baseline;
+  padding: 14px 16px 18px;
+}
+
+.nudge-icon {
+  grid-row: 1 / 3;
+  align-self: start;
+  width: 40px;
+  height: 40px;
+  margin-top: 2px;
+}
+
+.nudge-app {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.nudge-age {
+  color: #56626f;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* The longer old words must not push the new ones off the right edge. */
+.nudge-age .cross-fade {
+  justify-items: end;
+}
+
+.nudge-message {
+  grid-column: 2 / -1;
+  margin-top: 2px;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.nudge-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid #d9dfe6;
+}
+
+.nudge-buttons button {
+  height: 50px;
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.nudge-buttons button + button {
+  border-left: 1px solid #d9dfe6;
+}
+
+.nudge-buttons .got-it {
+  font-weight: 700;
+}
+
+/* Inside the edge, because the nudge's rounded corners would cut off an outer ring. */
+.nudge-buttons button:focus-visible {
+  border-radius: 8px;
+  outline-color: #14202e;
+  outline-offset: -5px;
+}
+
 /* The old and new words share one place while they swap. */
 .cross-fade {
   display: inline-grid;
@@ -548,6 +684,14 @@ button:focus-visible {
     transition:
       opacity var(--glide),
       visibility 0s 300ms;
+  }
+
+  .nudge {
+    transition: none;
+  }
+
+  .lock-screen[inert] .nudge {
+    translate: none;
   }
 
   .day-marker-layer {

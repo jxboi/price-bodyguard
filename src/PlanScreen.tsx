@@ -1,4 +1,5 @@
 import { useState, type Ref } from 'react'
+import { clockDay, type ClockTime } from './clock'
 import { CrossFade } from './CrossFade'
 import { DayPicker } from './DayPicker'
 import { feeRange, formatRange, type Day, type Hour } from './fees'
@@ -6,16 +7,17 @@ import { HourPicker } from './HourPicker'
 import { formatPlan, nudgePromise, type Plan } from './plan'
 
 type Props = {
-  today: Day
+  time: ClockTime
   heading: Ref<HTMLHeadingElement>
   onBack: () => void
+  onSet: (plan: Plan) => void
 }
 
-export function PlanScreen({ today, heading, onBack }: Props) {
+export function PlanScreen({ time, heading, onBack, onSet }: Props) {
   // Empty until the user picks a day, so that the plan starts on today.
   const [pickedDay, setPickedDay] = useState<Day>()
   const [hour, setHour] = useState<Hour>(19)
-  const plan: Plan = { day: pickedDay ?? today, hour }
+  const plan: Plan = { day: pickedDay ?? clockDay(time), hour }
 
   return (
     <>
@@ -43,11 +45,9 @@ export function PlanScreen({ today, heading, onBack }: Props) {
           </span>
         </h2>
         <p className="promise">
-          <CrossFade text={nudgePromise(plan)} />
+          <CrossFade text={nudgePromise(plan, time)} />
         </p>
-        {/* Nothing nudges yet, so this only returns to the opening screen. The nudge
-            feature makes it set the plan. */}
-        <button className="main-button" type="button" onClick={onBack}>
+        <button className="main-button" type="button" onClick={() => onSet(plan)}>
           <BellIcon />
           Nudge me
         </button>
