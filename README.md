@@ -39,6 +39,10 @@ When waiting is fine the nudge comes at the meal itself. Pick 10pm on the plan s
 
 Set a plan, then tap the line about it above the main button. "Your plans" lists what is coming. To see two at once, ask for the 5:15 reminder and then plan a dinner for Friday.
 
+### Change a plan
+
+In "Your plans", tap a plan with an arrow, pick another day or time and tap "Change plan". The back arrow leaves it as it was. A reminder has no arrow and only informs.
+
 ## Test it
 
 ```sh

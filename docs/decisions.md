@@ -2,6 +2,10 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: A reminder on its way in "Your plans" only informs. Its row has no arrow and cannot be tapped. Its own nudge has already come, it is at most 15 minutes away, and the time it is about would open as next week's. That dinner can still be moved: setting a new time for tonight takes the reminder's place.
+- 2026-12-24: A plan that can be changed has a small arrow at the right edge, the same one as on the opening screen's line, and the whole row can be tapped. The arrow also tells it apart from a reminder.
+- 2026-12-24: Changing a plan uses the same screen as setting one, with the plan's day and time picked. Its button says "Change plan" with no bell, because "Nudge me" would sound like a second plan. It then goes back to "Your plans", where the new words fade in on the same row. The screen for a new plan keeps its own choices.
+- 2026-12-24: If a plan's nudge comes while it is being changed, the nudge wins, and the app comes back on "Your plans", or on the opening screen when nothing is left. The choices not saved are dropped, because there is no plan left to change.
 - 2026-12-24: "Manage plans" is four features, in the roadmap's order: see, change, cancel, and hold more than one. One evening holds one plan, because it is one dinner.
 - 2026-12-24: The way to the plans is the opening screen's own line about the plan. It gets a small arrow at the right edge once there is a plan, and nothing else on the screen is added or moved. On a 320 px phone its text is slightly smaller, so the longest line leaves room for the arrow.
 - 2026-12-24: "Your plans" shows each plan's day and time, its usual fee and when the nudge comes. A reminder on its way is listed too, because the opening screen only has room for the newest promise.

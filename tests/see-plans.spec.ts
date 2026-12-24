@@ -44,9 +44,9 @@ test.beforeEach(async ({ page }) => {
 
 test('the line about a plan opens the plans, and the back arrow returns', async ({ page }) => {
   await expect(line(page)).toHaveCount(0)
-  await expect(page.locator('.forward-icon')).toHaveCSS('opacity', '0')
+  await expect(opening(page).locator('.forward-icon')).toHaveCSS('opacity', '0')
   await setPlan(page)
-  await expect(page.locator('.forward-icon')).toHaveCSS('opacity', '1')
+  await expect(opening(page).locator('.forward-icon')).toHaveCSS('opacity', '1')
 
   await line(page).tap()
   await expect(heading(page)).toBeInViewport({ ratio: 1 })
@@ -140,7 +140,7 @@ test('the line about the plan does not move when it can be tapped, and never wra
     await setPlan(page, day, time)
     const { x, y, width, height } = (await words.boundingBox())!
     expect([x, y, height]).toEqual([before.x, before.y, before.height])
-    const icon = (await page.locator('.forward-icon').boundingBox())!
+    const icon = (await opening(page).locator('.forward-icon').boundingBox())!
     expect(x + width).toBeLessThan(icon.x - 4)
     expect(icon.x + icon.width).toBeCloseTo(page.viewportSize()!.width - 24, 0)
     expect((await line(page).boundingBox())!.height).toBeGreaterThanOrEqual(44)

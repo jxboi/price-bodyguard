@@ -16,7 +16,8 @@ function scrollToTop() {
   window.scrollTo({ top: 0, behavior: lessMotion ? 'instant' : 'smooth' })
 }
 
-type Screen = 'opening' | 'plan' | 'plans'
+/** 'plan' sets a new plan, 'change' moves the one tapped in 'plans'. */
+type Screen = 'opening' | 'plan' | 'plans' | 'change'
 
 export function App() {
   const [lastOpened, setLastOpened] = useState<Screen>('opening')
@@ -33,12 +34,23 @@ export function App() {
   const [reply, setReply] = useState<string>()
   const locked = nudging || reply !== undefined
   const coming = comingNudges(plan, reminder, time)
-  // With no plan left there is nothing to see among the plans.
-  const screen = lastOpened === 'plans' && coming.length === 0 ? 'opening' : lastOpened
+  // A plan whose nudge has come can no longer be changed, and with none left there
+  // is nothing to see among the plans.
+  const openScreen = (): Screen => {
+    if (lastOpened === 'change' && coming.some(({ kind }) => kind === 'plan')) return 'change'
+    if (lastOpened === 'change' || lastOpened === 'plans') return coming.length > 0 ? 'plans' : 'opening'
+    return lastOpened
+  }
+  const screen = openScreen()
+  // The plan as it was when it was tapped, and how many times one was, so that the
+  // screen starts from the plan each time. It stays while the screen slides away.
+  const [change, setChange] = useState<{ plan: Plan; count: number }>()
   const planButton = useRef<HTMLButtonElement>(null)
   const plansButton = useRef<HTMLButtonElement>(null)
   const planHeading = useRef<HTMLHeadingElement>(null)
   const plansHeading = useRef<HTMLHeadingElement>(null)
+  const changeButton = useRef<HTMLButtonElement>(null)
+  const changeHeading = useRef<HTMLHeadingElement>(null)
   const lockScreen = useRef<HTMLElement>(null)
 
   // Focus follows the move, so the keyboard and screen readers carry on from the
@@ -49,6 +61,11 @@ export function App() {
     scrollToTop()
   }
   const closePlan = () => moveTo('opening', planButton)
+  const openChange = () => {
+    setChange({ plan: plan!, count: (change?.count ?? 0) + 1 })
+    moveTo('change', changeHeading)
+  }
+  const closeChange = () => moveTo('plans', changeButton)
 
   // The test control may have been scrolled to, which hides the top of the phone.
   useEffect(() => {
@@ -61,7 +78,7 @@ export function App() {
     const focus = document.activeElement
     const focusMoves = focus === document.body || lockScreen.current!.contains(focus)
     flushSync(() => setReply(undefined))
-    const lastPlace = { opening: planButton, plan: planHeading, plans: plansHeading }[screen]
+    const lastPlace = { opening: planButton, plan: planHeading, plans: plansHeading, change: changeHeading }[screen]
     if (focusMoves) lastPlace.current!.focus({ preventScroll: true })
   }
 
@@ -137,13 +154,30 @@ export function App() {
               }}
             />
           </div>
-          <div className="screen plans-screen" inert={screen !== 'plans'}>
+          <div className={screen === 'change' ? 'screen plans-screen behind' : 'screen plans-screen'} inert={screen !== 'plans'}>
             <PlansScreen
               coming={coming}
               time={time}
               heading={plansHeading}
+              changeButton={changeButton}
               onBack={() => moveTo('opening', plansButton)}
+              onChange={openChange}
             />
+          </div>
+          <div className="screen change-screen" inert={screen !== 'change'}>
+            {change && (
+              <PlanScreen
+                key={change.count}
+                time={time}
+                planToChange={change.plan}
+                heading={changeHeading}
+                onBack={closeChange}
+                onSet={(picked) => {
+                  startPlan(picked)
+                  closeChange()
+                }}
+              />
+            )}
           </div>
         </div>
         <LockScreen

@@ -10,15 +10,17 @@ import { activatePlan, cheaperNearby, cheaperOffer, formatPlan, nudgePromise, pi
 
 type Props = {
   time: ClockTime
+  /** The plan to change. Without one, the screen sets a new plan. */
+  planToChange?: Plan
   heading: Ref<HTMLHeadingElement>
   onBack: () => void
   onSet: (plan: Plan) => void
 }
 
-export function PlanScreen({ time, heading, onBack, onSet }: Props) {
-  // Empty until the user picks a day, so that the plan starts on today.
-  const [pickedDay, setPickedDay] = useState<Day>()
-  const [hour, setHour] = useState<Hour>(19)
+export function PlanScreen({ time, planToChange, heading, onBack, onSet }: Props) {
+  // For a new plan, empty until the user picks a day, so that it starts on today.
+  const [pickedDay, setPickedDay] = useState<Day | undefined>(planToChange?.day)
+  const [hour, setHour] = useState<Hour>(planToChange?.hour ?? 19)
   const plan: Plan = { day: pickedDay ?? clockDay(time), hour }
   const cheaperHour = cheaperNearby(plan)
   const expensive = isExpensive(plan.day, plan.hour)
@@ -64,8 +66,14 @@ export function PlanScreen({ time, heading, onBack, onSet }: Props) {
           <CrossFade text={nudgePromise(plan, time)} />
         </p>
         <button className="main-button" type="button" onClick={() => onSet(plan)}>
-          <BellIcon />
-          Nudge me
+          {planToChange ? (
+            'Change plan'
+          ) : (
+            <>
+              <BellIcon />
+              Nudge me
+            </>
+          )}
         </button>
       </footer>
     </>

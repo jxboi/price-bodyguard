@@ -85,13 +85,18 @@ export function reminderPromise({ at }: Reminder): string {
 }
 
 /** A plan the user will still hear about, and what the app promises to do. */
-export type ComingNudge = { plan: ActivePlan; promise: string }
+export type ComingNudge = {
+  /** Whether the plan's own nudge is still to come, or the reminder after it. */
+  kind: 'plan' | 'reminder'
+  plan: ActivePlan
+  promise: string
+}
 
 /** Everything still to come, soonest first. A reminder is always for tonight, so it leads. */
 export function comingNudges(plan: ActivePlan | undefined, reminder: Reminder | undefined, now: ClockTime): ComingNudge[] {
   const coming: ComingNudge[] = []
-  if (reminder && now < reminder.at) coming.push({ plan: reminder.plan, promise: reminderPromise(reminder) })
-  if (plan && now < plan.nudgeAt) coming.push({ plan, promise: planPromise(plan) })
+  if (reminder && now < reminder.at) coming.push({ kind: 'reminder', plan: reminder.plan, promise: reminderPromise(reminder) })
+  if (plan && now < plan.nudgeAt) coming.push({ kind: 'plan', plan, promise: planPromise(plan) })
   return coming
 }
 

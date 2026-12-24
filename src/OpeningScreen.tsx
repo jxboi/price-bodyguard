@@ -3,6 +3,7 @@ import { advice, nudgeOffer } from './advice'
 import { CrossFade } from './CrossFade'
 import { DayPicker } from './DayPicker'
 import { feeRange, formatRange, type Day, type Hour } from './fees'
+import { ForwardIcon } from './ForwardIcon'
 import { HoursAhead } from './HoursAhead'
 
 type Props = {
@@ -68,21 +69,6 @@ export function OpeningScreen({ today, hour, reminder, planButton, plansButton, 
         </button>
       </footer>
     </>
-  )
-}
-
-function ForwardIcon() {
-  return (
-    <svg className="forward-icon" viewBox="0 0 8 14" aria-hidden="true">
-      <path
-        d="m1 1 6 6-6 6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   )
 }
 

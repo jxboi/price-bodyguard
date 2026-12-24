@@ -58,7 +58,7 @@ button:focus-visible {
 }
 
 /* The screens lie on top of each other. The one not in use waits out of sight,
-   the plan to the right and the opening screen to the left. */
+   to the left when the user came through it, and otherwise to the right. */
 .screen {
   position: absolute;
   inset: 0;
@@ -84,13 +84,15 @@ button:focus-visible {
     visibility 0s 300ms;
 }
 
-.opening-screen[inert] {
-  translate: -100%;
+.plan-screen[inert],
+.plans-screen[inert],
+.change-screen[inert] {
+  translate: 100%;
 }
 
-.plan-screen[inert],
-.plans-screen[inert] {
-  translate: 100%;
+.opening-screen[inert],
+.behind[inert] {
+  translate: -100%;
 }
 
 .top-bar {
@@ -343,16 +345,15 @@ button:focus-visible {
   white-space: nowrap;
 }
 
-/* Shows that the line leads somewhere, once there is a plan to see. */
 .forward-icon {
   width: 8px;
   height: 14px;
-  opacity: 0;
   transition: opacity var(--glide);
 }
 
-.action-label:has(.see-plans) .forward-icon {
-  opacity: 1;
+/* The line only leads somewhere once there is a plan to see. */
+.action-label:not(:has(.see-plans)) .forward-icon {
+  opacity: 0;
 }
 
 /* A full-size tap target over a line of 22px. */
@@ -417,7 +418,7 @@ button:focus-visible {
   outline: none;
 }
 
-.plan-screen .day-picker {
+:is(.plan-screen, .change-screen) .day-picker {
   margin-top: 24px;
 }
 
@@ -555,7 +556,7 @@ button:focus-visible {
 }
 
 /* Only as high as the space under the offer's focus ring, so it never dims it. */
-.plan-screen .action::before {
+:is(.plan-screen, .change-screen) .action::before {
   height: 5px;
 }
 
@@ -619,6 +620,7 @@ button:focus-visible {
 }
 
 .plan-details {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr auto;
   align-content: center;
@@ -650,11 +652,36 @@ button:focus-visible {
 
 .plan-range {
   font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .plan-promise {
-  grid-column: 1 / -1;
+  grid-area: 3 / 1 / auto / -1;
   color: var(--grey);
+}
+
+/* Shares the promise's line, so that the longest promise can use all of it. */
+.plan-details .forward-icon {
+  grid-area: 3 / 2;
+  place-self: center end;
+  color: var(--grey);
+}
+
+/* The whole row can be tapped. */
+.change-plan {
+  position: absolute;
+  inset: 0;
+}
+
+/* Around the row, because the row cuts off anything of its own past its edges. */
+.change-plan:focus-visible {
+  outline: none;
+}
+
+.plan-details:has(.change-plan:focus-visible) {
+  border-radius: 2px;
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
 }
 
 /* A stand-in for the phone's own lock screen, so its colours are not the app's.
@@ -921,29 +948,33 @@ button:focus-visible {
   }
 }
 
-/* Nothing slides. Colours and words still fade, and so does the plan, over an
-   opening screen that stays where it is. */
+/* Nothing slides. Colours and words still fade, and so does the screen moved
+   to, over the one before it, which stays where it is. */
 @media (prefers-reduced-motion: reduce) {
   .screen[inert] {
     translate: none;
   }
 
-  .opening-screen[inert] {
-    transition: visibility 0s 300ms;
-  }
-
   .plan-screen,
   .plans-screen,
+  .change-screen,
   .plan {
     transition: opacity var(--glide);
   }
 
   .plan-screen[inert],
-  .plans-screen[inert] {
+  .plans-screen[inert],
+  .change-screen[inert] {
     opacity: 0;
     transition:
       opacity var(--glide),
       visibility 0s 300ms;
+  }
+
+  .opening-screen[inert],
+  .behind[inert] {
+    opacity: 1;
+    transition: visibility 0s 300ms;
   }
 
   .nudge {
