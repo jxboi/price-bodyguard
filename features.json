@@ -153,7 +153,7 @@
       "It can be used by keyboard with a visible focus, is at least 44 px high, and the new time is announced",
       "The drafted wording is listed in docs/for-owner.md"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "pick-up",
