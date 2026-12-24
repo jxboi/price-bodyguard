@@ -722,6 +722,11 @@ button:focus-visible {
   justify-self: start;
 }
 
+/* A plan that a long list scrolls to stops above the bar, not behind it. */
+.plans-screen:has(.undo-bar:not([inert])) {
+  scroll-padding-bottom: 76px;
+}
+
 /* At the bottom of the screen, near the thumb. A long list scrolls behind it. */
 .undo-bar {
   position: sticky;

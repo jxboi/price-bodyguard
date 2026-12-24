@@ -7,6 +7,8 @@ const actionLabel = (page: Page) => page.locator('.action-label')
 const titles = (page: Page) => page.locator('.plan-title')
 const change = (page: Page, plan: string) => page.getByRole('button', { name: `Change ${plan}`, exact: true })
 const cancel = (page: Page, plan: string) => page.getByRole('button', { name: `Cancel ${plan}`, exact: true })
+const undo = (page: Page) => page.getByRole('button', { name: 'Undo', exact: true })
+const notice = (page: Page) => page.locator('.undo-bar p')
 const lockScreen = (page: Page) => page.getByRole('region', { name: 'Lock screen' })
 const message = (page: Page) => page.locator('.nudge-message')
 const skip = (page: Page, to: string) => page.getByRole('button', { name: `Skip ${to}`, exact: true }).tap()
@@ -166,10 +168,64 @@ test('changing one plan leaves the others, and moves it to its place', async ({ 
   // Moved to an evening that has a plan, it takes that one's place.
   await changePlan(page, 'Monday 7pm', 'Sunday', '6pm')
   await expect(titles(page)).toHaveText(['Saturday 8pm', 'Sunday 6pm'])
-  await expect(change(page, 'Sunday 6pm')).toBeFocused()
+  await expect(undo(page)).toBeFocused()
   await page.reload()
   await openPlans(page)
   await expect(titles(page)).toHaveText(['Saturday 8pm', 'Sunday 6pm'])
+})
+
+test('a plan that makes way for a moved one can be brought back', async ({ page }) => {
+  for (const day of ['Thursday', 'Friday', 'Wednesday']) await setPlan(page, day)
+  await openPlans(page)
+  // Nothing makes way here, so there is nothing to undo.
+  await changePlan(page, 'Friday 7pm', '8pm')
+  await expect(undo(page)).toBeHidden()
+
+  // The longest day name there is.
+  await changePlan(page, 'Friday 8pm', 'Wednesday', '10pm')
+  await expect(titles(page)).toHaveText(['Thursday 7pm', 'Wednesday 10pm'])
+  await expect(notice(page)).toHaveText('Wednesday 7pm replaced.')
+  const words = (await notice(page).boundingBox())!
+  expect(words.height).toBeLessThan(26)
+  expect(words.x + words.width).toBeLessThan((await undo(page).boundingBox())!.x - 8)
+
+  await undo(page).tap()
+  await settle(page)
+  await expect(titles(page)).toHaveText(['Thursday 7pm', 'Friday 8pm', 'Wednesday 7pm'])
+  await expect(change(page, 'Friday 8pm')).toBeFocused()
+  await expect(undo(page)).toBeHidden()
+  await page.reload()
+  await openPlans(page)
+  await expect(titles(page)).toHaveText(['Thursday 7pm', 'Friday 8pm', 'Wednesday 7pm'])
+})
+
+test('a reminder that makes way for a moved plan can be brought back', async ({ page }) => {
+  await setPlan(page)
+  await setPlan(page, 'Friday')
+  await skip(page, 'to 5pm')
+  await answer(page, 'Remind in 15 min')
+  await openPlans(page)
+  await changePlan(page, 'Friday 7pm', 'Thursday', '10pm')
+  await expect(titles(page)).toHaveText(['Tonight 10pm'])
+  await expect(notice(page)).toHaveText('Tonight 7pm replaced.')
+  await undo(page).tap()
+  await settle(page)
+  await expect(titles(page)).toHaveText(['Tonight 7pm', 'Friday 7pm'])
+  await skip(page, '15 min')
+  await expect(message(page)).toContainText('Me again.')
+})
+
+test('cancelling the plan just moved as well, Undo brings back both as they were', async ({ page }) => {
+  for (const day of ['Friday', 'Sunday']) await setPlan(page, day)
+  await openPlans(page)
+  await changePlan(page, 'Friday 7pm', 'Sunday', '6pm')
+  await cancel(page, 'Sunday 6pm').tap()
+  await settle(page)
+  await expect(notice(page)).toHaveText('2 plans cancelled.')
+  await undo(page).tap()
+  await settle(page)
+  await expect(titles(page)).toHaveText(['Friday 7pm', 'Sunday 7pm'])
+  await expect(change(page, 'Friday 7pm')).toBeFocused()
 })
 
 test('a nudge for one plan does not end the change of another', async ({ page }) => {
@@ -238,4 +294,12 @@ test('a plan for every day can be read to the end, and a moved one is brought in
   await changePlan(page, 'Thursday 7pm', 'Wednesday')
   await expect(titles(page).last()).toHaveText('Wednesday 7pm')
   await expect(change(page, 'Wednesday 7pm')).toBeInViewport({ ratio: 1 })
+
+  // One that takes another's place stops above the bar that offers to undo it.
+  await plans(page).evaluate((screen) => (screen.scrollTop = 0))
+  await changePlan(page, 'Friday 7pm', 'Wednesday', '6pm')
+  await settle(page)
+  await page.waitForTimeout(600)
+  const row = (await change(page, 'Wednesday 6pm').boundingBox())!
+  expect(row.y + row.height).toBeLessThanOrEqual((await page.locator('.undo-bar').boundingBox())!.y)
 })

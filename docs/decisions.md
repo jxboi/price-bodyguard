@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: When a plan is moved to an evening that already has one, "Your plans" shows the same line as after "Cancel": what made way, and "Undo". "Undo" also moves the changed plan back, because one evening holds one dinner. This replaces "without a question" in the older line about such a move. A reminder that makes way is treated the same.
+- 2026-12-24: That line says "replaced", not "cancelled". Moved from Monday to Sunday 7pm, "Sunday 7pm cancelled." would stand under a list that shows Sunday 7pm.
 - 2026-12-24: An evening is a date, not a weekday. Tonight at 10pm and next Thursday at 7pm are two dinners, so both can be planned. This and the next lines replace "One plan at a time".
 - 2026-12-24: A plan moved to an evening that already has one takes its place, as setting a new one does. The other row folds away without a question, because one evening is one dinner.
 - 2026-12-24: The opening screen's line is about the plan just set, as a sign that it worked, until the app is opened again. Then it is about the next nudge to come. Leaving the app and coming back counts as opening it, and so does skipping the clock, because time has gone by.

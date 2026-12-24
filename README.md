@@ -43,7 +43,7 @@ Set another plan for another day to hold both. The line shows the one just set, 
 
 ### Change a plan
 
-In "Your plans", tap a plan with an arrow, pick another day or time and tap "Change plan". The back arrow leaves it as it was. A reminder has no arrow and only informs.
+In "Your plans", tap a plan with an arrow, pick another day or time and tap "Change plan". The back arrow leaves it as it was. Move it to an evening that already has a plan and "Undo" at the bottom puts both back. A reminder has no arrow and only informs.
 
 ### Cancel a plan
 

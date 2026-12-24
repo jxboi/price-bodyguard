@@ -11,6 +11,7 @@ import {
   openingLine,
   remindLater,
   remindReply,
+  replaceNotice,
   replyDuration,
   type ComingNudge,
   type Reminder,
@@ -32,8 +33,15 @@ function scrollToTop() {
 /** 'plan' sets a new plan, 'change' moves the one tapped in 'plans'. */
 type Screen = 'opening' | 'plan' | 'plans' | 'change'
 
-/** What was just cancelled, and everything that was set before it, to go back to. */
-type Cancelled = { titles: string[]; notice: string; before: { plans: ActivePlan[]; reminder?: Reminder } }
+/** The plan that was tapped, or what it was changed to, and how many times one was tapped. */
+type Change = { plan: ActivePlan; count: number }
+
+/** What was just cancelled or replaced, and how everything was before it, to go back to. */
+type Cancelled = {
+  titles: string[]
+  notice: string
+  before: { plans: ActivePlan[]; reminder?: Reminder; change?: Change }
+}
 
 export function App() {
   const [lastOpened, setLastOpened] = useState<Screen>('opening')
@@ -62,10 +70,11 @@ export function App() {
   }, [])
   // Only there while it can still be undone. The plan itself is already gone.
   const [cancelled, setCancelled] = useState<Cancelled>()
-  // The plan that was tapped, or what it was changed to, and how many times one was
-  // tapped, so that the screen starts from the plan each time. It stays while the
-  // screen slides away.
-  const [change, setChange] = useState<{ plan: ActivePlan; count: number }>()
+  // The row whose "Cancel" was pressed last, where the user carries on if it comes back.
+  const [lastCancelled, setLastCancelled] = useState<ComingNudge>()
+  // The count has the screen start from the plan each time. It stays while the screen
+  // slides away.
+  const [change, setChange] = useState<Change>()
   // A plan whose nudge has come can no longer be changed, and with none left there
   // is nothing to see among the plans, except the chance to undo.
   const openScreen = (): Screen => {
@@ -81,14 +90,16 @@ export function App() {
   const changeButton = useRef<HTMLButtonElement>(null)
   const changeHeading = useRef<HTMLHeadingElement>(null)
   const plansScreen = useRef<HTMLDivElement>(null)
+  const cancelButton = useRef<HTMLButtonElement>(null)
+  const undoButton = useRef<HTMLButtonElement>(null)
   const lockScreen = useRef<HTMLElement>(null)
 
   // Focus follows the move, so the keyboard and screen readers carry on from the
   // new screen. It can only land there once that screen is no longer inert.
-  const moveTo = (next: Screen, place: RefObject<HTMLElement | null>) => {
+  const moveTo = (next: Screen, place: RefObject<HTMLElement | null>, replaced?: Cancelled) => {
     flushSync(() => {
       setLastOpened(next)
-      setCancelled(undefined)
+      setCancelled(replaced)
     })
     place.current!.focus({ preventScroll: true })
     scrollToTop()
@@ -108,7 +119,17 @@ export function App() {
     const { plan, count } = change!
     const next = startPlan(picked, plan)
     setChange({ plan: next, count })
-    closeChange()
+    // An evening holds one dinner, so the one that was there makes way, and can come back.
+    const other = coming.find((nudge) => nudge.plan !== plan && isSameEvening(nudge.plan, next))
+    if (other) {
+      const title = planTitle(other.plan, time)
+      setLastCancelled(undefined)
+      moveTo('plans', undoButton, {
+        titles: [title],
+        notice: replaceNotice(title),
+        before: { plans, reminder, change },
+      })
+    } else closeChange()
     // On another day it can have a new place in a long list, out of sight.
     const moves = plansScreen.current!.getAnimations({ subtree: true })
     await Promise.allSettled(moves.map((move) => move.finished))
@@ -120,16 +141,29 @@ export function App() {
   const drop = (gone: ActivePlan) => setPlans(plans.filter((plan) => plan !== gone))
 
   // Several cancelled in a row are undone together, so that none is lost.
-  const cancel = ({ kind, plan: gone }: ComingNudge) => {
-    const titles = [...(cancelled?.titles ?? []), planTitle(gone, time)]
-    setCancelled({ titles, notice: cancelNotice(titles), before: cancelled?.before ?? { plans, reminder } })
-    if (kind === 'reminder') setReminder(undefined)
-    else drop(gone)
+  const cancel = (row: ComingNudge) => {
+    const titles = [...(cancelled?.titles ?? []), planTitle(row.plan, time)]
+    const before = cancelled?.before ?? { plans, reminder, change }
+    flushSync(() => {
+      setLastCancelled(row)
+      setCancelled({ titles, notice: cancelNotice(titles), before })
+      if (row.kind === 'reminder') setReminder(undefined)
+      else drop(row.plan)
+    })
+    // The button that was pressed goes away, so focus moves to the one that takes it back.
+    undoButton.current!.focus({ preventScroll: true })
   }
   const undoCancel = () => {
-    setPlans(cancelled!.before.plans)
-    setReminder(cancelled!.before.reminder)
-    setCancelled(undefined)
+    const { before } = cancelled!
+    flushSync(() => {
+      setPlans(before.plans)
+      setReminder(before.reminder)
+      setChange(before.change)
+      setCancelled(undefined)
+    })
+    // After a move, the user carries on from the plan that was moved.
+    const row = cancelButton.current ?? changeButton.current
+    row!.focus()
   }
   const endUndo = () => {
     const focusLeaves = coming.length === 0 && plansScreen.current!.contains(document.activeElement)
@@ -238,7 +272,10 @@ export function App() {
               heading={plansHeading}
               openedPlan={change?.plan}
               changeButton={changeButton}
+              lastCancelled={lastCancelled}
+              cancelButton={cancelButton}
               cancelled={cancelled}
+              undoButton={undoButton}
               onBack={closePlans}
               onChange={openChange}
               onCancel={cancel}

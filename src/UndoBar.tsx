@@ -1,11 +1,11 @@
 import { useEffect, useEffectEvent, useState, type RefObject } from 'react'
 import { CrossFade } from './CrossFade'
 
-/** How long a cancelled plan can be brought back, in milliseconds. */
+/** How long a cancelled or replaced plan can be brought back, in milliseconds. */
 const undoDuration = 6000
 
 type Props = {
-  /** What was cancelled. A new one each time, which starts the wait again. Without one the bar hides. */
+  /** What was cancelled or replaced. A new one each time, which starts the wait again. Without one the bar hides. */
   cancelled?: { notice: string }
   undoButton: RefObject<HTMLButtonElement | null>
   onUndo: () => void
@@ -13,7 +13,7 @@ type Props = {
   onEnd: () => void
 }
 
-/** Says what was cancelled, and offers to bring it back for a moment. */
+/** Says what was cancelled or replaced, and offers to bring it back for a moment. */
 export function UndoBar({ cancelled, undoButton, onUndo, onEnd }: Props) {
   // The last words stay while the bar fades away. Each time it comes back it starts
   // with its new words, and only words that change while it is up fade over.

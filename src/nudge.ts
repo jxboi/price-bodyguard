@@ -121,6 +121,11 @@ export function cancelNotice(titles: string[]): string {
   return titles.length === 1 ? `${titles[0]} cancelled.` : `${titles.length} plans cancelled.`
 }
 
+/** What made way for a plan moved to its evening. Drafted wording too. */
+export function replaceNotice(title: string): string {
+  return `${title} replaced.`
+}
+
 /** How long ago the nudge came: "now" or "15 min ago". */
 export function nudgeAge(nudge: Nudge, now: ClockTime): string {
   const minutes = now - nudge.at
