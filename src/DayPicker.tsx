@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { dayNames, days, type Day } from './fees'
 
 /** How far the marker reaches past the day's name on each side. */
@@ -27,7 +27,6 @@ export function DayPicker({ day, onPick }: { day: Day; onPick: (day: Day) => voi
 
   return (
     <fieldset className="day-picker" aria-label="Day" ref={row}>
-      {marker && <span className="day-marker" style={marker} />}
       {days.map((option) => (
         <label className="day" key={option}>
           <input
@@ -40,6 +39,21 @@ export function DayPicker({ day, onPick }: { day: Day; onPick: (day: Day) => voi
           <span ref={option === day ? selectedName : undefined}>{option}</span>
         </label>
       ))}
+      {marker && (
+        <span
+          className="day-marker-layer"
+          aria-hidden="true"
+          style={{ '--marker-left': `${marker.left}px`, '--marker-width': `${marker.width}px` } as CSSProperties}
+        >
+          <span className="day-marker" />
+          {/* The names again in the light colour, showing only where the marker is. */}
+          <span className="day-names-on-marker">
+            {days.map((option) => (
+              <span className="day" data-name={option} key={option} />
+            ))}
+          </span>
+        </span>
+      )}
     </fieldset>
   )
 }
