@@ -223,6 +223,6 @@
       "All plans survive a reload, and a plan saved before this feature is still there",
       "With a plan for every day of the week, the list can be read to its end at 390 px and 320 px"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
