@@ -8,7 +8,7 @@
       "The page loads with no console errors",
       "At 390 px and 320 px wide there is no sideways scroll"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "fee-now",
