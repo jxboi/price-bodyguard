@@ -22,4 +22,4 @@ npx playwright install chromium   # first time only
 npm test
 ```
 
-The tests start their own server and check the app at 390×844 and 320×568. `npm run build` checks the types and makes a production build in `dist/`.
+The tests start their own server, so they can run while `npm run dev` is open. They check the app at 390×844 and 320×568. `npm run build` checks the types and makes a production build in `dist/`.

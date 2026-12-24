@@ -1,4 +1,9 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-export default defineConfig({ plugins: [react()] })
+export default defineConfig(({ mode }) => ({
+  plugins: [react()],
+  // Vite allows one dev server per cache folder. The tests get their own, so
+  // they can run while `npm run dev` is open.
+  cacheDir: mode === 'test' ? 'node_modules/.vite-test' : 'node_modules/.vite',
+}))

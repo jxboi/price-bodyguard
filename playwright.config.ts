@@ -6,7 +6,7 @@ export default defineConfig({
   testDir: 'tests',
   use: { baseURL: url },
   webServer: {
-    command: 'npm run dev -- --port 5199 --strictPort',
+    command: 'npm run dev -- --mode test --port 5199 --strictPort',
     url,
     reuseExistingServer: false,
   },
