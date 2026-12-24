@@ -20,6 +20,7 @@ Real push notifications, real or shared prices, calendar access, payments, other
 - **When the nudge comes:** at 5pm on the chosen day, if the chosen hour costs at least $3 more than 5pm. The plan screen says "I'll nudge you at 5pm, while it's $4 to $6."
 - **When waiting is fine:** if the chosen hour is not at least $3 dearer, the plan screen says "Cheap by then. I'll nudge you when it's time." The nudge comes at the chosen hour. Its wording is not agreed yet: draft it in the friend's voice, use it, and add it to `docs/for-owner.md`.
 - **Saving:** the chosen hour's fee minus the 5pm fee. Thursday 7pm is $14 − $5 = $9. The message always uses the user's own day, time and saving.
+- **Closing the app:** the plan and a reminder on its way are kept, and so is the simulated time. "Start over" on the test control clears them.
 - **Limit:** one nudge per plan, plus one reminder if the user asks for it.
 
 ## Sample data

@@ -3,10 +3,11 @@ import { clockDay, formatDayAndTime, formatTime, skipQuarter, skipToNextHour, ty
 type Props = {
   time: ClockTime
   onSkip: (time: ClockTime) => void
+  onStartOver: () => void
 }
 
 /** Moves the simulated clock. It is for trying the app out and is not part of it. */
-export function TestClock({ time, onSkip }: Props) {
+export function TestClock({ time, onSkip, onStartOver }: Props) {
   const nextHour = skipToNextHour(time)
   const isNextDay = clockDay(nextHour) !== clockDay(time)
 
@@ -23,6 +24,9 @@ export function TestClock({ time, onSkip }: Props) {
         <button type="button" onClick={() => onSkip(nextHour)}>
           Skip to {isNextDay && `${clockDay(nextHour)} `}
           {formatTime(nextHour)}
+        </button>
+        <button type="button" onClick={onStartOver}>
+          Start over
         </button>
       </div>
     </aside>

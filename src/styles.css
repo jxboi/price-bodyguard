@@ -820,6 +820,10 @@ button:focus-visible {
   gap: 10px;
 }
 
+.test-clock-buttons :last-child {
+  grid-column: 1 / -1;
+}
+
 .test-clock button {
   height: 44px;
   border: 1px solid var(--grey);

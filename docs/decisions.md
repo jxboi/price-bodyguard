@@ -2,6 +2,9 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: The test control has a "Start over" button that clears the plan and goes back to Thursday 4pm. Reloading used to do that, and without it there would be no way to try the evening again.
+- 2026-12-24: Reloading keeps the simulated time as well as the plan. Real time does not go back when an app is closed, and going back to 4pm would bring a nudge that has already come a second time.
+- 2026-12-24: The plan, a reminder on its way and the time are kept in the browser on this phone only. There is no backend, and a plan is the user's own. A reply such as "Sure. Back at 5:15." is not kept, so reloading during one goes straight back to the app.
 - 2026-12-24: The nudge for a plan where waiting is fine has only "Got it". It comes at the meal itself, so there is no later order to be reminded of, and the agreed reminder promises a saving that is not there.
 - 2026-12-24: That nudge comes at the chosen hour and names the usual fee instead of a saving. Unanswered, it leaves after 30 minutes like the early one, so one rule covers both, and for a 5pm meal that is before the climb. This replaces the older line saying such a plan does not nudge yet. The drafted words are in `docs/for-owner.md`.
 - 2026-12-24: "Remind in 15 min" is only offered while the reminder would still come before 5:30. On a nudge left unanswered until 5:15 it folds away and "Got it" fills the row, because "15 minutes left before the fee climbs" would be untrue at 5:30.

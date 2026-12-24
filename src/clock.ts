@@ -25,6 +25,11 @@ export function clockHour(time: ClockTime): Hour {
   return Math.floor((time % minutesPerDay) / minutesPerHour) as Hour
 }
 
+/** Whether a value read from outside the app is a time the clock can show. */
+export function isClockTime(value: unknown): value is ClockTime {
+  return Number.isInteger(value) && (value as number) >= clockStart && hours.includes(clockHour(value as number))
+}
+
 /** There are no sample prices from 11pm to 4pm, so the clock jumps over those hours. */
 function skipNight(time: ClockTime): ClockTime {
   if (clockHour(time) <= lastHour) return time

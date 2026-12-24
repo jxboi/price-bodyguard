@@ -1,11 +1,12 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { clockDay, clockHour, clockStart, minutesPerDay, type ClockTime } from './clock'
+import { clockDay, clockHour, minutesPerDay, type ClockTime } from './clock'
 import { LockScreen } from './LockScreen'
 import { currentNudge, gotItReply, remindLater, reminderPromise, remindReply, replyDuration, type Reminder } from './nudge'
 import { OpeningScreen } from './OpeningScreen'
 import { activatePlan, planReminder, type ActivePlan, type Plan } from './plan'
 import { PlanScreen } from './PlanScreen'
+import { forget, load, save } from './saved'
 import { TestClock } from './TestClock'
 
 /** Shows the top of the app again if the page was scrolled down to the test control. */
@@ -16,10 +17,13 @@ function scrollToTop() {
 
 export function App() {
   const [planOpen, setPlanOpen] = useState(false)
-  const [time, setTime] = useState(clockStart)
-  const [plan, setPlan] = useState<ActivePlan>()
+  const [saved] = useState(load)
+  const [time, setTime] = useState(saved.time)
+  const [plan, setPlan] = useState<ActivePlan | undefined>(saved.plan)
   // Kept apart from the plan, so planning another day does not lose a promised reminder.
-  const [reminder, setReminder] = useState<Reminder>()
+  const [reminder, setReminder] = useState<Reminder | undefined>(saved.reminder)
+  useEffect(() => save({ time, plan, reminder }), [time, plan, reminder])
+
   const nudge = currentNudge(plan, reminder, time)
   const nudging = nudge !== undefined
   // What the app says back once the nudge is answered, for a moment.
@@ -95,6 +99,12 @@ export function App() {
     setReply(undefined)
   }
 
+  // Loading the page again resets everything, the days and times picked too.
+  const startOver = () => {
+    forget()
+    location.reload()
+  }
+
   // Both screens stay on the page, so each keeps its choices and scroll position,
   // and a move can turn around halfway.
   return (
@@ -131,7 +141,7 @@ export function App() {
           onGotIt={gotIt}
         />
       </main>
-      <TestClock time={time} onSkip={skipClock} />
+      <TestClock time={time} onSkip={skipClock} onStartOver={startOver} />
     </div>
   )
 }

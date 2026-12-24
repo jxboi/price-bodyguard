@@ -17,13 +17,15 @@ To try it on a real phone on the same Wi-Fi, run `npm run dev -- --host` and ope
 
 ### Skip the clock
 
-The app runs on a simulated clock that starts on Thursday 24 December at 4pm. Use the test control to skip 15 minutes or to the next hour. It is beside the phone frame, or below it in a narrow window. On a phone, scroll down past the bottom of the app to find it. Reloading goes back to 4pm.
+The app runs on a simulated clock that starts on Thursday 24 December at 4pm. Use the test control to skip 15 minutes or to the next hour. It is beside the phone frame, or below it in a narrow window. On a phone, scroll down past the bottom of the app to find it. Reloading keeps the time and your plan. "Start over" clears both and goes back to Thursday 4pm.
 
 ### See the nudge
 
 Tap "Nudge me before it climbs", then "Nudge me", and skip to 5pm. The nudge appears on a simulated lock screen. Tap "Got it" and it replies, then the app comes back after 3 seconds.
 
 Tap "Remind in 15 min" instead and skip 15 minutes to see the reminder at 5:15. Skipping straight to 6pm passes it by.
+
+Reload the page at any point, before the nudge or while a reminder is on its way, and it still comes.
 
 When waiting is fine the nudge comes at the meal itself. Pick 10pm on the plan screen and skip hour by hour to 10pm.
 
