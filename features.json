@@ -74,7 +74,7 @@
       "The control is outside the phone frame and labelled as a test control",
       "Skipping from 4pm to 5pm changes the fee right now from \"$3 to $5\" to \"$4 to $6\""
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "nudge",
