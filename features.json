@@ -64,7 +64,7 @@
       "Picking 10pm says \"Cheap by then. I'll nudge you when it's time.\"",
       "The heading, fee and message always match the day and time picked"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "test-clock",
