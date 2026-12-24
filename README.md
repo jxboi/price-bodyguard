@@ -25,6 +25,8 @@ Tap "Nudge me before it climbs", then "Nudge me", and skip to 5pm. The nudge app
 
 Tap "Remind in 15 min" instead and skip 15 minutes to see the reminder at 5:15. Skipping straight to 6pm passes it by.
 
+When waiting is fine the nudge comes at the meal itself. Pick 10pm on the plan screen and skip hour by hour to 10pm.
+
 ## Test it
 
 ```sh

@@ -82,7 +82,7 @@ export function LockScreen({ ref, nudge, reply, time, onRemind, onGotIt }: Props
             </div>
             <div className="nudge-answers" inert={shown.answered}>
               <div className="nudge-buttons">
-                {shown.nudge.kind === 'first' && (
+                {shown.nudge.kind === 'early' && (
                   <button
                     className={shown.nudge.canRemind ? 'remind' : 'remind too-late'}
                     type="button"

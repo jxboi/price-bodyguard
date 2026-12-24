@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: The nudge for a plan where waiting is fine has only "Got it". It comes at the meal itself, so there is no later order to be reminded of, and the agreed reminder promises a saving that is not there.
+- 2026-12-24: That nudge comes at the chosen hour and names the usual fee instead of a saving. Unanswered, it leaves after 30 minutes like the early one, so one rule covers both, and for a 5pm meal that is before the climb. This replaces the older line saying such a plan does not nudge yet. The drafted words are in `docs/for-owner.md`.
 - 2026-12-24: "Remind in 15 min" is only offered while the reminder would still come before 5:30. On a nudge left unanswered until 5:15 it folds away and "Got it" fills the row, because "15 minutes left before the fee climbs" would be untrue at 5:30.
 - 2026-12-24: After "Sure. Back at 5:15." the app comes back, as it does after "Got it", and the grey line above the button says "I'll nudge you again at 5:15pm." until then. The user needs a sign that the reminder is still coming, and the line leaves out the day because it is always tonight.
 - 2026-12-24: Planning another day keeps a reminder that is on its way, because the app has promised it. A new time for tonight takes its place, because the dinner it was about has changed.

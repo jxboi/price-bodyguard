@@ -1,7 +1,8 @@
 import { clockFace, formatTime, type ClockTime } from './clock'
+import { feeRange, formatRange } from './fees'
 import { isWorthOrderingEarly, saving, type ActivePlan } from './plan'
 
-/** How long after the nudge the fee is still low, in minutes. */
+/** How long a plan's nudge is good for, in minutes. The early one says so with its "Order by" time. */
 const timeToOrder = 30
 
 /** How long "Remind in 15 min" waits, in minutes. */
@@ -12,7 +13,8 @@ export type Reminder = { plan: ActivePlan; at: ClockTime }
 
 /** A message on the lock screen. */
 export type Nudge = {
-  kind: 'first' | 'reminder'
+  /** Before a climb, at the meal itself when waiting is fine, or the reminder the user asked for. */
+  kind: 'early' | 'cheap' | 'reminder'
   /** When it came. */
   at: ClockTime
   message: string
@@ -20,7 +22,7 @@ export type Nudge = {
   canRemind: boolean
 }
 
-/** When the low fee ends. After this a message's advice is no longer true. */
+/** When a plan's messages end. After this their advice may no longer be true. */
 const orderBy = (plan: ActivePlan): ClockTime => plan.nudgeAt + timeToOrder
 
 export function remindLater(plan: ActivePlan, now: ClockTime): Reminder {
@@ -29,16 +31,19 @@ export function remindLater(plan: ActivePlan, now: ClockTime): Reminder {
 
 /**
  * What is on the lock screen now, if anything. If nobody answers, it leaves once
- * its "Order by" time has gone.
+ * the time to order has gone.
  */
 export function currentNudge(plan: ActivePlan | undefined, reminder: Reminder | undefined, now: ClockTime): Nudge | undefined {
   if (reminder && now >= reminder.at && now <= orderBy(reminder.plan)) {
     return { kind: 'reminder', at: reminder.at, message: reminderMessage(reminder), canRemind: false }
   }
-  // Nudges for meals that are cheap by then have no message yet: see cheap-later in features.json.
-  if (plan && isWorthOrderingEarly(plan) && now >= plan.nudgeAt && now <= orderBy(plan)) {
+  if (plan && now >= plan.nudgeAt && now <= orderBy(plan)) {
+    // The meal is now, so there is no later order to be reminded of.
+    if (!isWorthOrderingEarly(plan)) {
+      return { kind: 'cheap', at: plan.nudgeAt, message: cheapMessage(plan), canRemind: false }
+    }
     const canRemind = now + reminderWait < orderBy(plan)
-    return { kind: 'first', at: plan.nudgeAt, message: nudgeMessage(plan), canRemind }
+    return { kind: 'early', at: plan.nudgeAt, message: earlyMessage(plan), canRemind }
   }
 }
 
@@ -57,8 +62,17 @@ function orderAdvice(plan: ActivePlan): string {
   return `Order by ${clockFace(orderBy(plan))} and you'll save around $${saving(plan)}.`
 }
 
-function nudgeMessage(plan: ActivePlan): string {
-  return `Hey, dinner at ${plan.hour - 12} tonight, right? Delivery's about to get expensive. ${orderAdvice(plan)}`
+function greeting(plan: ActivePlan): string {
+  return `Hey, dinner at ${plan.hour - 12} tonight, right?`
+}
+
+function earlyMessage(plan: ActivePlan): string {
+  return `${greeting(plan)} Delivery's about to get expensive. ${orderAdvice(plan)}`
+}
+
+/** Drafted wording, waiting for the owner: see docs/for-owner.md. It claims no saving, because there is none. */
+function cheapMessage(plan: ActivePlan): string {
+  return `${greeting(plan)} Delivery's cheap now, usually ${formatRange(feeRange(plan.day, plan.hour))}. Good time to order.`
 }
 
 function reminderMessage({ plan, at }: Reminder): string {
