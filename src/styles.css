@@ -10,6 +10,7 @@
   --chip: #efeae0;
 
   --edge: 24px;
+  --glide: 250ms ease-out;
 
   /* Real phones use their own system font. Anything else gets Inter. */
   font-family: -apple-system, BlinkMacSystemFont, Roboto, 'Inter Variable', sans-serif;
@@ -103,8 +104,74 @@ p {
   white-space: nowrap;
 }
 
+.day-picker {
+  position: relative;
+  display: flex;
+  height: 44px;
+  margin: 29px 0 0;
+  padding: 0;
+  border: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* The days share the spare width, so the gaps between names are equal and the
+   whole row can be tapped. The outer two take half a share, which keeps Mon and
+   Sun on the screen edges. */
+.day {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  color: var(--grey);
+  cursor: pointer;
+  transition: color var(--glide);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.day:first-of-type {
+  flex-grow: 0.5;
+  justify-content: flex-start;
+}
+
+.day:last-of-type {
+  flex-grow: 0.5;
+  justify-content: flex-end;
+}
+
+.day:has(:checked) {
+  color: var(--background);
+}
+
+/* Invisible, but still there for taps, the keyboard and screen readers. */
+.day input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.day-marker {
+  position: absolute;
+  inset-block: 0;
+  border-radius: 12px;
+  background: var(--teal);
+  transition:
+    left var(--glide),
+    width var(--glide);
+}
+
+.day-picker:has(:focus-visible) .day-marker {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
 .hours {
-  margin: 32px 0 0;
+  margin: 20px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -121,6 +188,7 @@ p {
 
 .hour-time {
   font-weight: 500;
+  transition: color var(--glide);
 }
 
 .hour-time.cheapest {
@@ -139,6 +207,10 @@ p {
   inset-block: 0;
   border-radius: 4px;
   background: var(--teal);
+  transition:
+    left var(--glide),
+    width var(--glide),
+    background-color var(--glide);
 }
 
 .hour-bar.expensive {
@@ -147,6 +219,40 @@ p {
 
 .hour-range {
   text-align: right;
+}
+
+/* The old and new words share one place while they swap. */
+.cross-fade {
+  display: inline-grid;
+}
+
+.cross-fade > * {
+  grid-area: 1 / 1;
+}
+
+.arriving {
+  animation: fade-in var(--glide);
+}
+
+.leaving {
+  animation: fade-in var(--glide) reverse forwards;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Nothing slides. Colours and words still fade. */
+@media (prefers-reduced-motion: reduce) {
+  .day-marker {
+    transition: none;
+  }
+
+  .hour-bar {
+    transition: background-color var(--glide);
+  }
 }
 
 /* On anything wider, the app sits in a phone frame with room around it. */
