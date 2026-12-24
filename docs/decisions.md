@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: Vite, React and TypeScript, tested with Playwright. Widely known, so any builder can pick it up, and React keeps elements in place between changes, which bars need to glide.
+- 2026-12-24: Inter is bundled and used only where the phone has no system font of its own. Text then measures the same on any test machine.
 - 2026-12-24: Agents build, merge and continue without approval. The owner wants to test how far the workflow runs on its own.
 - 2026-12-24: The user gives only a day and a time. Asking what the meal is for added a step and no value.
 - 2026-12-24: The nudge shows inside the app for now. Real push notifications need more setup and are not needed to test the idea.
