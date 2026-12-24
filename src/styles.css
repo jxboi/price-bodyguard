@@ -448,7 +448,8 @@ button:focus-visible {
 
 .fee-seen-number {
   flex: 1;
-  font-size: 64px;
+  /* As big as the fee on the opening screen. */
+  font-size: min(64px, 18.7cqi);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
@@ -565,6 +566,13 @@ button:focus-visible {
 .dragging .fee-marker,
 .dragging .fee-seen-number .cross-fade > * {
   transition: none;
+}
+
+.kept-here {
+  margin-bottom: 12px;
+  color: var(--grey);
+  font-size: min(16px, 5cqi);
+  line-height: 22px;
 }
 
 .usual-fee {
@@ -762,6 +770,8 @@ button:focus-visible {
 .plan {
   display: grid;
   grid-template-rows: 1fr;
+  /* Clear of the screen's edges when a long list scrolls to it. */
+  scroll-margin-block: 24px;
   transition:
     grid-template-rows var(--glide),
     opacity var(--glide);
@@ -833,8 +843,6 @@ button:focus-visible {
 .change-plan {
   position: absolute;
   inset: 0;
-  /* Clear of the screen's edges when a long list scrolls to it. */
-  scroll-margin-block: 24px;
 }
 
 /* Around the row, because the row cuts off anything of its own above and below it. */
@@ -894,9 +902,17 @@ button:focus-visible {
   font-size: min(16px, 5cqi);
   line-height: 22px;
   white-space: nowrap;
-  transition:
-    translate var(--glide),
-    opacity var(--glide);
+  transition: opacity var(--glide);
+}
+
+/* The words rise within the bar. A bar waiting below its place would give the screen
+   something to scroll to. */
+.undo-bar > * {
+  transition: translate var(--glide);
+}
+
+.undo-bar[inert] > * {
+  translate: 0 16px;
 }
 
 .undo-bar::before {
@@ -917,11 +933,9 @@ button:focus-visible {
 
 .undo-bar[inert] {
   visibility: hidden;
-  translate: 0 16px;
   opacity: 0;
   /* Stays visible until it has faded. */
   transition:
-    translate var(--glide),
     opacity var(--glide),
     visibility 0s 250ms;
 }
@@ -1221,7 +1235,7 @@ button:focus-visible {
     transition: visibility 0s 300ms;
   }
 
-  .undo-bar[inert] {
+  .undo-bar[inert] > * {
     translate: none;
   }
 

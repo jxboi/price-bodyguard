@@ -128,7 +128,15 @@ export function App() {
     moveTo('change', changeHeading)
   }
   const closeChange = () => moveTo('plans', changeButton)
-  const saveChange = async (picked: Plan) => {
+  // A plan that was moved or brought back can be out of sight in a long list. Once its
+  // row has unfolded, the list glides to it.
+  const glideToRow = async (control: RefObject<HTMLElement | null>) => {
+    const moves = plansScreen.current!.getAnimations({ subtree: true })
+    await Promise.allSettled(moves.map((move) => move.finished))
+    if (plansScreen.current?.inert) return
+    control.current?.closest('.plan')?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() })
+  }
+  const saveChange = (picked: Plan) => {
     const { plan, count } = change!
     const next = startPlan(picked, plan)
     setChange({ plan: next, count })
@@ -143,10 +151,7 @@ export function App() {
         before: { plans, reminder, change },
       })
     } else closeChange()
-    // On another day it can have a new place in a long list, out of sight.
-    const moves = plansScreen.current!.getAnimations({ subtree: true })
-    await Promise.allSettled(moves.map((move) => move.finished))
-    if (!plansScreen.current?.inert) changeButton.current?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() })
+    glideToRow(changeButton)
   }
   // With no plan left, the line that leads to the plans cannot be tapped.
   const closePlans = () => moveTo('opening', coming.length > 0 ? plansButton : planButton)
@@ -175,8 +180,9 @@ export function App() {
       setCancelled(undefined)
     })
     // After a move, the user carries on from the plan that was moved.
-    const row = cancelButton.current ?? changeButton.current
-    row!.focus()
+    const control = cancelButton.current ? cancelButton : changeButton
+    control.current!.focus({ preventScroll: true })
+    glideToRow(control)
   }
   const endUndo = () => {
     const focusLeaves = coming.length === 0 && plansScreen.current!.contains(document.activeElement)

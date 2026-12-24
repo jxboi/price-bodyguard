@@ -256,6 +256,43 @@ test('cancelling one leaves the others, and Undo puts each back in its place', a
   await expect(cancel(page, 'Thursday 7pm')).toBeFocused()
 })
 
+test('Undo glides a long list to the plan that came back', async ({ page }) => {
+  for (const day of week) await setPlan(page, day)
+  await openPlans(page)
+  await cancel(page, 'Thursday 7pm').tap()
+  await settle(page)
+  const steps = await plans(page).evaluate(async (screen) => {
+    const nextFrame = () => new Promise(requestAnimationFrame)
+    screen.scrollTop = screen.scrollHeight
+    await nextFrame()
+    // How far a row that stays moves on the screen in each frame.
+    const friday = [...screen.querySelectorAll('.plan')].find((row) => row.textContent?.includes('Friday'))!
+    const places = [friday.getBoundingClientRect().y]
+    screen.querySelector<HTMLElement>('.undo-bar button')!.click()
+    for (let frame = 0; frame < 90; frame++) {
+      await nextFrame()
+      places.push(friday.getBoundingClientRect().y)
+    }
+    return places.slice(1).map((y, i) => Math.abs(y - places[i]))
+  })
+  const total = steps.reduce((sum, step) => sum + step, 0)
+  expect(total).toBeGreaterThan(50)
+  expect(Math.max(...steps)).toBeLessThan(total / 2)
+  await expect(titles(page).first()).toBeInViewport({ ratio: 1 })
+  await expect(cancel(page, 'Thursday 7pm')).toBeInViewport({ ratio: 1 })
+  await expect(cancel(page, 'Thursday 7pm')).toBeFocused()
+})
+
+test('the screen stays still while its plans fit', async ({ page }) => {
+  await setPlan(page)
+  await openPlans(page)
+  const spare = () => plans(page).evaluate((screen) => screen.scrollHeight - screen.clientHeight)
+  expect(await spare()).toBe(0)
+  await cancel(page, 'Thursday 7pm').tap()
+  await settle(page)
+  expect(await spare()).toBe(0)
+})
+
 test('a plan kept by the app before it could hold more than one is still there', async ({ page }) => {
   await page.evaluate(() =>
     localStorage.setItem('price-bodyguard', '{"time":5280,"plan":{"day":"Thu","hour":19,"nudgeAt":5340}}'),
