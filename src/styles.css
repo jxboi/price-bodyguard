@@ -113,6 +113,7 @@ button:focus-visible {
   /* A full-size tap target, which reaches past the line of 24px it stands in. */
   height: 44px;
   font-size: 15px;
+  text-align: left;
   white-space: nowrap;
 }
 
@@ -145,9 +146,6 @@ button:focus-visible {
 /* Names a plan's area when it is not the one in use. The pin belongs to the word, so
    that both fade together. */
 .area-tag {
-  /* Holds the words by their box. By their text line, a name would jump once the empty
-     words it replaces are gone. */
-  display: flex;
   color: var(--grey);
   font-size: 15px;
   line-height: 22px;
@@ -541,6 +539,7 @@ button:focus-visible {
   margin-left: auto;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 /* Under the advice, before the days. Its tap target takes most of the space around it. */
@@ -998,6 +997,7 @@ button:focus-visible {
 .plan-details .area-tag {
   grid-area: 4 / 1 / auto / -1;
   place-self: center end;
+  text-align: right;
 }
 
 .plan-details .cross-fade {
@@ -1349,9 +1349,18 @@ button:focus-visible {
   border-bottom-right-radius: 21px;
 }
 
-/* The old and new words share one place while they swap. */
+/* The old and new words share one place while they swap. That place is as wide as the
+   longer of the two, so text-align has to match the side the words are held at. With any
+   other, they hop sideways once the longer ones are gone. */
 .cross-fade {
   display: inline-grid;
+}
+
+/* An empty line, silent for screen readers. It lines the words up with the text around them.
+   Without it they jump up or down when they replace no words at all. */
+.cross-fade::before {
+  content: '\200b' / '';
+  grid-area: 1 / 1;
 }
 
 .cross-fade > * {
