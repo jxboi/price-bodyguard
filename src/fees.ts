@@ -38,9 +38,12 @@ export function averageFee(day: Day, hour: Hour): number {
 }
 
 /** The usual range is 80% to 120% of the average, in whole dollars. */
-export function feeRange(day: Day, hour: Hour): FeeRange {
-  const average = averageFees[day][hour]
+export function rangeAround(average: number): FeeRange {
   return { low: Math.round(average * 0.8), high: Math.round(average * 1.2) }
+}
+
+export function feeRange(day: Day, hour: Hour): FeeRange {
+  return rangeAround(averageFees[day][hour])
 }
 
 export function formatRange({ low, high }: FeeRange): string {

@@ -258,16 +258,15 @@
   },
   {
     "id": "fees-in-forecast",
-    "screen": "opening",
-    "description": "The fees the user adds shape the usual fee",
+    "screen": "none",
+    "description": "How the forecast would use the fees the user adds is tested on its own, and the app keeps its sample prices",
     "checks": [
-      "Adding a fee dearer than usual makes the usual range for that day and hour dearer, and a cheaper one makes it cheaper. Every other day and hour stays as it was",
-      "One odd fee moves the usual fee only part of the way, and seeing the same fee again the next week moves it further",
-      "The big fee, the list, the advice, the plan screen, \"Your plans\" and the nudge all use the same usual fee, so no two of them disagree",
-      "Changing or removing an added fee changes the usual fee with it, and with none left the sample prices are back exactly",
-      "The bars and numbers glide to their new values",
-      "The screen never presents the result as a real Grab price",
-      "The rule is tested on its own with a few made-up weeks of fees, and what that showed is in docs/decisions.md"
+      "The rule is in src/forecast.ts, and README has the command that tests it alone on a few made-up weeks of fees",
+      "In the rule, a fee dearer than usual makes the usual range for that day and hour dearer, and a cheaper one makes it cheaper. Every other day and hour stays as it was",
+      "In the rule, one odd fee moves the usual fee only part of the way, and seeing the same fee again the next week moves it further",
+      "In the rule, changing or removing a fee changes the usual fee with it, and with none left the sample prices are back exactly",
+      "In the app nothing changes: with weeks of dear fees added, the big fee, the list, the advice, the plan screen, \"Your plans\" and the nudge still use the sample prices",
+      "What the test showed, and what it means for using the fees for real, is in docs/decisions.md and docs/for-owner.md"
     ],
     "status": "failing"
   }

@@ -2,6 +2,11 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: `fees-in-forecast` is brought back to the roadmap: "test how the forecast would use it". Its checks had the added fees change every screen, which goes further, and would show one person's few fees as the usual price. Now the rule is tested on its own and the app keeps its sample prices. This replaces "let the fees shape the forecast" in the older line about "Share a price".
+- 2026-12-24: The rule: each fee seen moves the usual fee for that day and hour a third of the way towards it, oldest first, starting from the sample price. Other days and hours stay as they were. It is in `src/forecast.ts`, and no screen uses it.
+- 2026-12-24: Why a third, on made-up Thursdays at 7pm, $14 in the sample: if the fee is really $20, the usual one goes to $16, $17.30 and $18.20 in three weeks. One odd $30 lifts it to $19.30, and three normal weeks bring it back to $15.60. With a half, one odd $5 drops it to $9.50, no longer expensive, so the way around would vanish. With a third it stays at $11.
+- 2026-12-24: Why steps and not a plain average: after ten weeks at $14 the fee goes to $20 for three weeks. The steps reach $18.20, a plain average that trusts its first fee as much only $15.20.
+- 2026-12-24: What the test showed about using the fees for real: one phone learns slowly, because a week has 49 hours to learn and each is seen once at most. And if people only add a fee when it is dear, the usual one ends up too high: $17.60 instead of $14 after six such weeks. A real forecast needs fees from many people, on cheap evenings too.
 - 2026-12-24: "Remove fee" sits under the usual fee on the screen where a fee is changed, in teal like the other words that can be tapped. It is away from "Save fee", so a thumb does not hit it by mistake, and it is only there when a fee was added this hour.
 - 2026-12-24: Removing a fee goes straight back to the opening screen, where the line says "Add the fee you see" again. There is no "Undo", unlike for a plan, because adding the fee again takes the same few taps.
 - 2026-12-24: While a tap moves to another screen, 0.3 seconds, the spot that was tapped does nothing. The second tap of a double tap used to press whatever slid in under the finger. Only that spot rests, so the back arrow still turns a slide around halfway.
