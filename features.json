@@ -166,6 +166,6 @@
       "At 390 px and 320 px it does not wrap, and the plan screen fits without scrolling",
       "The drafted wording is listed in docs/for-owner.md"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
