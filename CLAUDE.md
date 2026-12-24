@@ -35,6 +35,8 @@ The owner has asked not to be asked for approval. Decide, log the choice and rea
 
 Some things stay outside this build, whatever the reason: spending money, creating accounts, using secrets, collecting real people's data, scraping or automating Grab, publishing the app, and force-pushing or deleting history. When work needs one of these, build as far as sample data allows, note the need in `docs/for-owner.md`, and move on.
 
+A decision belongs to the owner only when a wrong guess would change what the product is or could not be undone. Put it in `docs/for-owner.md`, message the owner once with your recommendation, and carry on with other work while you wait.
+
 ## Keep the repo true
 
 - `README.md` always has the commands to run and test the app.
