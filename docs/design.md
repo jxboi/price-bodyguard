@@ -1,0 +1,65 @@
+# Design rules
+
+How the app looks, reads and moves. The judge checks every screen against this page. The approved screens are in `docs/mockups/`.
+
+## The rules
+
+1. **Informative beats minimal.** Show the fee right now first, then every hour of the evening with its likely range. Keep useful numbers visible.
+2. **Never overwhelming.** One big answer comes first, then the details in a calm list.
+3. **Let the design say it, not text.** Assume the user is smart. Leave out labels for what the numbers already show, and anything the phone already shows, such as the time. For emphasis, use the smallest visual change that works.
+4. **No alarm words.** The app nudges, it does not warn. Write the way a friend would talk.
+5. **Clean edges.** Text on the left and right edges lines up all the way down the screen. Short messages fit on one line, on small phones too.
+6. **Smooth transitions.** Every change glides, nothing snaps: moving between screens, picking a day or time, bars and markers changing, the nudge appearing and leaving.
+
+## Motion
+
+Starting values, to be tuned on a real phone.
+
+- Moving to the next screen slides forward. Going back slides the other way.
+- Bars and price markers move from their old value to the new one.
+- Changes take about 200 to 300 milliseconds.
+- Motion always shows what changed.
+- If the phone is set to reduce motion, use a simple fade or no animation.
+
+## Colour
+
+| Colour | Value | Use |
+|---|---|---|
+| Warm off-white | #FBF8F3 | Background |
+| Dark navy | #1B2A3A | Text |
+| Grey | #57606A | Labels and unselected days |
+| Teal | #0E6E6E | Cheap times, the selected day, the main button |
+| Orange | #E8842C | Expensive times only |
+| Line | #E6E0D6 | Row dividers |
+| Track | #E9E4DA | Behind the range bars |
+| Chip | #EFEAE0 | "Sample prices" chip |
+
+Font: the phone's system font, with Inter as the fallback.
+
+## Wording
+
+- **Opening screen:** "Good time to order. Climbs around 6pm."
+- **Opening button:** "Nudge me before it climbs", with no icon.
+- **Plan button:** "Nudge me", with a thin outline bell.
+- **Nudge:** "Hey, dinner at 7 tonight, right? Delivery's about to get expensive. Order by 5:30 and you'll save around $9." Buttons: "Remind in 15 min" and "Got it".
+- **After "Got it":** "Nice. Enjoy your dinner."
+- **After "Remind in 15 min":** "Sure. Back at 5:15."
+- **Reminder:** "Me again. 15 minutes left before the fee climbs. Order by 5:30 and you'll save around $9." Button: "Got it".
+- Times inside the app always show am or pm. A nudge can leave it out when "tonight" makes it clear.
+
+## Tried and dropped
+
+The owner rejected these. Bring one back only if the owner asks.
+
+- Week grid of coloured boxes: overwhelming, not sleek.
+- "Cheapest" label and "save around $9" on the opening screen: people can already see it.
+- Clock time at the top, and a dot under today: redundant.
+- Weekday and weekend tabs: Monday and Friday are not the same.
+- Dark navy background: replaced by the light one.
+- Blue accent: looked like a default.
+- "What's it for?" field: redundant.
+- "Open Grab" and "Not tonight" buttons: the app informs, and the user decides what to do next.
+
+## References for polish
+
+Apple's design guidelines come first, for clarity and restraint. Airbnb is the reference for warmth. Netflix is the reference for one clear recommendation. Learn from what makes them good and keep our own look.

@@ -1,0 +1,144 @@
+[
+  {
+    "id": "app-shell",
+    "screen": "opening",
+    "description": "The app runs on a phone-sized screen with one command",
+    "checks": [
+      "README has working commands to install, run and test",
+      "The page loads with no console errors",
+      "At 390 px and 320 px wide there is no sideways scroll"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "fee-now",
+    "screen": "opening",
+    "description": "The opening screen leads with the usual fee right now",
+    "checks": [
+      "On first load, with no input, it shows \"$3 to $5\" as the largest text",
+      "\"Good time to order. Climbs around 6pm.\" sits below it on one line, at 320 px too",
+      "Tampines with a pin icon and a \"Sample prices\" chip are at the top"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "hours-ahead",
+    "screen": "opening",
+    "description": "The hours from 4pm to 10pm are listed with their ranges",
+    "checks": [
+      "Seven rows, each with a time in pm, a range bar and a range",
+      "Thursday 7pm shows \"$11 to $17\" with an orange bar, and 4pm shows \"$3 to $5\" with a teal bar",
+      "4pm is the only time label in teal on Thursday"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "pick-day",
+    "screen": "opening",
+    "description": "Tapping a day shows that day's hours",
+    "checks": [
+      "Monday to Sunday are shown and today, Thursday, is selected in teal",
+      "Tapping Saturday changes 7pm to \"$15 to $23\"",
+      "Bars glide to their new place",
+      "The fee right now does not change"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "open-plan",
+    "screen": "plan",
+    "description": "The main button opens the plan screen",
+    "checks": [
+      "\"Nudge me before it climbs\" slides forward to \"When are you eating?\"",
+      "The back arrow slides the other way, to the opening screen"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "set-plan",
+    "screen": "plan",
+    "description": "The user picks a day and a time",
+    "checks": [
+      "It starts on Thursday 7pm and shows \"$11 to $17\"",
+      "It says \"I'll nudge you at 5pm, while it's $4 to $6.\"",
+      "Picking 10pm says \"Cheap by then. I'll nudge you when it's time.\"",
+      "The heading, fee and message always match the day and time picked"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "test-clock",
+    "screen": "nudge",
+    "description": "A test control skips the simulated clock forward",
+    "checks": [
+      "The control is outside the phone frame and labelled as a test control",
+      "Skipping from 4pm to 5pm changes the fee right now from \"$3 to $5\" to \"$4 to $6\""
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "nudge",
+    "screen": "nudge",
+    "description": "The nudge arrives at the right time",
+    "checks": [
+      "With a Thursday 7pm plan, nothing appears before 5pm and the nudge appears at 5pm",
+      "It reads \"Hey, dinner at 7 tonight, right? Delivery's about to get expensive. Order by 5:30 and you'll save around $9.\"",
+      "A Friday 8pm plan nudges on Friday, names 8 and says around $8",
+      "With no plan set, no nudge appears"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "got-it",
+    "screen": "nudge",
+    "description": "\"Got it\" ends the plan's nudges",
+    "checks": [
+      "It replies \"Nice. Enjoy your dinner.\"",
+      "Skipping the clock to 10pm brings no further nudge for that plan"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "remind",
+    "screen": "nudge",
+    "description": "\"Remind in 15 min\" brings one reminder",
+    "checks": [
+      "It replies \"Sure. Back at 5:15.\"",
+      "At 5:15 the reminder appears with the agreed wording and only a \"Got it\" button",
+      "No third message ever appears"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "cheap-later",
+    "screen": "nudge",
+    "description": "When waiting is fine, the nudge comes at the chosen hour",
+    "checks": [
+      "A Thursday 10pm plan nudges at 10pm and not at 5pm",
+      "The message does not claim a saving",
+      "The drafted wording is listed in docs/for-owner.md"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "plan-survives",
+    "screen": "nudge",
+    "description": "A plan survives closing the app",
+    "checks": [
+      "Set a plan, reload, skip to 5pm: the nudge still appears once"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "accessible",
+    "screen": "all",
+    "description": "Everyone can use it",
+    "checks": [
+      "Every control can be reached and used by keyboard with a visible focus",
+      "Every control has a name a screen reader can read, and the selected day and time are announced",
+      "With reduced motion on, nothing slides",
+      "Tap targets are at least 44 px high"
+    ],
+    "status": "failing"
+  }
+]
