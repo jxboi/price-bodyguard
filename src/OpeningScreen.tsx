@@ -1,4 +1,5 @@
 import { feeRange, formatRange, type Day, type Hour } from './fees'
+import { HoursAhead } from './HoursAhead'
 
 // The simulated clock starts here. The test-clock feature makes it move.
 const now: { day: Day; hour: Hour } = { day: 'Thu', hour: 16 }
@@ -19,6 +20,8 @@ export function OpeningScreen() {
         <span className="fee-now-range">{formatRange(feeRange(now.day, now.hour))}</span>
       </h1>
       <p className="advice">Good time to order. Climbs around 6pm.</p>
+
+      <HoursAhead day={now.day} />
     </>
   )
 }
