@@ -1,16 +1,17 @@
-import { useRef, useState, type Ref } from 'react'
+import { useId, useRef, useState, type Ref } from 'react'
 import { flushSync } from 'react-dom'
 import type { Area } from './areas'
+import { AreaTag } from './AreaTag'
 import { BackBar } from './BackBar'
 import { clockDay, type ClockTime } from './clock'
 import { CrossFade } from './CrossFade'
 import { DayPicker } from './DayPicker'
 import { feeRange, formatRange, isExpensive, type Day, type Hour } from './fees'
 import { HourPicker } from './HourPicker'
-import { activatePlan, cheaperNearby, cheaperOffer, formatPlan, nudgePromise, pickUpOffer, type Plan } from './plan'
+import { activatePlan, cheaperNearby, cheaperOffer, formatPlan, nudgePromise, otherArea, pickUpOffer, type Plan } from './plan'
 
 type Props = {
-  /** Where a new plan is for. A plan that is changed keeps its own area. */
+  /** The area in use, where a new plan is for. A plan that is changed keeps its own area. */
   area: Area
   time: ClockTime
   /** The plan to change. Without one, the screen sets a new plan. */
@@ -25,6 +26,7 @@ export function PlanScreen({ area, time, planToChange, heading, onBack, onSet }:
   const [pickedDay, setPickedDay] = useState<Day | undefined>(planToChange?.day)
   const [hour, setHour] = useState<Hour>(planToChange?.hour ?? 19)
   const plan: Plan = { area: planToChange?.area ?? area, day: pickedDay ?? clockDay(time), hour }
+  const areaTag = useId()
   const cheaperHour = cheaperNearby(plan)
   const expensive = isExpensive(plan.area, plan.day, plan.hour)
   const pickedHour = useRef<HTMLInputElement>(null)
@@ -39,9 +41,11 @@ export function PlanScreen({ area, time, planToChange, heading, onBack, onSet }:
 
   return (
     <>
-      <BackBar onBack={onBack} />
+      <BackBar onBack={onBack}>
+        <AreaTag id={areaTag} area={otherArea(plan, area)} />
+      </BackBar>
 
-      <h1 className="plan-heading" ref={heading} tabIndex={-1}>
+      <h1 className="plan-heading" ref={heading} tabIndex={-1} aria-describedby={areaTag}>
         When are you eating?
       </h1>
 

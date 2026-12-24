@@ -1,10 +1,19 @@
+import type { ReactNode } from 'react'
+
+type Props = {
+  onBack: () => void
+  /** What goes beside the arrow. */
+  children?: ReactNode
+}
+
 /** The top of every screen that the user can go back from. */
-export function BackBar({ onBack }: { onBack: () => void }) {
+export function BackBar({ onBack, children }: Props) {
   return (
     <header className="top-bar">
       <button className="back" type="button" aria-label="Back" onClick={onBack}>
         <BackIcon />
       </button>
+      {children}
       <span className="chip">Sample prices</span>
     </header>
   )

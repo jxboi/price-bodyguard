@@ -5,6 +5,11 @@ import { averageFee, dayNames, feeRange, formatHour, formatRange, hours, isExpen
 /** When the user is eating, and where. The fees are the ones for that area. */
 export type Plan = { area: Area; day: Day; hour: Hour }
 
+/** The plan's area when it is not the one in use, and so has to be named. */
+export function otherArea(plan: Plan, areaInUse: Area): Area | undefined {
+  return plan.area === areaInUse ? undefined : plan.area
+}
+
 /** The hours a meal can be planned for: 5pm to 10pm. */
 export const mealHours = hours.filter((hour) => hour >= 17)
 

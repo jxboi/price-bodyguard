@@ -17,7 +17,7 @@ for (const area of areas) {
       for (const hour of mealHours) {
         const about = `${area} ${day} ${hour - 12}pm`
         const plan = activatePlan({ area, day, hour }, monday4pm)
-        const nudge = currentNudge([plan], undefined, plan.nudgeAt)!
+        const nudge = currentNudge([plan], undefined, plan.nudgeAt, area)!
         if (!isWorthOrderingEarly(plan)) {
           // It comes at the meal and says the fee is cheap.
           expect(nudge.kind, about).toBe('cheap')
@@ -27,7 +27,7 @@ for (const area of areas) {
         }
         expect(plan.nudgeAt % (24 * 60), about).toBe(17 * 60)
         const reminder = remindLater(plan, plan.nudgeAt)
-        const reminded = currentNudge([], reminder, reminder.at)!.message
+        const reminded = currentNudge([], reminder, reminder.at, area)!.message
         // What the opening screen says at 5pm that day.
         const climb = advice(area, day, 17).match(/Climbs around (\d+)pm/)![1]
         const greeting = `Hey, dinner at ${hour - 12} tonight, right?`

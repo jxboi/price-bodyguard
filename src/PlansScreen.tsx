@@ -1,15 +1,19 @@
 import { useEffect, useLayoutEffect, useRef, useState, type Ref, type RefObject } from 'react'
+import type { Area } from './areas'
+import { AreaTag } from './AreaTag'
 import { BackBar } from './BackBar'
 import type { ClockTime } from './clock'
 import { CrossFade } from './CrossFade'
 import { feeRange, formatRange } from './fees'
 import { ForwardIcon } from './ForwardIcon'
 import type { ComingNudge } from './nudge'
-import { formatPlan, isSameEvening, planTitle, type ActivePlan } from './plan'
+import { formatPlan, isSameEvening, otherArea, planTitle, type ActivePlan } from './plan'
 import { UndoBar } from './UndoBar'
 
 type Props = {
   coming: ComingNudge[]
+  /** The area in use. A plan for another one says so. */
+  area: Area
   time: ClockTime
   heading: Ref<HTMLHeadingElement>
   /** The plan tapped last, or what it was changed to. */
@@ -75,7 +79,7 @@ function updateRows(rows: Row[], coming: ComingNudge[]): Row[] {
 }
 
 function PlanList(props: ListProps) {
-  const { coming, time, openedPlan, changeButton, lastCancelled, cancelButton, onChange, onCancel } = props
+  const { coming, area, time, openedPlan, changeButton, lastCancelled, cancelButton, onChange, onCancel } = props
   const list = useRef<HTMLUListElement>(null)
   const [rows, setRows] = useState(() => updateRows([], coming))
   if (coming.some((nudge) => !rows.some((row) => isSame(row.nudge, nudge)))) setRows(updateRows(rows, coming))
@@ -113,6 +117,8 @@ function PlanList(props: ListProps) {
     <ul className={isLong ? 'plans long' : 'plans'} ref={list}>
       {rows.map((row) => {
         const { kind, plan, promise } = row.nudge
+        const other = otherArea(plan, area)
+        const name = other ? `${formatPlan(plan, time)} in ${other}` : formatPlan(plan, time)
         return (
           <li className="plan" key={row.key} inert={!isComing(row)}>
             <div className="plan-details">
@@ -125,6 +131,7 @@ function PlanList(props: ListProps) {
               <p className="plan-promise">
                 <CrossFade text={promise} />
               </p>
+              <AreaTag area={other} />
               {/* A reminder only informs. Its dinner is moved by planning a new time for tonight. */}
               {kind === 'plan' && (
                 <>
@@ -132,7 +139,7 @@ function PlanList(props: ListProps) {
                   <button
                     className="change-plan"
                     type="button"
-                    aria-label={`Change ${formatPlan(plan, time)}`}
+                    aria-label={`Change ${name}`}
                     ref={plan === openedPlan ? changeButton : undefined}
                     onClick={() => onChange(plan)}
                   />
@@ -141,7 +148,7 @@ function PlanList(props: ListProps) {
               <button
                 className="text-button cancel-plan"
                 type="button"
-                aria-label={`Cancel ${formatPlan(plan, time)}`}
+                aria-label={`Cancel ${name}`}
                 ref={isSame(row.nudge, lastCancelled) ? cancelButton : undefined}
                 onClick={() => onCancel(row.nudge)}
               >

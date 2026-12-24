@@ -142,6 +142,32 @@ button:focus-visible {
     center / contain no-repeat;
 }
 
+/* Names a plan's area when it is not the one in use. The pin belongs to the word, so
+   that both fade together. */
+.area-tag {
+  color: var(--grey);
+  font-size: 15px;
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+.area-tag .cross-fade > :not(:empty)::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 17px;
+  margin-right: 6px;
+  vertical-align: -3px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 17'%3E%3Cpath d='M7 16C7 16 13 11 13 6.9A6 6 0 0 0 1 6.9C1 11 7 16 7 16Z' fill='none' stroke='%23000' stroke-width='1.5' stroke-linejoin='round'/%3E%3Ccircle cx='7' cy='6.9' r='2.2'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+/* Beside the back arrow, clear of its tap target. */
+.top-bar .area-tag {
+  margin-right: auto;
+}
+
 .pin {
   width: 14px;
   height: 17px;
@@ -366,9 +392,9 @@ button:focus-visible {
 
 .action-label {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  place-items: center start;
   margin-bottom: 12px;
   color: var(--grey);
   /* On small phones the longest line leaves room for the arrow. */
@@ -383,12 +409,31 @@ button:focus-visible {
   transition: opacity var(--glide);
 }
 
+/* Above the line about a plan for another area. It folds away when there is none. */
+.reminder-area {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--glide);
+}
+
+.reminder-area.unneeded {
+  grid-template-rows: 0fr;
+}
+
+.reminder-area > * {
+  min-height: 0;
+  overflow: clip;
+  /* The same size as the line it belongs to. */
+  font-size: inherit;
+}
+
 /* The line only leads somewhere once there is a plan to see. */
 .action-label:not(:has(.see-plans)) .forward-icon {
   opacity: 0;
 }
 
-/* A full-size tap target over a line of 22px. */
+/* A full-size tap target over a line of 22px, and over the area above it. */
 .see-plans {
   position: absolute;
   inset: -11px 0;
@@ -946,6 +991,16 @@ button:focus-visible {
   color: var(--grey);
 }
 
+/* Across from "Cancel", where the row has room for the longest name. */
+.plan-details .area-tag {
+  grid-area: 4 / 1 / auto / -1;
+  place-self: center end;
+}
+
+.plan-details .cross-fade {
+  justify-items: inherit;
+}
+
 /* The whole row can be tapped. */
 .change-plan {
   position: absolute;
@@ -1371,6 +1426,7 @@ button:focus-visible {
   }
 
   .fee-marker,
+  .reminder-area,
   .plans {
     transition: none;
   }

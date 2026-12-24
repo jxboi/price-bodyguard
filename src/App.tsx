@@ -19,7 +19,7 @@ import {
   type Reminder,
 } from './nudge'
 import { OpeningScreen } from './OpeningScreen'
-import { activatePlan, addPlan, isSameEvening, planTitle, type ActivePlan, type Plan } from './plan'
+import { activatePlan, addPlan, isSameEvening, otherArea, planTitle, type ActivePlan, type Plan } from './plan'
 import { PlanScreen } from './PlanScreen'
 import { PlansScreen } from './PlansScreen'
 import { forget, load, save } from './saved'
@@ -60,7 +60,7 @@ export function App() {
   const [area, setArea] = useState(saved.area)
   useEffect(() => save({ time, area, plans, reminder, seen }), [time, area, plans, reminder, seen])
 
-  const nudge = currentNudge(plans, reminder, time)
+  const nudge = currentNudge(plans, reminder, time, area)
   const nudging = nudge !== undefined
   // What the app says back once the nudge is answered, for a moment.
   const [reply, setReply] = useState<string>()
@@ -288,6 +288,7 @@ export function App() {
               today={clockDay(time)}
               hour={clockHour(time)}
               reminder={lineAbout && openingLine(lineAbout, time)}
+              reminderArea={lineAbout && otherArea(lineAbout.plan, area)}
               feeOffer={addFeeOffer(seen, time)}
               areaButton={areaButton}
               feeButton={feeButton}
@@ -348,6 +349,7 @@ export function App() {
           >
             <PlansScreen
               coming={coming}
+              area={area}
               time={time}
               heading={plansHeading}
               openedPlan={change?.plan}

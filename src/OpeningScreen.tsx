@@ -1,6 +1,7 @@
 import { useState, type Ref } from 'react'
 import { advice, nudgeOffer } from './advice'
 import type { Area } from './areas'
+import { AreaTag } from './AreaTag'
 import { CrossFade } from './CrossFade'
 import { DayPicker } from './DayPicker'
 import { feeRange, formatRange, type Day, type Hour } from './fees'
@@ -14,6 +15,8 @@ type Props = {
   hour: Hour
   /** What is coming for the plan that is set, if there is one. */
   reminder?: string
+  /** Where that plan is for, when it is not the area in use. */
+  reminderArea?: Area
   /** The words that lead to adding the fee the user sees. */
   feeOffer: string
   areaButton: Ref<HTMLButtonElement>
@@ -28,7 +31,7 @@ type Props = {
 }
 
 export function OpeningScreen(props: Props) {
-  const { area, today, hour, reminder, feeOffer } = props
+  const { area, today, hour, reminder, reminderArea, feeOffer } = props
   const { areaButton, feeButton, planButton, plansButton, onArea, onAddFee, onPlan, onSeePlans } = props
   // Empty while the list shows today, so that it moves on when the day does.
   const [otherDay, setOtherDay] = useState<Day>()
@@ -63,6 +66,9 @@ export function OpeningScreen(props: Props) {
       <footer className="action">
         {/* The button lies over the words, so that they stay in place and fade when they change. */}
         <div className="action-label">
+          <div className={reminderArea ? 'reminder-area' : 'reminder-area unneeded'} aria-hidden="true">
+            <AreaTag area={reminderArea} />
+          </div>
           <p aria-hidden={reminder !== undefined}>
             <CrossFade text={reminder ?? "Eating later? I'll remind you in time."} />
           </p>
@@ -71,7 +77,7 @@ export function OpeningScreen(props: Props) {
             <button
               className="see-plans"
               type="button"
-              aria-label={`${reminder} See your plans`}
+              aria-label={`${reminder} ${reminderArea ? `${reminderArea}. ` : ''}See your plans`}
               ref={plansButton}
               onClick={onSeePlans}
             />

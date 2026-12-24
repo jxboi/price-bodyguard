@@ -55,7 +55,11 @@ Tap "Add the fee you see" on the opening screen, move the slider and tap "Save f
 
 ### Change area
 
-Tap "Tampines" at the top of the opening screen and pick another area. Every usual fee is then the one for that area. Punggol climbs an hour later on Thursday, and Orchard is still expensive at 9pm on Friday. Plans already set keep the area they were set for. The invented prices are in `docs/areas.md`.
+Tap "Tampines" at the top of the opening screen and pick another area. Every usual fee is then the one for that area. Punggol climbs an hour later on Thursday, and Orchard is still expensive at 9pm on Friday. Plans already set keep the area they were set for, and while the app is on another area they say which one.
+
+To see that, choose Bedok, set a plan and go back to Tampines. A pin with "Bedok" shows above the line about the plan, in "Your plans" and on the screen that changes it, and the nudge says "dinner at 7 tonight in Bedok".
+
+The invented prices are in `docs/areas.md`.
 
 ### Try the forecast with your fees
 
