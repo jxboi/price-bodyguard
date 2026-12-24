@@ -96,7 +96,7 @@
       "It replies \"Nice. Enjoy your dinner.\"",
       "Skipping the clock to 10pm brings no further nudge for that plan"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "remind",
