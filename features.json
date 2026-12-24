@@ -107,7 +107,7 @@
       "At 5:15 the reminder appears with the agreed wording and only a \"Got it\" button",
       "No third message ever appears"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "cheap-later",
