@@ -127,7 +127,7 @@
     "checks": [
       "Set a plan, reload, skip to 5pm: the nudge still appears once"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "accessible",
