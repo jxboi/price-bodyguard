@@ -565,6 +565,41 @@ button:focus-visible {
   }
 }
 
+/* Not part of the app, so it borrows none of its look. On a phone the app fills
+   the screen and this waits just below it, a short scroll away. */
+.test-clock {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 10px;
+  padding: 12px var(--edge) max(12px, env(safe-area-inset-bottom));
+  background: var(--track);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.test-clock-label {
+  color: var(--grey);
+}
+
+.test-clock-time {
+  font-weight: 600;
+}
+
+.test-clock-buttons {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.test-clock button {
+  height: 44px;
+  border: 1px solid var(--grey);
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
 /* On anything wider, the app sits in a phone frame with room around it. */
 @media (min-width: 431px) {
   .stage {
@@ -572,7 +607,13 @@ button:focus-visible {
     place-items: center;
     min-height: 100dvh;
     padding: 24px;
+    row-gap: 24px;
     background: var(--track);
+  }
+
+  .test-clock {
+    width: 390px;
+    padding: 0;
   }
 
   .phone {
@@ -580,5 +621,30 @@ button:focus-visible {
     height: 844px;
     border-radius: 44px;
     box-shadow: 0 0 0 10px var(--text);
+  }
+}
+
+/* With room to spare, the test control moves beside the phone, which stays in the
+   middle, and keeps in view when the window is shorter than the phone. */
+@media (min-width: 900px) {
+  .stage {
+    grid-template-columns: 1fr auto 1fr;
+    column-gap: 42px;
+  }
+
+  .phone {
+    grid-column: 2;
+  }
+
+  .test-clock {
+    position: sticky;
+    top: 24px;
+    place-self: start;
+    grid-template-columns: 1fr;
+    width: 180px;
+  }
+
+  .test-clock-buttons {
+    grid-template-columns: 1fr;
   }
 }

@@ -52,6 +52,9 @@ export function isExpensive(day: Day, hour: Hour): boolean {
   return averageFees[day][hour] >= 10
 }
 
+/** The least a better time must save, in dollars, for it to be worth mentioning. */
+export const worthwhileSaving = 3
+
 export function cheapestHour(day: Day): Hour {
   return hours.reduce((best, hour) => (averageFees[day][hour] < averageFees[day][best] ? hour : best))
 }

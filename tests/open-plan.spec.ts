@@ -136,6 +136,8 @@ test('works by keyboard, with focus following the move', async ({ page }) => {
 test('the plan heading fits on one line and the back arrow is easy to tap', async ({ page }) => {
   await openButton(page).tap()
   await expect(planHeading(page)).toBeInViewport({ ratio: 1 })
+  // The heading is fully in view a moment before the slide ends.
+  await page.locator('.plan-screen').evaluate((screen) => Promise.all(screen.getAnimations().map((slide) => slide.finished)))
   const text = await planHeading(page).evaluate((heading) => {
     const range = document.createRange()
     range.selectNodeContents(heading)

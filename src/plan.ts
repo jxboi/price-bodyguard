@@ -1,4 +1,4 @@
-import { averageFee, dayNames, feeRange, formatHour, formatRange, hours, type Day, type Hour } from './fees'
+import { averageFee, dayNames, feeRange, formatHour, formatRange, hours, worthwhileSaving, type Day, type Hour } from './fees'
 
 /** When the user is eating. */
 export type Plan = { day: Day; hour: Hour }
@@ -8,9 +8,6 @@ export const mealHours = hours.filter((hour) => hour >= 17)
 
 /** Early nudges come at 5pm, before fees climb. */
 const earlyHour: Hour = 17
-
-/** The least an early order must save, in dollars, for an early nudge to be worth it. */
-const worthwhileSaving = 3
 
 /** What ordering at 5pm saves compared with the chosen hour, in dollars. */
 function saving({ day, hour }: Plan): number {

@@ -39,6 +39,8 @@ Font: the phone's system font, with Inter as the fallback.
 ## Wording
 
 - **Opening screen:** "Good time to order. Climbs around 6pm."
+- **Opening screen, when it gets cheaper later:** "Worth waiting. Drops around 9pm."
+- **Opening screen, when no change is coming:** "Good time to order."
 - **Opening button:** "Nudge me before it climbs", with no icon.
 - **Plan button:** "Nudge me", with a thin outline bell.
 - **Nudge:** "Hey, dinner at 7 tonight, right? Delivery's about to get expensive. Order by 5:30 and you'll save around $9." Buttons: "Remind in 15 min" and "Got it".

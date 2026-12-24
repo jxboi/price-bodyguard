@@ -1,14 +1,21 @@
 import { useState, type Ref } from 'react'
 import { CrossFade } from './CrossFade'
 import { DayPicker } from './DayPicker'
-import { feeRange, formatRange } from './fees'
+import { feeRange, formatRange, type Day, type Hour } from './fees'
 import { HourPicker } from './HourPicker'
 import { formatPlan, nudgePromise, type Plan } from './plan'
 
-const firstPlan: Plan = { day: 'Thu', hour: 19 }
+type Props = {
+  today: Day
+  heading: Ref<HTMLHeadingElement>
+  onBack: () => void
+}
 
-export function PlanScreen({ heading, onBack }: { heading: Ref<HTMLHeadingElement>; onBack: () => void }) {
-  const [plan, setPlan] = useState(firstPlan)
+export function PlanScreen({ today, heading, onBack }: Props) {
+  // Empty until the user picks a day, so that the plan starts on today.
+  const [pickedDay, setPickedDay] = useState<Day>()
+  const [hour, setHour] = useState<Hour>(19)
+  const plan: Plan = { day: pickedDay ?? today, hour }
 
   return (
     <>
@@ -23,8 +30,8 @@ export function PlanScreen({ heading, onBack }: { heading: Ref<HTMLHeadingElemen
         When are you eating?
       </h1>
 
-      <DayPicker day={plan.day} onPick={(day) => setPlan({ ...plan, day })} />
-      <HourPicker day={plan.day} hour={plan.hour} onPick={(hour) => setPlan({ ...plan, hour })} />
+      <DayPicker day={plan.day} onPick={setPickedDay} />
+      <HourPicker day={plan.day} hour={plan.hour} onPick={setHour} />
 
       <footer className="action">
         <h2 className="plan-fee">
