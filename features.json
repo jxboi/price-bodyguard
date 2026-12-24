@@ -19,7 +19,7 @@
       "\"Good time to order. Climbs around 6pm.\" sits below it on one line, at 320 px too",
       "Tampines with a pin icon and a \"Sample prices\" chip are at the top"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "hours-ahead",
