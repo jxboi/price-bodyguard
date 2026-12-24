@@ -396,8 +396,7 @@ button:focus-visible {
   grid-template-columns: repeat(6, 1fr);
   column-gap: var(--gap);
   max-height: 238px;
-  /* The space below keeps the hours clear of the fade above the fee. */
-  margin: 18px 0 24px;
+  margin: 18px 0 0;
   padding: 0;
   border: 0;
 }
@@ -469,6 +468,40 @@ button:focus-visible {
 
 .hour-option :checked ~ .hour-name {
   color: var(--text);
+}
+
+/* A cheaper time nearby, in the colour of cheap times. Always one line: it shrinks
+   to fit phones narrower than 390px. */
+.offer {
+  align-self: flex-start;
+  height: 44px;
+  color: var(--teal);
+  font-size: min(16px, 5.26cqi);
+  font-weight: 600;
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+/* Around the words alone: the full tap target reaches the hours above it. */
+.offer:focus-visible {
+  outline: none;
+}
+
+.offer:focus-visible .cross-fade {
+  border-radius: 2px;
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+
+.offer[inert] {
+  visibility: hidden;
+  /* Stays visible until its words have faded. */
+  transition: visibility 0s 250ms;
+}
+
+/* Only as high as the space under the offer's focus ring, so it never dims it. */
+.plan-screen .action::before {
+  height: 5px;
 }
 
 .plan-fee {

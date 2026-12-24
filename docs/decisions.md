@@ -2,6 +2,9 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: On the plan screen, an expensive time comes with one cheaper time to tap, in teal under the hours. It is the closest one within 2 hours that is not expensive and saves at least $3, so it is still the same meal and worth the change. When an earlier and a later time are as close it is the later one, because the 5pm nudge already covers ordering early. The rule is in `src/plan.ts`.
+- 2026-12-24: The space for that offer is always kept, so nothing moves when it comes or goes. On small phones the bars give up the height.
+- 2026-12-24: The way around is two features: a cheaper time nearby, then picking it up yourself. "Another service" from the vision is left out, because the roadmap does not name it and there are no sample prices for one.
 - 2026-12-24: By keyboard, the selected day shows its focus as a light ring inside the teal marker, at every width. At 320 px there are less than 4 px between the marker and the names beside it, so a ring outside it touched them.
 - 2026-12-24: The focus ring on the nudge's buttons follows the nudge's rounded bottom corners, which used to cut it off.
 - 2026-12-24: The test control has a "Start over" button that clears the plan and goes back to Thursday 4pm. Reloading used to do that, and without it there would be no way to try the evening again.

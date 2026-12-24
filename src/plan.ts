@@ -1,5 +1,5 @@
 import { clockDay, minutesPerDay, nextTimeAt, type ClockTime } from './clock'
-import { averageFee, dayNames, feeRange, formatHour, formatRange, hours, worthwhileSaving, type Day, type Hour } from './fees'
+import { averageFee, dayNames, feeRange, formatHour, formatRange, hours, isExpensive, worthwhileSaving, type Day, type Hour } from './fees'
 
 /** When the user is eating. */
 export type Plan = { day: Day; hour: Hour }
@@ -18,6 +18,32 @@ export function saving({ day, hour }: Plan): number {
 /** Whether ordering early saves enough to be worth a nudge. */
 export function isWorthOrderingEarly(plan: Plan): boolean {
   return saving(plan) >= worthwhileSaving
+}
+
+/** How far a meal can move, in hours, and still be the same meal. */
+const nearby = 2
+
+/**
+ * The closest time worth moving an expensive meal to, if there is one. When an
+ * earlier and a later one are as close, it is the later: the nudge already
+ * covers ordering early.
+ */
+export function cheaperNearby({ day, hour }: Plan): Hour | undefined {
+  if (!isExpensive(day, hour)) return
+  const distance = (option: Hour) => Math.abs(option - hour)
+  return mealHours
+    .filter(
+      (option) =>
+        distance(option) <= nearby &&
+        !isExpensive(day, option) &&
+        averageFee(day, hour) - averageFee(day, option) >= worthwhileSaving,
+    )
+    .sort((a, b) => distance(a) - distance(b) || b - a)[0]
+}
+
+/** Drafted wording, waiting for the owner: see docs/for-owner.md. */
+export function cheaperOffer(day: Day, hour: Hour): string {
+  return `Or eat at ${formatHour(hour)}, usually ${formatRange(feeRange(day, hour))}`
 }
 
 /** The hour the nudge comes: early if that saves enough, otherwise at the meal itself. */

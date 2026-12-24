@@ -1,10 +1,11 @@
-import { useState, type Ref } from 'react'
+import { useRef, useState, type Ref } from 'react'
+import { flushSync } from 'react-dom'
 import { clockDay, type ClockTime } from './clock'
 import { CrossFade } from './CrossFade'
 import { DayPicker } from './DayPicker'
 import { feeRange, formatRange, type Day, type Hour } from './fees'
 import { HourPicker } from './HourPicker'
-import { formatPlan, nudgePromise, type Plan } from './plan'
+import { cheaperNearby, cheaperOffer, formatPlan, nudgePromise, type Plan } from './plan'
 
 type Props = {
   time: ClockTime
@@ -18,6 +19,16 @@ export function PlanScreen({ time, heading, onBack, onSet }: Props) {
   const [pickedDay, setPickedDay] = useState<Day>()
   const [hour, setHour] = useState<Hour>(19)
   const plan: Plan = { day: pickedDay ?? clockDay(time), hour }
+  const cheaperHour = cheaperNearby(plan)
+  const pickedHour = useRef<HTMLInputElement>(null)
+
+  // The offer leaves once it is taken, so focus moves on to the time it picked,
+  // which also has screen readers say it.
+  const takeOffer = () => {
+    if (cheaperHour === undefined) return
+    flushSync(() => setHour(cheaperHour))
+    pickedHour.current!.focus({ preventScroll: true })
+  }
 
   return (
     <>
@@ -33,7 +44,12 @@ export function PlanScreen({ time, heading, onBack, onSet }: Props) {
       </h1>
 
       <DayPicker day={plan.day} onPick={setPickedDay} />
-      <HourPicker day={plan.day} hour={plan.hour} onPick={setHour} />
+      <HourPicker day={plan.day} hour={plan.hour} picked={pickedHour} onPick={setHour} />
+
+      {/* Always there, so that nothing moves when the offer comes or goes. */}
+      <button className="offer" type="button" inert={cheaperHour === undefined} onClick={takeOffer}>
+        <CrossFade text={cheaperHour === undefined ? '' : cheaperOffer(plan.day, cheaperHour)} />
+      </button>
 
       <footer className="action">
         <h2 className="plan-fee">

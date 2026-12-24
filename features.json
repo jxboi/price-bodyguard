@@ -140,5 +140,32 @@
       "Tap targets are at least 44 px high"
     ],
     "status": "passing"
+  },
+  {
+    "id": "cheaper-nearby",
+    "screen": "plan",
+    "description": "When the chosen time is expensive, a cheaper time nearby is offered",
+    "checks": [
+      "Thursday 7pm offers \"Or eat at 9pm, usually $5 to $7\", Thursday 6pm offers 5pm at \"$4 to $6\", and Monday 7pm offers 8pm at \"$6 to $10\"",
+      "The offer is only there when the chosen time's bar is orange, and nothing else on the screen moves when it comes or goes",
+      "Tapping it picks that time: the bars, fee and message change smoothly, and \"Nudge me\" then sets a plan for that time",
+      "At 390 px and 320 px the offer is on one line and the plan screen fits without scrolling",
+      "It can be used by keyboard with a visible focus, is at least 44 px high, and the new time is announced",
+      "The drafted wording is listed in docs/for-owner.md"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "pick-up",
+    "screen": "plan",
+    "description": "When the chosen time is expensive, picking it up yourself is offered",
+    "checks": [
+      "Thursday 7pm says, next to the cheaper time, that picking it up yourself has no delivery fee",
+      "It is only there when the chosen time's bar is orange, and nothing else on the screen moves when it comes or goes",
+      "It only informs: the time picked, the message and the plan that \"Nudge me\" sets stay the same",
+      "At 390 px and 320 px it does not wrap, and the plan screen fits without scrolling",
+      "The drafted wording is listed in docs/for-owner.md"
+    ],
+    "status": "failing"
   }
 ]
