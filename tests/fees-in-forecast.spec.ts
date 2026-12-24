@@ -28,7 +28,7 @@ test.describe('the rule', () => {
 
   test('with no fees it gives the sample prices exactly', () => {
     for (const day of days) {
-      for (const hour of hours) expect(usualFeeWith([], day, hour)).toBe(averageFee(day, hour))
+      for (const hour of hours) expect(usualFeeWith([], day, hour)).toBe(averageFee('Tampines', day, hour))
     }
   })
 
@@ -37,7 +37,7 @@ test.describe('the rule', () => {
       const seen = weekly('Thu', 19, [fee])
       for (const day of days) {
         for (const hour of hours) {
-          const moved = Math.sign(usualFeeWith(seen, day, hour) - averageFee(day, hour))
+          const moved = Math.sign(usualFeeWith(seen, day, hour) - averageFee('Tampines', day, hour))
           expect(moved, `${day} ${hour}`).toBe(day === 'Thu' && hour === 19 ? way : 0)
         }
       }
@@ -71,7 +71,7 @@ test.describe('made-up weeks of Thursday 7pm', () => {
   })
 
   test('one odd $5: a third keeps the hour expensive, a half would not', () => {
-    expect(isExpensive('Thu', 19)).toBe(true)
+    expect(isExpensive('Tampines', 'Thu', 19)).toBe(true)
     expect(eachWeek([5])[0]).toBeCloseTo(11)
     // Under $10 the hour no longer counts as expensive.
     expect(eachWeek([5], 1 / 2)[0]).toBeCloseTo(9.5)

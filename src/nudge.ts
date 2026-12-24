@@ -81,7 +81,7 @@ function earlyMessage(plan: ActivePlan): string {
 
 /** Drafted wording, waiting for the owner: see docs/for-owner.md. It claims no saving, because there is none. */
 function cheapMessage(plan: ActivePlan): string {
-  return `${greeting(plan)} Delivery's cheap now, usually ${formatRange(feeRange(plan.day, plan.hour))}. Good time to order.`
+  return `${greeting(plan)} Delivery's cheap now, usually ${formatRange(feeRange(plan.area, plan.day, plan.hour))}. Good time to order.`
 }
 
 function reminderMessage({ plan, at }: Reminder): string {

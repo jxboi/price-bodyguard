@@ -1,3 +1,4 @@
+import { areas, firstArea, type Area } from './areas'
 import { clockStart, isClockTime, type ClockTime } from './clock'
 import { days } from './fees'
 import type { Reminder } from './nudge'
@@ -5,55 +6,74 @@ import { mealHours, type ActivePlan } from './plan'
 import { isSeenFee, type SeenFee } from './shared'
 
 /** What has to survive closing the app. The time is here only because the clock is simulated. */
-export type Saved = { time: ClockTime; plans: ActivePlan[]; reminder?: Reminder; seen: SeenFee[] }
+export type Saved = { time: ClockTime; area: Area; plans: ActivePlan[]; reminder?: Reminder; seen: SeenFee[] }
 
-/** What was kept before fees could be added. */
-type SavedNoFees = Omit<Saved, 'seen'> & { seen?: undefined }
+/** A plan as it may have been kept, before there were areas too. */
+type KeptPlan = Omit<ActivePlan, 'area'> & { area?: Area }
 
-/** What was kept before the app could hold more than one plan. */
-type SavedOnePlan = { time: ClockTime; plan?: ActivePlan; reminder?: Reminder; seen?: undefined }
+/** What may have been kept. Areas, fees and holding more than one plan each came later. */
+type Kept = {
+  time: ClockTime
+  area?: Area
+  plans?: KeptPlan[]
+  plan?: KeptPlan
+  reminder?: Omit<Reminder, 'plan'> & { plan: KeptPlan }
+  seen?: SeenFee[]
+}
 
 const key = 'price-bodyguard'
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
 
-function isActivePlan(value: unknown): value is ActivePlan {
+const isAreaOrMissing = (value: unknown) => value === undefined || areas.some((area) => area === value)
+
+function isKeptPlan(value: unknown): value is KeptPlan {
   return (
     isObject(value) &&
+    isAreaOrMissing(value.area) &&
     days.some((day) => day === value.day) &&
     mealHours.some((hour) => hour === value.hour) &&
     isClockTime(value.nudgeAt)
   )
 }
 
-function isReminder(value: unknown): value is Reminder {
-  return isObject(value) && isActivePlan(value.plan) && isClockTime(value.at)
+function isReminder(value: unknown): boolean {
+  return isObject(value) && isKeptPlan(value.plan) && isClockTime(value.at)
 }
 
-function isSaved(value: unknown): value is Saved | SavedNoFees | SavedOnePlan {
+function isKept(value: unknown): value is Kept {
   return (
     isObject(value) &&
     isClockTime(value.time) &&
-    (value.plans === undefined || (Array.isArray(value.plans) && value.plans.every(isActivePlan))) &&
-    (value.plan === undefined || isActivePlan(value.plan)) &&
+    isAreaOrMissing(value.area) &&
+    (value.plans === undefined || (Array.isArray(value.plans) && value.plans.every(isKeptPlan))) &&
+    (value.plan === undefined || isKeptPlan(value.plan)) &&
     (value.reminder === undefined || isReminder(value.reminder)) &&
     (value.seen === undefined || (Array.isArray(value.seen) && value.seen.every((fee) => isObject(fee) && isSeenFee(fee))))
   )
 }
 
+/** Before there were areas, every plan was for the first one. */
+const withArea = (plan: KeptPlan): ActivePlan => ({ ...plan, area: plan.area ?? firstArea })
+
 /** What was there when the app was last open, or a fresh start if that is missing or unreadable. */
 export function load(): Saved {
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(key) ?? 'null')
-    if (isSaved(saved)) {
-      const { time, reminder, seen = [] } = saved
-      if ('plans' in saved) return { time, plans: saved.plans, reminder, seen }
-      return { time, plans: saved.plan ? [saved.plan] : [], reminder, seen }
+    const kept: unknown = JSON.parse(localStorage.getItem(key) ?? 'null')
+    if (isKept(kept)) {
+      const { time, area = firstArea, plan, plans = plan ? [plan] : [], reminder, seen = [] } = kept
+      return {
+        time,
+        area,
+        plans: plans.map(withArea),
+        reminder: reminder && { ...reminder, plan: withArea(reminder.plan) },
+        seen,
+      }
     }
   } catch {
     // Storage can be switched off, or hold something else. The app works without it.
   }
-  return { time: clockStart, plans: [], seen: [] }
+  return { time: clockStart, area: firstArea, plans: [], seen: [] }
 }
 
 export function save(saved: Saved) {

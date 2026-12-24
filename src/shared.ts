@@ -1,3 +1,4 @@
+import type { Area } from './areas'
 import { clockDay, clockHour, isClockTime, isSameHour, type ClockTime } from './clock'
 import { averageFee } from './fees'
 
@@ -27,8 +28,8 @@ export function removeFeeSeenNow(seen: SeenFee[], now: ClockTime): SeenFee[] {
 }
 
 /** Where the choice starts: the fee already added this hour, or the usual one. */
-export function firstGuess(seen: SeenFee[], now: ClockTime): number {
-  return feeSeenNow(seen, now)?.fee ?? averageFee(clockDay(now), clockHour(now))
+export function firstGuess(seen: SeenFee[], area: Area, now: ClockTime): number {
+  return feeSeenNow(seen, now)?.fee ?? averageFee(area, clockDay(now), clockHour(now))
 }
 
 /** The opening screen's words that lead to adding a fee. Drafted wording, waiting for the owner: see docs/for-owner.md. */

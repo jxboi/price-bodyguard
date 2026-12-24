@@ -269,5 +269,50 @@
       "What the test showed, and what it means for using the fees for real, is in docs/decisions.md and docs/for-owner.md"
     ],
     "status": "passing"
+  },
+  {
+    "id": "choose-area",
+    "screen": "area",
+    "description": "The user can choose another area, and the app shows that area's sample prices",
+    "checks": [
+      "Tapping \"Tampines\" at the top of the opening screen slides forward to \"Where are you eating?\", with Bedok, Jurong East, Orchard, Punggol and Tampines, each with its usual fee right now, and the back arrow slides the other way and changes nothing",
+      "The area in use is marked, for a screen reader too, and \"Sample prices\" is in view",
+      "Tapping another area goes back to the opening screen, where its name is at the top and the big fee, the advice and the list of hours are the ones for that area",
+      "The plan screen and \"What fee do you see?\" use the chosen area's usual fees too, and a plan set there nudges with that area's saving",
+      "The numbers match docs/areas.md, no two areas are the same, and those for Tampines are still the ones in docs/first-slice.md",
+      "A plan or reminder set before the area is changed keeps its usual fee, its nudge time and its saving, also when it is changed to another time",
+      "The area survives a reload. What was saved before this feature opens in Tampines with its plans still there, and \"Start over\" goes back to Tampines",
+      "At 390 px and 320 px nothing wraps or is cut off, the new screen fits without scrolling, and the opening screen's top line fits \"Jurong East\"",
+      "It can be used by keyboard with a visible focus, every control is at least 44 px high and has a name a screen reader can read, and with reduced motion on nothing slides",
+      "The drafted wording is listed in docs/for-owner.md"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "plan-area",
+    "screen": "plans",
+    "description": "A plan for another area than the one in use says which area it is for",
+    "checks": [
+      "With a plan set in Bedok and the app then on Tampines, \"Your plans\", the opening screen's line and the screen where the plan is changed all make clear that it is for Bedok",
+      "The nudge and the reminder for such a plan make clear which area they are about",
+      "With every plan in the area in use, no area is added and the agreed words stay exactly as they were",
+      "Changing the area back and forth changes only whether the area is named, and the words glide or fade",
+      "At 390 px and 320 px nothing wraps or is cut off, with \"Jurong East\" and the longest promise too, except in the nudge, which may take another line",
+      "The drafted wording is listed in docs/for-owner.md"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "fee-area",
+    "screen": "fee",
+    "description": "A fee the user adds belongs to the area it was seen in",
+    "checks": [
+      "A fee added in Bedok shows as \"You saw $22. Change it\" only while the app is on Bedok, and another area says \"Add the fee you see\"",
+      "In one hour each area can hold a fee of its own, and changing or removing one leaves the others as they were",
+      "Fees added before there were areas count as Tampines, and every fee survives a reload with its area",
+      "In the rule in src/forecast.ts, a fee moves the usual fee of its own area only",
+      "The app still shows the sample prices, whatever fees were added"
+    ],
+    "status": "failing"
   }
 ]

@@ -272,7 +272,8 @@ test('it works by keyboard', async ({ page }) => {
     for (const key of keys) await page.keyboard.press(key)
     await settle(page)
   }
-  await press('Tab')
+  // The area comes first.
+  await press('Tab', 'Tab')
   await expect(line(page).locator('.cross-fade')).toHaveCSS('outline-style', 'solid')
   await press('Enter', 'Tab')
   await expect(less(page)).toBeFocused()

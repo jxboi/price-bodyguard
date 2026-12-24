@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import { AddFeeScreen } from './AddFeeScreen'
+import { AreaScreen } from './AreaScreen'
 import { clockDay, clockHour, type ClockTime } from './clock'
 import { LockScreen } from './LockScreen'
 import {
@@ -34,7 +35,7 @@ function scrollToTop() {
 }
 
 /** 'plan' sets a new plan, 'change' moves the one tapped in 'plans', 'fee' adds the fee seen now. */
-type Screen = 'opening' | 'fee' | 'plan' | 'plans' | 'change'
+type Screen = 'opening' | 'area' | 'fee' | 'plan' | 'plans' | 'change'
 
 /** The plan that was tapped, or what it was changed to, and how many times one was tapped. */
 type Change = { plan: ActivePlan; count: number }
@@ -55,7 +56,9 @@ export function App() {
   const [reminder, setReminder] = useState<Reminder | undefined>(saved.reminder)
   // The fees the user saw and added.
   const [seen, setSeen] = useState(saved.seen)
-  useEffect(() => save({ time, plans, reminder, seen }), [time, plans, reminder, seen])
+  // Whose fees the app shows. A plan keeps the area it was set for.
+  const [area, setArea] = useState(saved.area)
+  useEffect(() => save({ time, area, plans, reminder, seen }), [time, area, plans, reminder, seen])
 
   const nudge = currentNudge(plans, reminder, time)
   const nudging = nudge !== undefined
@@ -90,6 +93,8 @@ export function App() {
   const screen = openScreen()
   // How many times a fee was about to be added, so that each time starts afresh.
   const [feeVisits, setFeeVisits] = useState(0)
+  const areaButton = useRef<HTMLButtonElement>(null)
+  const areaHeading = useRef<HTMLHeadingElement>(null)
   const feeButton = useRef<HTMLButtonElement>(null)
   const feeHeading = useRef<HTMLHeadingElement>(null)
   const planButton = useRef<HTMLButtonElement>(null)
@@ -123,6 +128,7 @@ export function App() {
     moveTo('fee', feeHeading)
   }
   const closeFee = () => moveTo('opening', feeButton)
+  const closeArea = () => moveTo('opening', areaButton)
   const closePlan = () => moveTo('opening', planButton)
   const openPlans = () => {
     // A long list may have been left further down.
@@ -209,6 +215,7 @@ export function App() {
     flushSync(() => setReply(undefined))
     const places = {
       opening: planButton,
+      area: areaHeading,
       fee: feeHeading,
       plan: planHeading,
       plans: plansHeading,
@@ -277,21 +284,37 @@ export function App() {
         <div inert={locked}>
           <div className="screen opening-screen" inert={screen !== 'opening'}>
             <OpeningScreen
+              area={area}
               today={clockDay(time)}
               hour={clockHour(time)}
               reminder={lineAbout && openingLine(lineAbout, time)}
               feeOffer={addFeeOffer(seen, time)}
+              areaButton={areaButton}
               feeButton={feeButton}
               planButton={planButton}
               plansButton={plansButton}
+              onArea={() => moveTo('area', areaHeading)}
               onAddFee={openFee}
               onPlan={() => moveTo('plan', planHeading)}
               onSeePlans={openPlans}
             />
           </div>
+          <div className="screen area-screen" inert={screen !== 'area'}>
+            <AreaScreen
+              area={area}
+              time={time}
+              heading={areaHeading}
+              onBack={closeArea}
+              onPick={(picked) => {
+                setArea(picked)
+                closeArea()
+              }}
+            />
+          </div>
           <div className="screen fee-screen" inert={screen !== 'fee'}>
             <AddFeeScreen
               key={feeVisits}
+              area={area}
               time={time}
               seen={seen}
               heading={feeHeading}
@@ -308,6 +331,7 @@ export function App() {
           </div>
           <div className="screen plan-screen" inert={screen !== 'plan'}>
             <PlanScreen
+              area={area}
               time={time}
               heading={planHeading}
               onBack={closePlan}
@@ -343,6 +367,7 @@ export function App() {
             {change && (
               <PlanScreen
                 key={change.count}
+                area={area}
                 time={time}
                 planToChange={change.plan}
                 heading={changeHeading}

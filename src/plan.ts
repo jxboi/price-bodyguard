@@ -1,8 +1,9 @@
+import type { Area } from './areas'
 import { clockDay, clockHour, isSameDate, minutesPerDay, nextTimeAt, type ClockTime } from './clock'
 import { averageFee, dayNames, feeRange, formatHour, formatRange, hours, isExpensive, worthwhileSaving, type Day, type Hour } from './fees'
 
-/** When the user is eating. */
-export type Plan = { day: Day; hour: Hour }
+/** When the user is eating, and where. The fees are the ones for that area. */
+export type Plan = { area: Area; day: Day; hour: Hour }
 
 /** The hours a meal can be planned for: 5pm to 10pm. */
 export const mealHours = hours.filter((hour) => hour >= 17)
@@ -11,8 +12,8 @@ export const mealHours = hours.filter((hour) => hour >= 17)
 export const earlyHour: Hour = 17
 
 /** What ordering at 5pm saves compared with the chosen hour, in dollars. */
-export function saving({ day, hour }: Plan): number {
-  return averageFee(day, hour) - averageFee(day, earlyHour)
+export function saving({ area, day, hour }: Plan): number {
+  return averageFee(area, day, hour) - averageFee(area, day, earlyHour)
 }
 
 /** Whether ordering early saves enough to be worth a nudge. */
@@ -28,15 +29,15 @@ const nearby = 2
  * earlier and a later one are as close, it is the later: the nudge already
  * covers ordering early.
  */
-export function cheaperNearby({ day, hour }: Plan): Hour | undefined {
-  if (!isExpensive(day, hour)) return
+export function cheaperNearby({ area, day, hour }: Plan): Hour | undefined {
+  if (!isExpensive(area, day, hour)) return
   const distance = (option: Hour) => Math.abs(option - hour)
   return mealHours
     .filter(
       (option) =>
         distance(option) <= nearby &&
-        !isExpensive(day, option) &&
-        averageFee(day, hour) - averageFee(day, option) >= worthwhileSaving,
+        !isExpensive(area, day, option) &&
+        averageFee(area, day, hour) - averageFee(area, day, option) >= worthwhileSaving,
     )
     .sort((a, b) => distance(a) - distance(b) || b - a)[0]
 }
@@ -89,7 +90,7 @@ export function cheaperOffer(plan: Plan, hour: Hour, now: ClockTime): string {
   const cheaper = { ...plan, hour }
   const movesToTonight = isNextWeek(activatePlan(plan, now), now) && !isNextWeek(activatePlan(cheaper, now), now)
   const time = movesToTonight ? `${formatHour(hour)} tonight` : formatHour(hour)
-  return `Or eat at ${time}, usually ${formatRange(feeRange(plan.day, hour))}`
+  return `Or eat at ${time}, usually ${formatRange(feeRange(plan.area, plan.day, hour))}`
 }
 
 /** Picking it up yourself, for when delivery is expensive. Drafted wording, waiting for the owner. */
@@ -103,7 +104,7 @@ function nextWeekPromise(plan: Plan): string {
 export function nudgePromise(plan: Plan, now: ClockTime): string {
   if (isNextWeek(activatePlan(plan, now), now)) return nextWeekPromise(plan)
   if (!isWorthOrderingEarly(plan)) return "Cheap by then. I'll nudge you when it's time."
-  return `I'll nudge you at ${formatHour(earlyHour)}, while it's ${formatRange(feeRange(plan.day, earlyHour))}.`
+  return `I'll nudge you at ${formatHour(earlyHour)}, while it's ${formatRange(feeRange(plan.area, plan.day, earlyHour))}.`
 }
 
 /** The plan's day and time where they start a line: "Tonight 9pm". */

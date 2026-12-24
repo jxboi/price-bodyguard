@@ -1,5 +1,6 @@
 import { useRef, useState, type Ref } from 'react'
 import { flushSync } from 'react-dom'
+import type { Area } from './areas'
 import { BackBar } from './BackBar'
 import { clockDay, type ClockTime } from './clock'
 import { CrossFade } from './CrossFade'
@@ -9,6 +10,8 @@ import { HourPicker } from './HourPicker'
 import { activatePlan, cheaperNearby, cheaperOffer, formatPlan, nudgePromise, pickUpOffer, type Plan } from './plan'
 
 type Props = {
+  /** Where a new plan is for. A plan that is changed keeps its own area. */
+  area: Area
   time: ClockTime
   /** The plan to change. Without one, the screen sets a new plan. */
   planToChange?: Plan
@@ -17,13 +20,13 @@ type Props = {
   onSet: (plan: Plan) => void
 }
 
-export function PlanScreen({ time, planToChange, heading, onBack, onSet }: Props) {
+export function PlanScreen({ area, time, planToChange, heading, onBack, onSet }: Props) {
   // For a new plan, empty until the user picks a day, so that it starts on today.
   const [pickedDay, setPickedDay] = useState<Day | undefined>(planToChange?.day)
   const [hour, setHour] = useState<Hour>(planToChange?.hour ?? 19)
-  const plan: Plan = { day: pickedDay ?? clockDay(time), hour }
+  const plan: Plan = { area: planToChange?.area ?? area, day: pickedDay ?? clockDay(time), hour }
   const cheaperHour = cheaperNearby(plan)
-  const expensive = isExpensive(plan.day, plan.hour)
+  const expensive = isExpensive(plan.area, plan.day, plan.hour)
   const pickedHour = useRef<HTMLInputElement>(null)
 
   // The offer leaves once it is taken, so focus moves on to the time it picked,
@@ -43,7 +46,7 @@ export function PlanScreen({ time, planToChange, heading, onBack, onSet }: Props
       </h1>
 
       <DayPicker day={plan.day} onPick={setPickedDay} />
-      <HourPicker day={plan.day} hour={plan.hour} picked={pickedHour} onPick={setHour} />
+      <HourPicker area={plan.area} day={plan.day} hour={plan.hour} picked={pickedHour} onPick={setHour} />
 
       {/* Both are always there, so that nothing moves when their words come or go. */}
       <button className="offer" type="button" inert={cheaperHour === undefined} onClick={takeOffer}>
@@ -59,7 +62,7 @@ export function PlanScreen({ time, planToChange, heading, onBack, onSet }: Props
             <CrossFade text={`Usual fee, ${formatPlan(activatePlan(plan, time), time)}`} />
           </span>{' '}
           <span className="plan-fee-range">
-            <CrossFade text={formatRange(feeRange(plan.day, plan.hour))} />
+            <CrossFade text={formatRange(feeRange(plan.area, plan.day, plan.hour))} />
           </span>
         </h2>
         <p className="promise">

@@ -59,6 +59,8 @@ test.beforeEach(async ({ page }) => {
 
 test('a whole evening works by keyboard alone', async ({ page }) => {
   await press(page, 'Tab')
+  await expect(opening(page).getByRole('button', { name: 'Tampines. Change area' })).toBeFocused()
+  await press(page, 'Tab')
   await expect(opening(page).getByRole('button', { name: 'Add the fee you see' })).toBeFocused()
   await press(page, 'Tab')
   await expect(opening(page).getByRole('radio', { name: 'Thursday' })).toBeFocused()
@@ -151,6 +153,10 @@ test('every control has a name and is at least 44 px high', async ({ page }) => 
     }
   }
   await checkControls()
+  await page.locator('.area').tap()
+  await checkControls()
+  await page.locator('.area-screen').getByRole('button', { name: 'Back' }).tap()
+  await settle(page)
   await page.locator('.add-fee').tap()
   await checkControls()
   await page.locator('.fee-screen').getByRole('button', { name: 'Back' }).tap()
@@ -160,8 +166,8 @@ test('every control has a name and is at least 44 px high', async ({ page }) => 
   await plan(page).getByRole('button', { name: 'Back' }).tap()
   await openNudge(page)
   await checkControls()
-  // The line about the fee, 7 days and a button, then back, 2 steps, a slider and a button, then back, 7 days, 6 hours, a cheaper time and a button, then 2 answers, and the test control's 3 each time.
-  expect(seen).toHaveLength(9 + 5 + 16 + 2 + 3 * 4)
+  // The area, the line about the fee, 7 days and a button, then back and 5 areas, then back, 2 steps, a slider and a button, then back, 7 days, 6 hours, a cheaper time and a button, then 2 answers, and the test control's 3 each time.
+  expect(seen).toHaveLength(10 + 6 + 5 + 16 + 2 + 3 * 5)
 })
 
 test('the selected day and time are announced', async ({ page }) => {

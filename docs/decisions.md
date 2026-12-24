@@ -2,6 +2,12 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: "Change area" is three features: choose an area, say which area a plan is for when it is not the one in use, and keep each added fee with its area. Until the last two, a plan for another area does not say so, and an added fee shows in every area for that hour.
+- 2026-12-24: There are five areas, Tampines and four more from different parts of the island, enough to see the prices differ and few enough to read at a glance. A search or a map would be more than five names need. Their invented prices are in `docs/areas.md`.
+- 2026-12-24: No area has an average above $19, the dearest in Tampines, so the approved charts keep their scale.
+- 2026-12-24: Choosing an area is its own screen, with the usual fee right now beside each name, because informative beats minimal. One tap chooses and goes back, as there is nothing else to decide there. A small tick marks the area in use.
+- 2026-12-24: "Tampines" on the opening screen gets the same small arrow as the other lines that lead somewhere, and otherwise looks as in the approved picture.
+- 2026-12-24: A plan keeps the area it was set for, with its usual fee, nudge time and saving. The app has promised that nudge, and a look at another area's prices should not change it. It also lets someone plan Friday's dinner at a friend's place. An evening still holds one dinner, whatever the area.
 - 2026-12-24: The fee slider reads the finger's moves itself, because the browser's own slider waits for about 15 px of a touch before it follows, and then hops. If the finger turns out to be scrolling the page, the fee goes back to what it was.
 - 2026-12-24: While a finger holds the slider, the marker stays under it between dollars too, and the number shows the nearest one. Let go, the marker glides to that dollar. When the finger lands away from it, the marker glides there and catches up on the way. The judge asked for it, because hops of a whole dollar looked broken. This replaces the older line about dragging.
 - 2026-12-24: "Your plans" only scrolls when a plan is out of sight, below the screen or behind the "Undo" line. When that line leaves, the room it needed glides away. A list too long for the screen keeps the room, so its end stays put.

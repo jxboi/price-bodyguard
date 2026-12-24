@@ -1,4 +1,5 @@
 import { useId, type Ref } from 'react'
+import type { Area } from './areas'
 import { averageFee, formatHour, isExpensive, type Day, type Hour } from './fees'
 import { mealHours } from './plan'
 
@@ -6,6 +7,7 @@ import { mealHours } from './plan'
 const chartMax = 21
 
 type Props = {
+  area: Area
   day: Day
   hour: Hour
   /** The control of the picked hour. */
@@ -14,7 +16,7 @@ type Props = {
 }
 
 /** The evening's fees as a bar for each hour. Tapping a bar picks that hour. */
-export function HourPicker({ day, hour, picked, onPick }: Props) {
+export function HourPicker({ area, day, hour, picked, onPick }: Props) {
   const group = useId()
 
   return (
@@ -30,8 +32,8 @@ export function HourPicker({ day, hour, picked, onPick }: Props) {
           />
           <span className="fee-column" aria-hidden="true">
             <span
-              className={isExpensive(day, option) ? 'fee-bar expensive' : 'fee-bar'}
-              style={{ height: `${(averageFee(day, option) / chartMax) * 100}%` }}
+              className={isExpensive(area, day, option) ? 'fee-bar expensive' : 'fee-bar'}
+              style={{ height: `${(averageFee(area, day, option) / chartMax) * 100}%` }}
             />
           </span>
           <span className="hour-name">{formatHour(option)}</span>

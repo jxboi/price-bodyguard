@@ -120,7 +120,7 @@ function PlanList(props: ListProps) {
                 <CrossFade text={planTitle(plan, time)} />
               </h2>
               <span className="plan-range">
-                <CrossFade text={formatRange(feeRange(plan.day, plan.hour))} />
+                <CrossFade text={formatRange(feeRange(plan.area, plan.day, plan.hour))} />
               </span>
               <p className="plan-promise">
                 <CrossFade text={promise} />

@@ -17,7 +17,7 @@ To try it on a real phone on the same Wi-Fi, run `npm run dev -- --host` and ope
 
 ### Skip the clock
 
-The app runs on a simulated clock that starts on Thursday 24 December at 4pm. Use the test control to skip 15 minutes or to the next hour. It is beside the phone frame, or below it in a narrow window. On a phone, scroll down past the bottom of the app to find it. Reloading keeps the time, your plans and the fees you added. "Start over" clears them all and goes back to Thursday 4pm.
+The app runs on a simulated clock that starts on Thursday 24 December at 4pm. Use the test control to skip 15 minutes or to the next hour. It is beside the phone frame, or below it in a narrow window. On a phone, scroll down past the bottom of the app to find it. Reloading keeps the time, the area, your plans and the fees you added. "Start over" clears them all and goes back to Tampines on Thursday at 4pm.
 
 ### See the way around
 
@@ -52,6 +52,10 @@ In "Your plans", tap "Cancel" under a plan or a reminder. It glides away, and "U
 ### Add the fee you see
 
 Tap "Add the fee you see" on the opening screen, move the slider and tap "Save fee". The line then says what you saw, and tapping it lets you change it, or take it back with "Remove fee". Skip to the next hour and you can add another. The fees are kept in the browser only, and do not change the forecast.
+
+### Change area
+
+Tap "Tampines" at the top of the opening screen and pick another area. Every usual fee is then the one for that area. Punggol climbs an hour later on Thursday, and Orchard is still expensive at 9pm on Friday. Plans already set keep the area they were set for. The invented prices are in `docs/areas.md`.
 
 ### Try the forecast with your fees
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type Ref } from 'react'
 import { flushSync } from 'react-dom'
+import type { Area } from './areas'
 import { BackBar } from './BackBar'
 import { clockDay, clockHour, type ClockTime } from './clock'
 import { CrossFade } from './CrossFade'
@@ -7,6 +8,7 @@ import { feeRange, formatRange, isExpensive } from './fees'
 import { dearestFee, feeSeenNow, firstGuess, type SeenFee } from './shared'
 
 type Props = {
+  area: Area
   time: ClockTime
   seen: SeenFee[]
   heading: Ref<HTMLHeadingElement>
@@ -16,7 +18,7 @@ type Props = {
 }
 
 /** Adds the fee the user sees right now, or changes or removes the one added this hour. Drafted wording, waiting for the owner: see docs/for-owner.md. */
-export function AddFeeScreen({ time, seen, heading, onBack, onAdd, onRemove }: Props) {
+export function AddFeeScreen({ area, time, seen, heading, onBack, onAdd, onRemove }: Props) {
   // Empty until the user moves it, so that it starts from the hour it is now.
   const [picked, setPicked] = useState<number>()
   // Where a finger holds the marker, between two dollars too. Let go, it glides to the nearest.
@@ -30,14 +32,14 @@ export function AddFeeScreen({ time, seen, heading, onBack, onAdd, onRemove }: P
   const isLanding = useRef(false)
   // Where the slider was pressed, and what was picked until then.
   const pressed = useRef<{ x: number; y: number; picked?: number }>(undefined)
-  const fee = picked ?? firstGuess(seen, time)
+  const fee = picked ?? firstGuess(seen, area, time)
   // Only for a fee that was there from the start, so that saving the first one does not
   // bring the button up on a screen that is leaving.
   const [isChanging] = useState(() => feeSeenNow(seen, time) !== undefined)
   const canRemove = isChanging && feeSeenNow(seen, time) !== undefined
   const day = clockDay(time)
   const hour = clockHour(time)
-  const usual = feeRange(day, hour)
+  const usual = feeRange(area, day, hour)
   const step = (by: number) => setPicked(Math.min(dearestFee, Math.max(0, fee + by)))
   const place = { '--fee': (held ?? fee) / dearestFee, '--low': usual.low / dearestFee, '--high': usual.high / dearestFee }
 
@@ -139,7 +141,7 @@ export function AddFeeScreen({ time, seen, heading, onBack, onAdd, onRemove }: P
             onPointerMove={follow}
           />
           <span className="fee-track" aria-hidden="true">
-            <span className={isExpensive(day, hour) ? 'usual-bar expensive' : 'usual-bar'} />
+            <span className={isExpensive(area, day, hour) ? 'usual-bar expensive' : 'usual-bar'} />
             <span className="fee-marker" ref={marker} />
           </span>
         </div>
