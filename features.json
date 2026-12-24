@@ -300,7 +300,7 @@
       "At 390 px and 320 px nothing wraps or is cut off, with \"Jurong East\" and the longest promise too, except in the nudge, which may take another line",
       "The drafted wording is listed in docs/for-owner.md"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "fee-area",
