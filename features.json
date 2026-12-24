@@ -181,7 +181,7 @@
       "It can be used by keyboard with a visible focus, the line is at least 44 px high to tap, and it has a name a screen reader can read",
       "The drafted wording is listed in docs/for-owner.md"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "change-plan",
