@@ -118,7 +118,7 @@
       "The message does not claim a saving",
       "The drafted wording is listed in docs/for-owner.md"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "plan-survives",
