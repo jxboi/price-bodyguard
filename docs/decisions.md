@@ -2,6 +2,12 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: Dark mode is one feature. It is one set of colours that every screen shares, so half of it could not be shipped or judged.
+- 2026-12-24: The dark background is a warm near-black, not navy. The owner dropped the dark navy background, and this keeps the warmth of the light one. The colours are in `docs/design.md`.
+- 2026-12-24: In dark the teal is lighter, so that it can be read, and words on it are dark. The orange already stands out and stays the same.
+- 2026-12-24: The nudge turns dark with the phone, as real ones do, but the lock screen's picture does not, because it would be the user's own.
+- 2026-12-24: When the phone turns dark or light while the app is open, the colours fade over in 250 ms, with reduced motion too. Many phones switch by themselves around sunset, when this app is in use.
+- 2026-12-24: In the list of areas every name keeps the width of its bold form, so that the bold can fade and nothing beside it moves.
 - 2026-12-24: An added fee belongs to the area in use when it was saved, so each area can hold one for the same hour. This ends the gap that the older line about "Change area" names for fees, and "one fee per hour" now means per area.
 - 2026-12-24: Fees added before there were areas count as Tampines, as plans do. The app only had Tampines prices then, and leaving them out would lose something the user added.
 - 2026-12-24: "What fee do you see?" does not name the area. It is always the one in use, which the opening screen shows just before, and the screen for a new plan names none either.

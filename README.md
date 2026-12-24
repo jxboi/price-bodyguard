@@ -61,6 +61,10 @@ To see that, choose Bedok, set a plan and go back to Tampines. A pin with "Bedok
 
 The invented prices are in `docs/areas.md`.
 
+### See it in the dark
+
+Set the phone or computer to dark mode and the app follows, also while it is open. To try it without changing the phone, open Chrome's developer tools, press Ctrl+Shift+P (Cmd+Shift+P on a Mac), and pick "Emulate CSS prefers-color-scheme: dark".
+
 ### Try the forecast with your fees
 
 No screen shows this. `src/forecast.ts` holds a rule for how the fees you add could shape the usual ones, tried on made-up weeks of fees:

@@ -23,16 +23,24 @@ Starting values, to be tuned on a real phone.
 
 ## Colour
 
-| Colour | Value | Use |
-|---|---|---|
-| Warm off-white | #FBF8F3 | Background |
-| Dark navy | #1B2A3A | Text |
-| Grey | #57606A | Labels and unselected days |
-| Teal | #0E6E6E | Cheap times, the selected day, the main button |
-| Orange | #E8842C | Expensive times only |
-| Line | #E6E0D6 | Row dividers |
-| Track | #E9E4DA | Behind the range bars |
-| Chip | #EFEAE0 | "Sample prices" chip |
+The app follows the phone's setting. Light is the default look, and there is no switch for it in the app. The dark background is a warm near-black, the light one turned down, and never navy.
+
+| Colour | Light | Dark | Use | In `src/styles.css` |
+|---|---|---|---|---|
+| Background | #FBF8F3 | #1A1714 | Background | `--background` |
+| Text | #1B2A3A | #F3EDE2 | Text | `--text` |
+| Grey | #57606A | #ACA59A | Labels and unselected days | `--grey` |
+| Teal | #0E6E6E | #4FB0A8 | Cheap times, the selected day, the main button | `--teal` |
+| Orange | #E8842C | #E8842C | Expensive times only | `--orange` |
+| Line | #E6E0D6 | #322D27 | Row dividers | `--line` |
+| Track | #E9E4DA | #39342D | Behind the range bars | `--track` |
+| Chip | #EFEAE0 | #2E2A25 | "Sample prices" chip | `--chip` |
+| Nudge | #F4F6F9 | #262B33 | The nudge on the phone's lock screen | `--nudge` |
+| Nudge text | #14202E | #F1F4F8 | Its words | `--nudge-text` |
+| Nudge grey | #56626F | #A9B2BE | How long ago it came | `--nudge-grey` |
+| Nudge line | #D9DFE6 | #414853 | Around its buttons | `--nudge-line` |
+
+Words on teal take the background colour. The lock screen's picture stays the same in the dark.
 
 Font: the phone's system font, with Inter as the fallback.
 

@@ -314,5 +314,20 @@
       "The app still shows the sample prices, whatever fees were added"
     ],
     "status": "passing"
+  },
+  {
+    "id": "dark-mode",
+    "screen": "all",
+    "description": "With the phone set to dark, the whole app is dark, and light stays the default look",
+    "checks": [
+      "With the phone set to dark, every screen, the nudge and the test control use the dark colours in docs/design.md, from the first frame of a load and all through every slide and fade",
+      "With the phone set to light, or with no setting, every screen looks exactly as it did before",
+      "In dark, all text has a contrast of at least 4.5 to 1 with what is behind it, and bars, markers, icons that can be tapped and focus rings at least 3 to 1. The hours not picked on the plan screen are pale on purpose, but no paler than in light",
+      "In dark, cheap is still teal and expensive still orange, and the picked day, time and area stand out as clearly as in light",
+      "When the phone's setting changes while the app is open, every colour fades over in 200 to 300 ms with nothing moving, and the screen, the day and time picked and the plans stay as they were",
+      "The phone's bars around the app take the app's background colour, light or dark",
+      "No screen has a setting, a word or a button for it"
+    ],
+    "status": "failing"
   }
 ]

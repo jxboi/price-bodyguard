@@ -8,9 +8,18 @@
   --line: #e6e0d6;
   --track: #e9e4da;
   --chip: #efeae0;
+  /* The phone drawn around the app on wide screens. */
+  --frame: #1b2a3a;
+  /* The nudge is the phone's, not the app's. From docs/mockups/3-nudge.png. */
+  --nudge: #f4f6f9;
+  --nudge-text: #14202e;
+  --nudge-grey: #56626f;
+  --nudge-line: #d9dfe6;
 
   --edge: 24px;
   --glide: 250ms ease-out;
+  /* For what changes its own colour, such as a bar that turns orange. */
+  --tint: var(--glide);
   /* A whole screen travels further than a bar, so it gets the longest time. */
   --slide: 300ms cubic-bezier(0.32, 0.72, 0, 1);
 
@@ -19,6 +28,119 @@
   color: var(--text);
   background: var(--background);
   -webkit-text-size-adjust: 100%;
+  color-scheme: light dark;
+
+  /* When the phone changes its setting, the colours fade over. Only here, so that
+     the whole page is in step. */
+  transition-property:
+    --background, --text, --grey, --teal, --orange, --line, --track, --chip, --frame, --nudge, --nudge-text,
+    --nudge-grey, --nudge-line;
+  transition-duration: 250ms;
+  transition-timing-function: ease-out;
+}
+
+/* Follows the phone's setting. Light is the default look. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #1a1714;
+    --text: #f3ede2;
+    --grey: #aca59a;
+    --teal: #4fb0a8;
+    --orange: #e8842c;
+    --line: #322d27;
+    --track: #39342d;
+    --chip: #2e2a25;
+    --frame: #000;
+    --nudge: #262b33;
+    --nudge-text: #f1f4f8;
+    --nudge-grey: #a9b2be;
+    --nudge-line: #414853;
+  }
+}
+
+/* While the colours above fade, see src/main.tsx. A colour that glides by itself would
+   trail behind them. */
+:root.changing-colours {
+  --tint: 0s;
+}
+
+/* Registered as colours so that they can fade. */
+@property --background {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fbf8f3;
+}
+
+@property --text {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #1b2a3a;
+}
+
+@property --grey {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #57606a;
+}
+
+@property --teal {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0e6e6e;
+}
+
+@property --orange {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e8842c;
+}
+
+@property --line {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e6e0d6;
+}
+
+@property --track {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e9e4da;
+}
+
+@property --chip {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #efeae0;
+}
+
+@property --frame {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #1b2a3a;
+}
+
+@property --nudge {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f4f6f9;
+}
+
+@property --nudge-text {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #14202e;
+}
+
+@property --nudge-grey {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #56626f;
+}
+
+@property --nudge-line {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #d9dfe6;
 }
 
 *,
@@ -338,7 +460,7 @@ button:focus-visible {
 
 .hour-time {
   font-weight: 500;
-  transition: color var(--glide);
+  transition: color var(--tint);
 }
 
 .hour-time.cheapest {
@@ -360,7 +482,7 @@ button:focus-visible {
   transition:
     left var(--glide),
     width var(--glide),
-    background-color var(--glide);
+    background-color var(--tint);
 }
 
 .hour-bar.expensive {
@@ -675,7 +797,7 @@ button:focus-visible {
   transition:
     left var(--glide),
     width var(--glide),
-    background-color var(--glide);
+    background-color var(--tint);
 }
 
 .usual-bar.expensive {
@@ -772,7 +894,7 @@ button:focus-visible {
   transition:
     height var(--glide),
     opacity var(--glide),
-    background-color var(--glide);
+    background-color var(--tint);
 }
 
 .fee-bar.expensive {
@@ -796,7 +918,7 @@ button:focus-visible {
   font-weight: 600;
   line-height: 20px;
   white-space: nowrap;
-  transition: color var(--glide);
+  transition: color var(--tint);
 }
 
 .hour-option :checked ~ .hour-name {
@@ -1124,7 +1246,8 @@ button:focus-visible {
 }
 
 /* A stand-in for the phone's own lock screen, so its colours are not the app's.
-   They come from docs/mockups/3-nudge.png. */
+   They come from docs/mockups/3-nudge.png. The picture is the user's own, so it
+   stays the same in the dark. */
 .lock-screen {
   position: absolute;
   inset: 0;
@@ -1175,8 +1298,8 @@ button:focus-visible {
   inset: min(264px, 31.3cqh) 16px auto;
   overflow: clip;
   border-radius: 24px;
-  background: #f4f6f9;
-  color: #14202e;
+  background: var(--nudge);
+  color: var(--nudge-text);
   transition: translate var(--slide);
 }
 
@@ -1219,7 +1342,7 @@ button:focus-visible {
 }
 
 .nudge-age {
-  color: #56626f;
+  color: var(--nudge-grey);
   font-size: 13px;
   white-space: nowrap;
 }
@@ -1289,7 +1412,7 @@ button:focus-visible {
 
 .nudge-buttons {
   display: flex;
-  border-top: 1px solid #d9dfe6;
+  border-top: 1px solid var(--nudge-line);
 }
 
 .nudge-buttons button {
@@ -1315,7 +1438,7 @@ button:focus-visible {
   position: absolute;
   inset: 0 0 0 auto;
   width: 1px;
-  background: #d9dfe6;
+  background: var(--nudge-line);
 }
 
 /* Once a reminder would come too late, "Got it" glides over to fill the row. */
@@ -1462,13 +1585,13 @@ button:focus-visible {
 
   .hour-bar,
   .usual-bar {
-    transition: background-color var(--glide);
+    transition: background-color var(--tint);
   }
 
   .fee-bar {
     transition:
       opacity var(--glide),
-      background-color var(--glide);
+      background-color var(--tint);
   }
 }
 
@@ -1541,7 +1664,7 @@ button:focus-visible {
     width: 390px;
     height: 844px;
     border-radius: 44px;
-    box-shadow: 0 0 0 10px var(--text);
+    box-shadow: 0 0 0 10px var(--frame);
   }
 }
 
