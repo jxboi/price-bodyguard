@@ -515,6 +515,8 @@ button:focus-visible {
   font-weight: 600;
   line-height: 22px;
   white-space: nowrap;
+  /* Old and new words differ in length, and both start at the edge while they swap. */
+  text-align: left;
 }
 
 /* Around the words alone: the full tap target reaches the hours above it. */

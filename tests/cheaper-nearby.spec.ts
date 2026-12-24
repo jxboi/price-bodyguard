@@ -103,3 +103,33 @@ test('it fades away instead of snapping', async ({ page }) => {
   })
   expect(strengths.filter((strength) => strength > 0.05 && strength < 0.95).length).toBeGreaterThan(2)
 })
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`the offer stays on the left text edge while its words change, motion: ${reducedMotion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion })
+    // From 5pm on, Thursday's offer says "tonight" and is much longer than Friday's.
+    await page.getByRole('button', { name: 'Skip to 5pm' }).tap()
+    await expect(offer(page)).toContainText('tonight')
+    await expect(page.locator('.offer .leaving')).toHaveCount(0)
+    for (const day of ['Friday', 'Thursday']) {
+      const frames = await page.evaluate(async (day) => {
+        const frames: number[][] = []
+        document.querySelector<HTMLElement>(`.plan-screen input[aria-label="${day}"]`)!.click()
+        for (let frame = 0; frame < 30; frame++) {
+          frames.push(
+            [...document.querySelectorAll('.offer .cross-fade > *')].map((words) => {
+              const range = document.createRange()
+              range.selectNodeContents(words)
+              return range.getBoundingClientRect().left
+            }),
+          )
+          await new Promise(requestAnimationFrame)
+        }
+        return frames
+      }, day)
+      // Both the old and the new words were there for part of it.
+      expect(frames.some((lefts) => lefts.length === 2)).toBe(true)
+      for (const left of frames.flat()) expect(left).toBeCloseTo(24, 0)
+    }
+  })
+}
