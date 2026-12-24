@@ -250,9 +250,11 @@ button:focus-visible {
   content: attr(data-name);
 }
 
+/* Inside the marker, because on small phones the names beside it leave no room
+   for an outer ring. */
 .day-picker:has(:focus-visible) .day-marker {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
+  outline: 2px solid var(--background);
+  outline-offset: -5px;
 }
 
 .hours {
@@ -710,11 +712,31 @@ button:focus-visible {
   font-weight: 700;
 }
 
-/* Inside the edge, because the nudge's rounded corners would cut off an outer ring. */
+/* The ring sits inside the button and follows the nudge's rounded corners, which
+   would cut off any other. */
+.nudge-buttons button {
+  position: relative;
+}
+
 .nudge-buttons button:focus-visible {
-  border-radius: 8px;
-  outline-color: #14202e;
-  outline-offset: -5px;
+  outline: none;
+}
+
+.nudge-buttons button:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 2px solid;
+  border-radius: 6px;
+}
+
+.nudge-buttons button:first-child::after,
+.nudge-buttons .too-late + .got-it::after {
+  border-bottom-left-radius: 21px;
+}
+
+.nudge-buttons button:last-child::after {
+  border-bottom-right-radius: 21px;
 }
 
 /* The old and new words share one place while they swap. */

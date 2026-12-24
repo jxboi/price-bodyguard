@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: By keyboard, the selected day shows its focus as a light ring inside the teal marker, at every width. At 320 px there are less than 4 px between the marker and the names beside it, so a ring outside it touched them.
+- 2026-12-24: The focus ring on the nudge's buttons follows the nudge's rounded bottom corners, which used to cut it off.
 - 2026-12-24: The test control has a "Start over" button that clears the plan and goes back to Thursday 4pm. Reloading used to do that, and without it there would be no way to try the evening again.
 - 2026-12-24: Reloading keeps the simulated time as well as the plan. Real time does not go back when an app is closed, and going back to 4pm would bring a nudge that has already come a second time.
 - 2026-12-24: The plan, a reminder on its way and the time are kept in the browser on this phone only. There is no backend, and a plan is the user's own. A reply such as "Sure. Back at 5:15." is not kept, so reloading during one goes straight back to the app.
