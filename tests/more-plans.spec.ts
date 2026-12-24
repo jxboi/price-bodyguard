@@ -283,15 +283,55 @@ test('Undo glides a long list to the plan that came back', async ({ page }) => {
   await expect(cancel(page, 'Thursday 7pm')).toBeFocused()
 })
 
-test('the screen stays still while its plans fit', async ({ page }) => {
-  await setPlan(page)
-  await openPlans(page)
-  const spare = () => plans(page).evaluate((screen) => screen.scrollHeight - screen.clientHeight)
-  expect(await spare()).toBe(0)
-  await cancel(page, 'Thursday 7pm').tap()
-  await settle(page)
-  expect(await spare()).toBe(0)
-})
+for (const count of [1, 2, 3, 4, 5, 6, 7]) {
+  test(`with ${count} of 7 plans the screen only scrolls when they do not fit`, async ({ page }) => {
+    const names = ['Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed'].slice(0, count)
+    const kept = names.map((day, i) => ({ day, hour: 19, nudgeAt: 5340 + i * 1440 }))
+    await page.evaluate((plans) => localStorage.setItem('price-bodyguard', JSON.stringify({ time: 5280, plans })), kept)
+    await page.reload()
+    await openPlans(page)
+    /** How far the screen scrolls, and how far its last plan is below what can be seen, from the top and from the end. */
+    const measure = () =>
+      plans(page).evaluate((screen) => {
+        const bar = screen.querySelector<HTMLElement>('.undo-bar')!
+        const hidden = () => {
+          const end = bar.inert ? screen.getBoundingClientRect().bottom : bar.getBoundingClientRect().top
+          const last = [...screen.querySelectorAll('.plan')].at(-1)
+          return last ? last.getBoundingClientRect().bottom - end : 0
+        }
+        screen.scrollTop = 0
+        const atTop = hidden()
+        screen.scrollTop = screen.scrollHeight
+        return { scrolls: screen.scrollTop, atTop, atEnd: hidden() }
+      })
+    const check = async () => {
+      await settle(page)
+      await expect(async () => {
+        const { scrolls, atTop, atEnd } = await measure()
+        if (atTop <= 0) expect(scrolls).toBe(0)
+        else expect(atEnd).toBeLessThan(1)
+      }).toPass({ timeout: 2000 })
+    }
+    await check()
+    await cancel(page, `${week[count - 1]} 7pm`).tap()
+    await check()
+    if (count === 1) return
+
+    // From the end of the list, the line leaves without a jump.
+    const steps = await plans(page).evaluate(async (screen) => {
+      const heading = screen.querySelector('.plan-heading')!
+      const bar = screen.querySelector<HTMLElement>('.undo-bar')!
+      const places = [heading.getBoundingClientRect().y]
+      for (let after = 0; after < 30; after += bar.inert ? 1 : 0) {
+        await new Promise(requestAnimationFrame)
+        places.push(heading.getBoundingClientRect().y)
+      }
+      return places.slice(1).map((y, i) => Math.abs(y - places[i]))
+    })
+    expect(Math.max(...steps)).toBeLessThan(30)
+    await check()
+  })
+}
 
 test('a plan kept by the app before it could hold more than one is still there', async ({ page }) => {
   await page.evaluate(() =>

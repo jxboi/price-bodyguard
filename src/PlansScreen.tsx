@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type Ref, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type Ref, type RefObject } from 'react'
 import { BackBar } from './BackBar'
 import type { ClockTime } from './clock'
 import { CrossFade } from './CrossFade'
@@ -95,8 +95,22 @@ function PlanList(props: ListProps) {
     }
   }, [hasLeaving, coming])
 
+  // Only a list that does not fit on the screen gets room below it to scroll into.
+  const [isLong, setIsLong] = useState(false)
+  useEffect(() => {
+    const plans = list.current!
+    const screen = plans.parentElement!
+    const sizes = new ResizeObserver(() => {
+      const room = parseFloat(getComputedStyle(plans).paddingBottom)
+      setIsLong(plans.offsetTop + plans.offsetHeight - room > screen.clientHeight)
+    })
+    sizes.observe(plans)
+    sizes.observe(screen)
+    return () => sizes.disconnect()
+  }, [])
+
   return (
-    <ul className="plans" ref={list}>
+    <ul className={isLong ? 'plans long' : 'plans'} ref={list}>
       {rows.map((row) => {
         const { kind, plan, promise } = row.nudge
         return (

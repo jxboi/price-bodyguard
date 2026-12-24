@@ -101,6 +101,7 @@ test('while dragging, the number and marker keep up with the finger', async ({ p
   for (const fee of [8, 14, 22]) {
     await page.mouse.move(x(fee), y)
     await expect(number(page)).toHaveText(`$${fee}`)
+    await settle(page)
     const marker = (await page.locator('.fee-marker').boundingBox())!
     expect(Math.abs(marker.x + marker.width / 2 - x(fee))).toBeLessThan(2)
   }
@@ -108,6 +109,59 @@ test('while dragging, the number and marker keep up with the finger', async ({ p
   await expect(page.locator('.fee-seen')).not.toHaveClass(/dragging/)
   await less(page).tap()
   await expect(number(page)).toHaveText('$21')
+})
+
+/** Sends real touches to the slider, one a frame, and gives where the finger and the marker's middle are in each. */
+async function touchSlider(page: Page, touches: { x: number; lift?: boolean }[]) {
+  const box = (await slider(page).boundingBox())!
+  const y = box.y + box.height / 2
+  const devTools = await page.context().newCDPSession(page)
+  const middle = () =>
+    page.evaluate(async () => {
+      await new Promise(requestAnimationFrame)
+      const { x, width } = document.querySelector('.fee-marker')!.getBoundingClientRect()
+      return x + width / 2
+    })
+  const places = [{ finger: NaN, marker: await middle() }]
+  for (const [i, { x, lift }] of touches.entries()) {
+    const type = lift ? 'touchEnd' : i === 0 ? 'touchStart' : 'touchMove'
+    await devTools.send('Input.dispatchTouchEvent', { type, touchPoints: lift ? [] : [{ x, y }] })
+    places.push({ finger: x, marker: await middle() })
+  }
+  return places
+}
+
+test('the marker stays under a slow finger and glides to the nearest dollar when let go', async ({ page }) => {
+  await open(page)
+  const box = (await slider(page).boundingBox())!
+  const x = (fee: number) => box.x + 14 + (fee / 30) * (box.width - 28)
+  // Two pixels at a time, for longer than it takes to catch up, and let go between two dollars.
+  const moves = Array.from({ length: 60 }, (_, i) => ({ x: x(4) + i * 2 }))
+  const end = moves.at(-1)!.x
+  const places = await touchSlider(page, [...moves, { x: end, lift: true }])
+  for (const { finger, marker } of places.slice(40, -1)) expect(Math.abs(finger - marker)).toBeLessThan(2)
+  const nearest = Math.round(((end - x(0)) / (x(30) - x(0))) * 30)
+  expect(await markerFee(page)).toBeCloseTo(nearest, 1)
+  await expect(number(page)).toHaveText(`$${nearest}`)
+  await expect(slider(page)).toHaveValue(String(nearest))
+
+  await slider(page).press('ArrowRight')
+  await expect(number(page)).toHaveText(`$${nearest + 1}`)
+})
+
+test('a finger that lands far from the marker is caught up with, without a jump', async ({ page }) => {
+  await open(page)
+  const box = (await slider(page).boundingBox())!
+  const far = box.x + box.width * 0.8
+  const places = await touchSlider(
+    page,
+    Array.from({ length: 40 }, (_, i) => ({ x: far - i })),
+  )
+  const steps = places.slice(1).map(({ marker }, i) => Math.abs(marker - places[i].marker))
+  const way = Math.abs(far - places[0].marker)
+  expect(way).toBeGreaterThan(150)
+  expect(Math.max(...steps)).toBeLessThan(way / 2)
+  expect(Math.abs(places.at(-1)!.finger - places.at(-1)!.marker)).toBeLessThan(2)
 })
 
 test('a saved fee shows until the hour is over, and saving again changes it', async ({ page }) => {

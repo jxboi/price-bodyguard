@@ -563,7 +563,7 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
-.dragging .fee-marker,
+.held .fee-marker,
 .dragging .fee-seen-number .cross-fade > * {
   transition: none;
 }
@@ -778,10 +778,26 @@ button:focus-visible {
   height: 20px;
 }
 
+/* The bar that offers "Undo" lies over the end of the list, and only adds something to
+   scroll to when it covers a plan. When it leaves, that room glides away with it. A list
+   too long for the screen keeps the room, so that its end stays put. */
+.plans-screen {
+  --bar: calc(52px + max(24px, env(safe-area-inset-bottom)));
+}
+
 .plans {
-  margin: 20px 0 24px;
+  margin: 20px 0 auto;
   padding: 0;
   list-style: none;
+  transition: padding-bottom var(--glide);
+}
+
+.plans:has(+ .undo-bar:not([inert])) {
+  padding-bottom: var(--bar);
+}
+
+.plans.long {
+  padding-bottom: calc(24px + var(--bar));
 }
 
 /* A plan that is over folds away. Folding a grid row lets the height glide
@@ -904,7 +920,7 @@ button:focus-visible {
 
 /* A plan that a long list scrolls to stops above the bar, not behind it. */
 .plans-screen:has(.undo-bar:not([inert])) {
-  scroll-padding-bottom: 76px;
+  scroll-padding-bottom: var(--bar);
 }
 
 /* At the bottom of the screen, near the thumb. A long list scrolls behind it. */
@@ -914,7 +930,8 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: auto calc(-1 * var(--edge)) 0;
+  height: var(--bar);
+  margin: calc(-1 * var(--bar)) calc(-1 * var(--edge)) 0;
   padding: 8px var(--edge) max(24px, env(safe-area-inset-bottom));
   background: var(--background);
   /* On small phones the longest day still leaves room for the button. */
@@ -1279,7 +1296,8 @@ button:focus-visible {
     transition: none;
   }
 
-  .fee-marker {
+  .fee-marker,
+  .plans {
     transition: none;
   }
 

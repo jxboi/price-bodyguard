@@ -1,4 +1,5 @@
-import { useState, type CSSProperties, type Ref } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type Ref } from 'react'
+import { flushSync } from 'react-dom'
 import { BackBar } from './BackBar'
 import { clockDay, clockHour, type ClockTime } from './clock'
 import { CrossFade } from './CrossFade'
@@ -18,8 +19,15 @@ type Props = {
 export function AddFeeScreen({ time, seen, heading, onBack, onAdd, onRemove }: Props) {
   // Empty until the user moves it, so that it starts from the hour it is now.
   const [picked, setPicked] = useState<number>()
-  // Under a finger the marker and the number keep up with it. Any other change glides.
+  // Where a finger holds the marker, between two dollars too. Let go, it glides to the nearest.
+  const [held, setHeld] = useState<number>()
+  const isHeld = held !== undefined
+  // Once the finger moves, the number keeps up with it. Any other change fades.
   const [dragging, setDragging] = useState(false)
+  const marker = useRef<HTMLSpanElement>(null)
+  // The marker's way to a finger that landed away from it, and whether it still has to set out.
+  const catchUp = useRef<Animation>(undefined)
+  const isLanding = useRef(false)
   const fee = picked ?? firstGuess(seen, time)
   // Only for a fee that was there from the start, so that saving the first one does not
   // bring the button up on a screen that is leaving.
@@ -29,7 +37,47 @@ export function AddFeeScreen({ time, seen, heading, onBack, onAdd, onRemove }: P
   const hour = clockHour(time)
   const usual = feeRange(day, hour)
   const step = (by: number) => setPicked(Math.min(dearestFee, Math.max(0, fee + by)))
-  const place = { '--fee': fee / dearestFee, '--low': usual.low / dearestFee, '--high': usual.high / dearestFee }
+  const place = { '--fee': (held ?? fee) / dearestFee, '--low': usual.low / dearestFee, '--high': usual.high / dearestFee }
+
+  /** Changes where the marker is held. It glides there from where it is now, while the finger may already move on. */
+  const glideToFinger = (update: () => void) => {
+    const left = () => marker.current!.getBoundingClientRect().left
+    const from = left()
+    flushSync(update)
+    catchUp.current?.cancel()
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    catchUp.current = marker.current!.animate([{ translate: `${from - left()}px` }, { translate: '0' }], {
+      duration: 250,
+      easing: 'ease-out',
+    })
+  }
+  const press = () => {
+    isLanding.current = true
+    glideToFinger(() => setHeld(fee))
+  }
+  const slide = (to: number) => {
+    const update = () => {
+      setPicked(Math.round(to))
+      if (isHeld) setHeld(to)
+    }
+    if (isHeld && isLanding.current) glideToFinger(update)
+    else update()
+    isLanding.current = false
+  }
+  // The finger may be lifted anywhere on the page.
+  useEffect(() => {
+    if (!isHeld) return
+    const letGo = () => {
+      setHeld(undefined)
+      setDragging(false)
+    }
+    window.addEventListener('pointerup', letGo)
+    window.addEventListener('pointercancel', letGo)
+    return () => {
+      window.removeEventListener('pointerup', letGo)
+      window.removeEventListener('pointercancel', letGo)
+    }
+  }, [isHeld])
 
   return (
     <>
@@ -39,7 +87,7 @@ export function AddFeeScreen({ time, seen, heading, onBack, onAdd, onRemove }: P
         What fee do you see?
       </h1>
 
-      <div className={dragging ? 'fee-seen dragging' : 'fee-seen'} style={place as CSSProperties}>
+      <div className={`fee-seen${isHeld ? ' held' : ''}${dragging ? ' dragging' : ''}`} style={place as CSSProperties}>
         <div className="fee-seen-row">
           <output className="fee-seen-number">
             <CrossFade text={`$${fee}`} />
@@ -62,17 +110,17 @@ export function AddFeeScreen({ time, seen, heading, onBack, onAdd, onRemove }: P
             type="range"
             min={0}
             max={dearestFee}
-            value={fee}
+            step={isHeld ? 'any' : 1}
+            value={held ?? fee}
             aria-label="Fee you see"
             aria-valuetext={`$${fee}`}
-            onChange={(event) => setPicked(Number(event.target.value))}
-            onPointerMove={(event) => setDragging(event.buttons > 0)}
-            onPointerUp={() => setDragging(false)}
-            onPointerCancel={() => setDragging(false)}
+            onChange={(event) => slide(Number(event.target.value))}
+            onPointerDown={press}
+            onPointerMove={() => setDragging(isHeld)}
           />
           <span className="fee-track" aria-hidden="true">
             <span className={isExpensive(day, hour) ? 'usual-bar expensive' : 'usual-bar'} />
-            <span className="fee-marker" />
+            <span className="fee-marker" ref={marker} />
           </span>
         </div>
         <p className="usual-fee">

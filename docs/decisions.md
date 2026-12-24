@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: While a finger holds the slider, the marker stays under it between dollars too, and the number shows the nearest one. Let go, the marker glides to that dollar. When the finger lands away from it, the marker glides there and catches up on the way. The judge asked for it, because hops of a whole dollar looked broken. This replaces the older line about dragging.
+- 2026-12-24: "Your plans" only scrolls when a plan is out of sight, below the screen or behind the "Undo" line. When that line leaves, the room it needed glides away. A list too long for the screen keeps the room, so its end stays put.
 - 2026-12-24: `fees-in-forecast` is brought back to the roadmap: "test how the forecast would use it". Its checks had the added fees change every screen, which goes further, and would show one person's few fees as the usual price. Now the rule is tested on its own and the app keeps its sample prices. This replaces "let the fees shape the forecast" in the older line about "Share a price".
 - 2026-12-24: The rule: each fee seen moves the usual fee for that day and hour a third of the way towards it, oldest first, starting from the sample price. Other days and hours stay as they were. It is in `src/forecast.ts`, and no screen uses it.
 - 2026-12-24: Why a third, on made-up Thursdays at 7pm, $14 in the sample: if the fee is really $20, the usual one goes to $16, $17.30 and $18.20 in three weeks. One odd $30 lifts it to $19.30, and three normal weeks bring it back to $15.60. With a half, one odd $5 drops it to $9.50, no longer expensive, so the way around would vanish. With a third it stays at $11.
