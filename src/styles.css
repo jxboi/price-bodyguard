@@ -619,6 +619,19 @@ button:focus-visible {
   opacity: 0;
 }
 
+/* One that is brought back unfolds again. */
+@starting-style {
+  .plan {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+/* The rows below move up under the finger, where a second tap would cancel another one. */
+.plans:has(.plan[inert]) {
+  pointer-events: none;
+}
+
 .plan-details {
   position: relative;
   display: grid;
@@ -626,7 +639,8 @@ button:focus-visible {
   align-content: center;
   row-gap: 2px;
   min-height: 0;
-  overflow: clip;
+  /* Only what folds is cut off, so that a focus ring can reach past the text edge. */
+  overflow-y: clip;
   font-size: 16px;
   line-height: 22px;
   white-space: nowrap;
@@ -638,11 +652,6 @@ button:focus-visible {
   grid-column: 1 / -1;
   height: 14px;
   border-top: 1px solid var(--line);
-}
-
-.plan-details::after {
-  content: '';
-  height: 10px;
 }
 
 .plan-title {
@@ -673,7 +682,7 @@ button:focus-visible {
   inset: 0;
 }
 
-/* Around the row, because the row cuts off anything of its own past its edges. */
+/* Around the row, because the row cuts off anything of its own above and below it. */
 .change-plan:focus-visible {
   outline: none;
 }
@@ -682,6 +691,79 @@ button:focus-visible {
   border-radius: 2px;
   outline: 2px solid var(--text);
   outline-offset: 4px;
+}
+
+/* Words that can be tapped, with a full-size tap target around them. */
+.text-button {
+  min-width: 44px;
+  height: 44px;
+  color: var(--teal);
+  font-weight: 600;
+  text-align: left;
+}
+
+/* Around the words alone, as on the plan screen's offer. */
+.text-button:focus-visible {
+  outline: none;
+}
+
+.text-button:focus-visible span {
+  border-radius: 2px;
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+
+/* Over the rest of the row, which opens the plan. */
+.cancel-plan {
+  position: relative;
+  grid-area: 4 / 1;
+  justify-self: start;
+}
+
+/* At the bottom of the screen, near the thumb. A long list scrolls behind it. */
+.undo-bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: auto calc(-1 * var(--edge)) 0;
+  padding: 8px var(--edge) max(24px, env(safe-area-inset-bottom));
+  background: var(--background);
+  /* On small phones the longest day still leaves room for the button. */
+  font-size: min(16px, 5cqi);
+  line-height: 22px;
+  white-space: nowrap;
+  transition:
+    translate var(--glide),
+    opacity var(--glide);
+}
+
+.undo-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 var(--edge) auto;
+  border-top: 1px solid var(--line);
+}
+
+.undo-bar p {
+  /* The words share the line's exact height, so they sit level with the button. */
+  display: flex;
+}
+
+.undo-bar .text-button {
+  text-align: right;
+}
+
+.undo-bar[inert] {
+  visibility: hidden;
+  translate: 0 16px;
+  opacity: 0;
+  /* Stays visible until it has faded. */
+  transition:
+    translate var(--glide),
+    opacity var(--glide),
+    visibility 0s 250ms;
 }
 
 /* A stand-in for the phone's own lock screen, so its colours are not the app's.
@@ -975,6 +1057,10 @@ button:focus-visible {
   .behind[inert] {
     opacity: 1;
     transition: visibility 0s 300ms;
+  }
+
+  .undo-bar[inert] {
+    translate: none;
   }
 
   .nudge {

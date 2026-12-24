@@ -43,6 +43,10 @@ Set a plan, then tap the line about it above the main button. "Your plans" lists
 
 In "Your plans", tap a plan with an arrow, pick another day or time and tap "Change plan". The back arrow leaves it as it was. A reminder has no arrow and only informs.
 
+### Cancel a plan
+
+In "Your plans", tap "Cancel" under a plan or a reminder. It glides away, and "Undo" at the bottom brings it back for 6 seconds. With nothing left, the app then goes back to the opening screen.
+
 ## Test it
 
 ```sh

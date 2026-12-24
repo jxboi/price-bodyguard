@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type Ref } from 'react'
+import { flushSync } from 'react-dom'
 import { BackBar } from './BackBar'
 import type { ClockTime } from './clock'
 import { CrossFade } from './CrossFade'
@@ -6,6 +7,7 @@ import { feeRange, formatRange } from './fees'
 import { ForwardIcon } from './ForwardIcon'
 import type { ComingNudge } from './nudge'
 import { formatPlan, planTitle } from './plan'
+import { UndoBar } from './UndoBar'
 
 type Props = {
   coming: ComingNudge[]
@@ -13,24 +15,63 @@ type Props = {
   heading: Ref<HTMLHeadingElement>
   /** Lies over the plan that can be changed, while there is one. */
   changeButton: Ref<HTMLButtonElement>
+  /** What was just cancelled, while it can be undone. */
+  cancelled?: { notice: string }
   onBack: () => void
   onChange: () => void
+  onCancel: (row: ComingNudge) => void
+  onUndo: () => void
+  onUndoEnd: () => void
 }
 
 /** The plans that are set. Drafted wording, waiting for the owner: see docs/for-owner.md. */
-export function PlansScreen({ coming, time, heading, changeButton, onBack, onChange }: Props) {
+export function PlansScreen(props: Props) {
+  const { coming, time, heading, changeButton, cancelled, onBack, onChange, onCancel, onUndo, onUndoEnd } = props
+  const undoButton = useRef<HTMLButtonElement>(null)
+  // The row cancelled last, where the user carries on if it comes back.
+  const [lastCancelled, setLastCancelled] = useState<ComingNudge['kind']>()
+  const cancelButton = useRef<HTMLButtonElement>(null)
+
+  // The button that was pressed goes away, so focus moves to the one that takes it back.
+  const cancel = (row: ComingNudge) => {
+    flushSync(() => {
+      setLastCancelled(row.kind)
+      onCancel(row)
+    })
+    undoButton.current!.focus({ preventScroll: true })
+  }
+  const undo = () => {
+    flushSync(onUndo)
+    cancelButton.current!.focus()
+  }
+
   return (
     <>
       <BackBar onBack={onBack} />
       <h1 className="plan-heading" ref={heading} tabIndex={-1}>
         Your plans
       </h1>
-      <PlanList coming={coming} time={time} changeButton={changeButton} onChange={onChange} />
+      <PlanList
+        coming={coming}
+        time={time}
+        changeButton={changeButton}
+        lastCancelled={lastCancelled}
+        cancelButton={cancelButton}
+        onChange={onChange}
+        onCancel={cancel}
+      />
+      <UndoBar cancelled={cancelled} undoButton={undoButton} onUndo={undo} onEnd={onUndoEnd} />
     </>
   )
 }
 
-function PlanList({ coming, time, changeButton, onChange }: Pick<Props, 'coming' | 'time' | 'changeButton' | 'onChange'>) {
+type ListProps = Pick<Props, 'coming' | 'time' | 'changeButton' | 'onChange' | 'onCancel'> & {
+  lastCancelled?: ComingNudge['kind']
+  /** Goes to the row that was cancelled last. */
+  cancelButton: Ref<HTMLButtonElement>
+}
+
+function PlanList({ coming, time, changeButton, lastCancelled, cancelButton, onChange, onCancel }: ListProps) {
   const list = useRef<HTMLUListElement>(null)
   // A plan that is changed keeps its row, where the old words fade to the new ones.
   const isComing = ({ kind }: ComingNudge) => coming.some((nudge) => nudge.kind === kind)
@@ -85,6 +126,15 @@ function PlanList({ coming, time, changeButton, onChange }: Pick<Props, 'coming'
                   />
                 </>
               )}
+              <button
+                className="text-button cancel-plan"
+                type="button"
+                aria-label={`Cancel ${formatPlan(plan, time)}`}
+                ref={kind === lastCancelled ? cancelButton : undefined}
+                onClick={() => onCancel(row)}
+              >
+                <span>Cancel</span>
+              </button>
             </div>
           </li>
         )

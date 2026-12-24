@@ -2,6 +2,11 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: Every plan and reminder in "Your plans" has its own "Cancel" under its words, in teal like the other words that can be tapped. It is always in view, because a swipe or a long press would have to be guessed, and the arrow already takes the right edge.
+- 2026-12-24: After "Cancel", a line at the bottom of "Your plans" says what was cancelled and offers "Undo" for 6 seconds. That is twice as long as a reply on the nudge, because it has to be read and acted on. It stays longer while "Undo" has the keyboard's focus, so that it never goes away under someone.
+- 2026-12-24: When the last plan is cancelled, the app stays on "Your plans" until the moment to undo has gone, and then moves back to the opening screen. Moving at once would take "Undo" away.
+- 2026-12-24: Plans cancelled within the same moment are undone together: "2 plans cancelled." Otherwise the first would be lost for good as soon as a second is cancelled.
+- 2026-12-24: A cancelled plan is gone at once, also from what is saved, so closing the app never brings it back. Leaving "Your plans" or skipping the clock ends the chance to undo.
 - 2026-12-24: A reminder on its way in "Your plans" only informs. Its row has no arrow and cannot be tapped. Its own nudge has already come, it is at most 15 minutes away, and the time it is about would open as next week's. That dinner can still be moved: setting a new time for tonight takes the reminder's place.
 - 2026-12-24: A plan that can be changed has a small arrow at the right edge, the same one as on the opening screen's line, and the whole row can be tapped. The arrow also tells it apart from a reminder.
 - 2026-12-24: Changing a plan uses the same screen as setting one, with the plan's day and time picked. Its button says "Change plan" with no bell, because "Nudge me" would sound like a second plan. It then goes back to "Your plans", where the new words fade in on the same row. The screen for a new plan keeps its own choices.

@@ -2,9 +2,20 @@ import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'rea
 import { flushSync } from 'react-dom'
 import { clockDay, clockHour, minutesPerDay, type ClockTime } from './clock'
 import { LockScreen } from './LockScreen'
-import { comingNudges, currentNudge, gotItReply, remindLater, reminderPromise, remindReply, replyDuration, type Reminder } from './nudge'
+import {
+  cancelNotice,
+  comingNudges,
+  currentNudge,
+  gotItReply,
+  remindLater,
+  reminderPromise,
+  remindReply,
+  replyDuration,
+  type ComingNudge,
+  type Reminder,
+} from './nudge'
 import { OpeningScreen } from './OpeningScreen'
-import { activatePlan, planReminder, type ActivePlan, type Plan } from './plan'
+import { activatePlan, planReminder, planTitle, type ActivePlan, type Plan } from './plan'
 import { PlanScreen } from './PlanScreen'
 import { PlansScreen } from './PlansScreen'
 import { forget, load, save } from './saved'
@@ -18,6 +29,9 @@ function scrollToTop() {
 
 /** 'plan' sets a new plan, 'change' moves the one tapped in 'plans'. */
 type Screen = 'opening' | 'plan' | 'plans' | 'change'
+
+/** What was just cancelled, and everything that was set before it, to go back to. */
+type Cancelled = { titles: string[]; notice: string; before: { plan?: ActivePlan; reminder?: Reminder } }
 
 export function App() {
   const [lastOpened, setLastOpened] = useState<Screen>('opening')
@@ -34,11 +48,13 @@ export function App() {
   const [reply, setReply] = useState<string>()
   const locked = nudging || reply !== undefined
   const coming = comingNudges(plan, reminder, time)
+  // Only there while it can still be undone. The plan itself is already gone.
+  const [cancelled, setCancelled] = useState<Cancelled>()
   // A plan whose nudge has come can no longer be changed, and with none left there
-  // is nothing to see among the plans.
+  // is nothing to see among the plans, except the chance to undo.
   const openScreen = (): Screen => {
     if (lastOpened === 'change' && coming.some(({ kind }) => kind === 'plan')) return 'change'
-    if (lastOpened === 'change' || lastOpened === 'plans') return coming.length > 0 ? 'plans' : 'opening'
+    if (lastOpened === 'change' || lastOpened === 'plans') return coming.length > 0 || cancelled ? 'plans' : 'opening'
     return lastOpened
   }
   const screen = openScreen()
@@ -51,12 +67,16 @@ export function App() {
   const plansHeading = useRef<HTMLHeadingElement>(null)
   const changeButton = useRef<HTMLButtonElement>(null)
   const changeHeading = useRef<HTMLHeadingElement>(null)
+  const plansScreen = useRef<HTMLDivElement>(null)
   const lockScreen = useRef<HTMLElement>(null)
 
   // Focus follows the move, so the keyboard and screen readers carry on from the
   // new screen. It can only land there once that screen is no longer inert.
   const moveTo = (next: Screen, place: RefObject<HTMLElement | null>) => {
-    flushSync(() => setLastOpened(next))
+    flushSync(() => {
+      setLastOpened(next)
+      setCancelled(undefined)
+    })
     place.current!.focus({ preventScroll: true })
     scrollToTop()
   }
@@ -66,6 +86,26 @@ export function App() {
     moveTo('change', changeHeading)
   }
   const closeChange = () => moveTo('plans', changeButton)
+  // With no plan left, the line that leads to the plans cannot be tapped.
+  const closePlans = () => moveTo('opening', coming.length > 0 ? plansButton : planButton)
+
+  // Several cancelled in a row are undone together, so that none is lost.
+  const cancel = ({ kind, plan: gone }: ComingNudge) => {
+    const titles = [...(cancelled?.titles ?? []), planTitle(gone, time)]
+    setCancelled({ titles, notice: cancelNotice(titles), before: cancelled?.before ?? { plan, reminder } })
+    if (kind === 'reminder') setReminder(undefined)
+    else setPlan(undefined)
+  }
+  const undoCancel = () => {
+    setPlan(cancelled!.before.plan)
+    setReminder(cancelled!.before.reminder)
+    setCancelled(undefined)
+  }
+  const endUndo = () => {
+    const focusLeaves = coming.length === 0 && plansScreen.current!.contains(document.activeElement)
+    if (focusLeaves) moveTo('opening', planButton)
+    else setCancelled(undefined)
+  }
 
   // The test control may have been scrolled to, which hides the top of the phone.
   useEffect(() => {
@@ -118,6 +158,8 @@ export function App() {
   const skipClock = (next: ClockTime) => {
     setTime(next)
     setReply(undefined)
+    // Its nudge may have been due by now, so it can no longer simply come back.
+    setCancelled(undefined)
   }
 
   // Loading the page again resets everything, the days and times picked too.
@@ -154,14 +196,22 @@ export function App() {
               }}
             />
           </div>
-          <div className={screen === 'change' ? 'screen plans-screen behind' : 'screen plans-screen'} inert={screen !== 'plans'}>
+          <div
+            className={screen === 'change' ? 'screen plans-screen behind' : 'screen plans-screen'}
+            ref={plansScreen}
+            inert={screen !== 'plans'}
+          >
             <PlansScreen
               coming={coming}
               time={time}
               heading={plansHeading}
               changeButton={changeButton}
-              onBack={() => moveTo('opening', plansButton)}
+              cancelled={cancelled}
+              onBack={closePlans}
               onChange={openChange}
+              onCancel={cancel}
+              onUndo={undoCancel}
+              onUndoEnd={endUndo}
             />
           </div>
           <div className="screen change-screen" inert={screen !== 'change'}>

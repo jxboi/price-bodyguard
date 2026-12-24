@@ -100,6 +100,11 @@ export function comingNudges(plan: ActivePlan | undefined, reminder: Reminder | 
   return coming
 }
 
+/** What was just cancelled. Drafted wording, waiting for the owner: see docs/for-owner.md. */
+export function cancelNotice(titles: string[]): string {
+  return titles.length === 1 ? `${titles[0]} cancelled.` : `${titles.length} plans cancelled.`
+}
+
 /** How long ago the nudge came: "now" or "15 min ago". */
 export function nudgeAge(nudge: Nudge, now: ClockTime): string {
   const minutes = now - nudge.at
