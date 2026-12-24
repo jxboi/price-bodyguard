@@ -139,6 +139,6 @@
       "With reduced motion on, nothing slides",
       "Tap targets are at least 44 px high"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
