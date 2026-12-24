@@ -42,7 +42,7 @@
       "Bars glide to their new place",
       "The fee right now does not change"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "open-plan",
