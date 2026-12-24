@@ -21,7 +21,9 @@ The app runs on a simulated clock that starts on Thursday 24 December at 4pm. Us
 
 ### See the way around
 
-Tap "Nudge me before it climbs". Thursday 7pm is expensive, so "Or eat at 9pm, usually $5 to $7" shows under the hours. Tap it to pick 9pm. Pick 6pm, 7pm or 8pm to see it come back.
+Tap "Nudge me before it climbs". Thursday 7pm is expensive, so "Or eat at 9pm, usually $5 to $7" shows under the hours. Tap it to pick 9pm. Pick 6pm, 7pm or 8pm to see it come back. "Or pick it up yourself, no delivery fee" comes and goes with it, and only informs.
+
+Skip to 5pm first and Thursday 7pm means next week, so the offer says "Or eat at 9pm tonight" and the line above the fee says which day it is.
 
 ### See the nudge
 

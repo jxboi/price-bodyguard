@@ -1,4 +1,4 @@
-import { clockDay, minutesPerDay, nextTimeAt, type ClockTime } from './clock'
+import { clockDay, clockHour, minutesPerDay, nextTimeAt, type ClockTime } from './clock'
 import { averageFee, dayNames, feeRange, formatHour, formatRange, hours, isExpensive, worthwhileSaving, type Day, type Hour } from './fees'
 
 /** When the user is eating. */
@@ -41,11 +41,6 @@ export function cheaperNearby({ day, hour }: Plan): Hour | undefined {
     .sort((a, b) => distance(a) - distance(b) || b - a)[0]
 }
 
-/** Drafted wording, waiting for the owner: see docs/for-owner.md. */
-export function cheaperOffer(day: Day, hour: Hour): string {
-  return `Or eat at ${formatHour(hour)}, usually ${formatRange(feeRange(day, hour))}`
-}
-
 /** The hour the nudge comes: early if that saves enough, otherwise at the meal itself. */
 function nudgeHour(plan: Plan): Hour {
   return isWorthOrderingEarly(plan) ? earlyHour : plan.hour
@@ -64,9 +59,31 @@ function isNextWeek({ day, nudgeAt }: ActivePlan, now: ClockTime): boolean {
   return day === clockDay(now) && nudgeAt - now >= minutesPerDay
 }
 
-export function formatPlan({ day, hour }: Plan): string {
-  return `${dayNames[day]} ${formatHour(hour)}`
+/**
+ * The plan's day and time. Once today's early nudge time has come, some of today's
+ * times mean tonight and others next week, so it says which.
+ */
+export function formatPlan(plan: ActivePlan, now: ClockTime): string {
+  const time = formatHour(plan.hour)
+  if (isNextWeek(plan, now)) return `next ${dayNames[plan.day]} ${time}`
+  if (plan.day === clockDay(now) && clockHour(now) >= earlyHour) return `tonight ${time}`
+  return `${dayNames[plan.day]} ${time}`
 }
+
+/**
+ * Offers a cheaper hour in place of an expensive plan. It can be tonight when the
+ * plan is for next week, and then it says so. Drafted wording, waiting for the
+ * owner: see docs/for-owner.md.
+ */
+export function cheaperOffer(plan: Plan, hour: Hour, now: ClockTime): string {
+  const cheaper = { ...plan, hour }
+  const movesToTonight = isNextWeek(activatePlan(plan, now), now) && !isNextWeek(activatePlan(cheaper, now), now)
+  const time = movesToTonight ? `${formatHour(hour)} tonight` : formatHour(hour)
+  return `Or eat at ${time}, usually ${formatRange(feeRange(plan.day, hour))}`
+}
+
+/** Picking it up yourself, for when delivery is expensive. Drafted wording, waiting for the owner. */
+export const pickUpOffer = 'Or pick it up yourself, no delivery fee'
 
 function nextWeekPromise(plan: Plan): string {
   return `I'll nudge you at ${formatHour(nudgeHour(plan))} next ${dayNames[plan.day]}.`
@@ -83,5 +100,6 @@ export function nudgePromise(plan: Plan, now: ClockTime): string {
 export function planReminder(plan: ActivePlan, now: ClockTime): string {
   if (isNextWeek(plan, now)) return nextWeekPromise(plan)
   const when = isWorthOrderingEarly(plan) ? `at ${formatHour(earlyHour)}` : 'then'
-  return `${formatPlan(plan)}. I'll nudge you ${when}.`
+  const words = `${formatPlan(plan, now)}. I'll nudge you ${when}.`
+  return words[0].toUpperCase() + words.slice(1)
 }

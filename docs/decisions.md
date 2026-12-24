@@ -2,6 +2,10 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-24: When the time picked is expensive, a second line under the cheaper time says "Or pick it up yourself, no delivery fee". It is plain text in the text colour, not teal, because it only informs and cannot be tapped.
+- 2026-12-24: The pick up line also keeps its space when it is away. On small phones the bars give up a little more height, and both lines are as small as the nudge line under the fee, so the longest offer fits.
+- 2026-12-24: From 5pm on, today's times say which day they mean, such as "tonight 9pm" or "next Thursday 7pm", above the fee and in the opening screen's line about a plan. Some of them are then tonight and others next week. Before 5pm they are all tonight, so the agreed words stay.
+- 2026-12-24: When the time picked is next week but the cheaper one is still ahead tonight, the offer says so: "Or eat at 9pm tonight, usually $5 to $7". It stays tonight, because that is the dinner someone opening the app then is likely thinking of.
 - 2026-12-24: On the plan screen, an expensive time comes with one cheaper time to tap, in teal under the hours. It is the closest one within 2 hours that is not expensive and saves at least $3, so it is still the same meal and worth the change. When an earlier and a later time are as close it is the later one, because the 5pm nudge already covers ordering early. The rule is in `src/plan.ts`.
 - 2026-12-24: The space for that offer is always kept, so nothing moves when it comes or goes. On small phones the bars give up the height.
 - 2026-12-24: The way around is two features: a cheaper time nearby, then picking it up yourself. "Another service" from the vision is left out, because the roadmap does not name it and there are no sample prices for one.
