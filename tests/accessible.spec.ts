@@ -151,13 +151,17 @@ test('every control has a name and is at least 44 px high', async ({ page }) => 
     }
   }
   await checkControls()
+  await page.locator('.add-fee').tap()
+  await checkControls()
+  await page.locator('.fee-screen').getByRole('button', { name: 'Back' }).tap()
+  await settle(page)
   await opening(page).locator('.main-button').tap()
   await checkControls()
   await plan(page).getByRole('button', { name: 'Back' }).tap()
   await openNudge(page)
   await checkControls()
-  // 7 days and a button, then back, 7 days, 6 hours, a cheaper time and a button, then 2 answers, and the test control's 3 each time.
-  expect(seen).toHaveLength(8 + 16 + 2 + 3 * 3)
+  // The line about the fee, 7 days and a button, then back, 2 steps, a slider and a button, then back, 7 days, 6 hours, a cheaper time and a button, then 2 answers, and the test control's 3 each time.
+  expect(seen).toHaveLength(9 + 5 + 16 + 2 + 3 * 4)
 })
 
 test('the selected day and time are announced', async ({ page }) => {

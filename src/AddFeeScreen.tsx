@@ -76,7 +76,7 @@ export function AddFeeScreen({ time, seen, heading, onBack, onAdd }: Props) {
       </div>
 
       <footer className="action">
-        <p className="action-label">It stays on this phone.</p>
+        <p className="kept-here">It stays on this phone.</p>
         <button className="main-button" type="button" onClick={() => onAdd(fee)}>
           Save fee
         </button>

@@ -134,7 +134,7 @@ test('it survives a reload with the plans, nothing else changes, and Start over 
     localStorage.setItem('price-bodyguard', '{"time":5280,"plans":[{"day":"Thu","hour":19,"nudgeAt":5340}]}'),
   )
   await page.reload()
-  await expect(page.locator('.action-label').first()).toHaveText("Thursday 7pm. I'll nudge you at 5pm.")
+  await expect(page.locator('.action-label')).toHaveText("Thursday 7pm. I'll nudge you at 5pm.")
   const usual = await opening(page).locator('.hours').innerText()
   page.on('request', (request) => requests.push(request.url()))
   await saveFee(page, 25)

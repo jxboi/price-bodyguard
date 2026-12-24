@@ -10,7 +10,7 @@ test('leads with the usual fee right now as the largest text', async ({ page }) 
   await expect(fee).toBeInViewport({ ratio: 1 })
 
   const largest = await page.evaluate(() => {
-    const withText = [...document.querySelectorAll('main *')].filter((element) =>
+    const withText = [...document.querySelectorAll('.opening-screen *')].filter((element) =>
       [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()),
     )
     const size = (element: Element) => parseFloat(getComputedStyle(element).fontSize)
