@@ -33,6 +33,16 @@ async function openPlan(page: Page, area: Area = 'Tampines') {
   await settle(page)
 }
 
+/** Sets the plan on the plan screen and opens it again to change it. */
+async function openChange(page: Page) {
+  await plan(page).locator('.main-button').tap()
+  await settle(page)
+  await page.locator('.see-plans').tap()
+  await settle(page)
+  await page.locator('.change-plan').tap()
+  await settle(page)
+}
+
 /** Where every part of a plan screen is, from top to bottom, and whether it scrolls. */
 const layout = (page: Page, screen = '.plan-screen') =>
   page.locator(screen).evaluate((screen) => {
@@ -150,6 +160,91 @@ test('the price glides to its new dollars in place, and the line fades', async (
   expect(frames.at(-1)!.line).toBe(0)
 })
 
+/**
+ * Clicks the days and times given, a moment apart, and records where "to" and the second
+ * fee are on every frame, and how far the first fee is from "to".
+ */
+const recordPlaces = (page: Page, screen: string, picks: string[]) =>
+  page.locator(screen).evaluate(async (screen, picks) => {
+    const price = screen.querySelector('.plan-fee-range')!
+    const places = () => {
+      const texts = document.createTreeWalker(price, NodeFilter.SHOW_TEXT)
+      const letters: DOMRect[] = []
+      let words = ''
+      while (texts.nextNode()) {
+        const text = texts.currentNode as Text
+        for (let index = 0; index < text.length; index++) {
+          const range = document.createRange()
+          range.setStart(text, index)
+          range.setEnd(text, index + 1)
+          letters.push(range.getBoundingClientRect())
+          words += text.data[index]
+        }
+      }
+      const to = letters[words.indexOf('to')].left
+      return { to, second: letters[words.lastIndexOf('$')].left, gap: to - letters[words.indexOf(' ') - 1].right }
+    }
+    const frames = [places()]
+    const start = performance.now()
+    let picked = 0
+    while (performance.now() - start < 600) {
+      if (picked < picks.length && performance.now() - start >= picked * 100) {
+        const name = picks[picked++]
+        const input = [...screen.querySelectorAll<HTMLInputElement>('input')].find(
+          (input) => input.ariaLabel === name || input.closest('label')?.textContent === name,
+        )
+        input!.click()
+      }
+      await new Promise(requestAnimationFrame)
+      frames.push(places())
+    }
+    return frames
+  }, picks)
+
+for (const screen of ['.plan-screen', '.change-screen']) {
+  test(`"to" and the second fee slide straight to their new place, on ${screen}`, async ({ page }) => {
+    await openPlan(page)
+    if (screen === '.change-screen') await openChange(page)
+    // Between them they pass $10, the widest, and lose or gain a digit.
+    for (const name of ['10pm', '7pm', '6pm', '7pm', 'Saturday', '5pm', '7pm', 'Thursday']) {
+      const frames = await recordPlaces(page, screen, [name])
+      for (const part of ['to', 'second'] as const) {
+        const places = frames.map((frame) => frame[part])
+        const way = Math.sign(places.at(-1)! - places[0])
+        for (let index = 1; index < places.length; index++) {
+          expect((places[index] - places[index - 1]) * way, `${part}, to ${name}, frame ${index}`).toBeGreaterThan(-0.1)
+        }
+        const distance = Math.abs(places.at(-1)! - places[0])
+        const between = places.filter((place) => Math.abs(place - places[0]) > 0.1 && Math.abs(place - places.at(-1)!) > 0.1)
+        if (distance > 3) expect(between.length, `${part}, to ${name}`).toBeGreaterThan(2)
+      }
+      // The first fee never runs into "to".
+      const least = Math.min(frames[0].gap, frames.at(-1)!.gap)
+      for (const { gap } of frames) expect(gap, `to ${name}`).toBeGreaterThan(least - 1)
+    }
+  })
+
+  test(`they carry on from where they are when another time is picked halfway, on ${screen}`, async ({ page }) => {
+    await openPlan(page)
+    if (screen === '.change-screen') await openChange(page)
+    const rest = async (name: string) => (await recordPlaces(page, screen, [name])).at(-1)!
+    const at = { '10pm': await rest('10pm'), '6pm': await rest('6pm'), '7pm': await rest('7pm') }
+    const frames = await recordPlaces(page, screen, ['10pm', '6pm'])
+    for (const part of ['to', 'second'] as const) {
+      const stops = [at['7pm'][part], at['10pm'][part], at['6pm'][part]]
+      const places = frames.map((frame) => frame[part])
+      expect(places.at(-1)).toBeCloseTo(at['6pm'][part], 1)
+      for (const place of places) {
+        expect(place).toBeGreaterThan(Math.min(...stops) - 0.1)
+        expect(place).toBeLessThan(Math.max(...stops) + 0.1)
+      }
+      // One turn at most: towards 10pm, then towards 6pm.
+      const ways = places.slice(1).map((place, index) => place - places[index]).filter((move) => Math.abs(move) > 0.1).map(Math.sign)
+      expect(ways.filter((way, index) => index > 0 && way !== ways[index - 1]).length).toBeLessThanOrEqual(1)
+    }
+  })
+}
+
 test('with less motion the price fades instead of running through the dollars', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openPlan(page)
@@ -176,12 +271,7 @@ test('picking another time halfway still ends on the right price', async ({ page
 test('changing a plan uses the same layout', async ({ page }) => {
   await openPlan(page)
   const before = await layout(page)
-  await plan(page).locator('.main-button').tap()
-  await settle(page)
-  await page.locator('.see-plans').tap()
-  await settle(page)
-  await page.locator('.change-plan').tap()
-  await settle(page)
+  await openChange(page)
   expect(await layout(page, '.change-screen')).toEqual(before)
   await expect(page.locator('.change-screen .saving')).toHaveText('Order before 6pm and save around $9.')
 })

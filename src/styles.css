@@ -962,6 +962,13 @@ button:focus-visible {
   margin-left: -0.03em;
 }
 
+/* Its width glides while the price runs, see src/GlidingRange.tsx. */
+.first-fee,
+.first-fee > span {
+  display: inline-block;
+  transform-origin: left;
+}
+
 /* Always one line: it shrinks to fit phones narrower than 390px. */
 .saving {
   /* A fixed height, because the line would change by a few pixels with no words in it. */
