@@ -41,6 +41,51 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => document.fonts.ready)
 })
 
+test('the way in is a quiet line under the hours, and nothing else there takes a fee', async ({ page }) => {
+  // A plan for another area makes the block at the bottom as high as it gets.
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'price-bodyguard',
+      '{"time":5280,"area":"Tampines","plans":[{"day":"Thu","hour":19,"nudgeAt":5340,"area":"Bedok"}]}',
+    ),
+  )
+  await page.reload()
+  await page.evaluate(() => document.fonts.ready)
+  await expect(opening(page).locator('.reminder-area')).toHaveText('Bedok')
+  for (const words of ['Seeing a different fee?', 'You saw $30. Change it']) {
+    if (words.startsWith('You')) await saveFee(page, 30)
+    await expect(line(page)).toHaveText(words)
+    await opening(page).evaluate((it) => it.scrollTo(0, it.scrollHeight))
+    const place = await opening(page).evaluate((screen) => {
+      const box = (selector: string) => screen.querySelector(selector)!.getBoundingClientRect()
+      const { left, top, bottom, height } = box('.add-fee')
+      const { height: textHeight, right } = box('.add-fee .cross-fade')
+      return {
+        left, top, bottom, height, textHeight, right,
+        times: box('.hour:last-child .hour-time').left,
+        hoursEnd: box('.hours').bottom,
+        fade: box('.action').top - 24,
+        underAdvice: screen.querySelector('.advice')!.nextElementSibling!.className,
+      }
+    })
+    expect(place.left).toBe(place.times)
+    expect(place.top).toBeGreaterThanOrEqual(place.hoursEnd)
+    expect(place.top - place.hoursEnd).toBeLessThan(4)
+    expect(place.bottom).toBeLessThanOrEqual(place.fade + 0.5)
+    expect(place.height).toBeGreaterThanOrEqual(44)
+    expect(place.textHeight).toBeLessThan(26)
+    expect(place.right).toBeLessThanOrEqual(page.viewportSize()!.width - 24)
+    expect(place.underAdvice).toContain('day-picker')
+    for (const [colorScheme, grey] of [['light', 'rgb(87, 96, 106)'], ['dark', 'rgb(172, 165, 154)']] as const) {
+      await page.emulateMedia({ colorScheme })
+      await expect(line(page)).toHaveCSS('color', grey)
+    }
+    await page.emulateMedia({ colorScheme: 'light' })
+    await settle(page)
+  }
+  await expect(opening(page).locator('input:not([type=radio]), select, textarea, [role=slider]')).toHaveCount(0)
+})
+
 test('it slides forward, starts at the usual fee, and going back adds nothing', async ({ page }) => {
   await line(page).tap()
   const places = await page.evaluate(async () => {
@@ -61,7 +106,7 @@ test('it slides forward, starts at the usual fee, and going back adds nothing', 
   await more(page).tap()
   await screen(page).getByRole('button', { name: 'Back' }).tap()
   await settle(page)
-  await expect(line(page)).toHaveText('Add the fee you see')
+  await expect(line(page)).toHaveText('Seeing a different fee?')
   await expect(line(page)).toBeFocused()
   expect((await stored(page)).seen).toEqual([])
   await open(page)
@@ -202,7 +247,7 @@ test('a saved fee shows until the hour is over, and saving again changes it', as
   expect((await stored(page)).seen).toEqual([{ area: 'Tampines', at: 5295, fee: 21 }])
 
   await skip(page, 'to 5pm')
-  await expect(line(page)).toHaveText('Add the fee you see')
+  await expect(line(page)).toHaveText('Seeing a different fee?')
   await saveFee(page, 9)
   expect((await stored(page)).seen).toHaveLength(2)
 })
@@ -227,7 +272,7 @@ test('it survives a reload with the plans, nothing else changes, and Start over 
   await skip(page, 'to 5pm')
   await expect(page.locator('.nudge-message')).toContainText('save around $9.')
   await page.getByRole('button', { name: 'Start over' }).tap()
-  await expect(line(page)).toHaveText('Add the fee you see')
+  await expect(line(page)).toHaveText('Seeing a different fee?')
 })
 
 test('a nudge that comes meanwhile gives the screen back as it was left', async ({ page }) => {
@@ -272,9 +317,17 @@ test('it works by keyboard', async ({ page }) => {
     for (const key of keys) await page.keyboard.press(key)
     await settle(page)
   }
-  // The area comes first.
-  await press('Tab', 'Tab')
+  // The area and the days come first.
+  await press('Tab', 'Tab', 'Tab')
+  await expect(line(page)).toBeFocused()
   await expect(line(page).locator('.cross-fade')).toHaveCSS('outline-style', 'solid')
+  // On a small phone it starts behind the main button. Only the list scrolls for it, not the page.
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+  const { ring, fade } = await page.evaluate(() => ({
+    ring: document.querySelector('.add-fee .cross-fade')!.getBoundingClientRect().bottom + 6,
+    fade: document.querySelector('.opening-screen .action')!.getBoundingClientRect().top - 24,
+  }))
+  expect(ring).toBeLessThanOrEqual(fade)
   await press('Enter', 'Tab')
   await expect(less(page)).toBeFocused()
   await expect(less(page)).toHaveCSS('outline-style', 'solid')

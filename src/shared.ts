@@ -35,8 +35,8 @@ export function firstGuess(seen: SeenFee[], area: Area, now: ClockTime): number 
   return feeSeenNow(seen, area, now)?.fee ?? averageFee(area, clockDay(now), clockHour(now))
 }
 
-/** The opening screen's words that lead to adding a fee. Drafted wording, waiting for the owner: see docs/for-owner.md. */
+/** The opening screen's words that lead to adding a fee, or to changing the one added this hour. */
 export function addFeeOffer(seen: SeenFee[], area: Area, now: ClockTime): string {
   const added = feeSeenNow(seen, area, now)
-  return added ? `You saw $${added.fee}. Change it` : 'Add the fee you see'
+  return added ? `You saw $${added.fee}. Change it` : 'Seeing a different fee?'
 }

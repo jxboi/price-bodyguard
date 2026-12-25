@@ -56,12 +56,12 @@ export function OpeningScreen(props: Props) {
       <p className="advice">
         <CrossFade text={advice(area, today, hour)} />
       </p>
-      <button className="text-button add-fee" type="button" ref={feeButton} onClick={onAddFee}>
-        <CrossFade text={feeOffer} />
-      </button>
 
       <DayPicker day={day} onPick={(picked) => setOtherDay(picked === today ? undefined : picked)} />
       <HoursAhead area={area} day={day} />
+      <button className="text-button add-fee" type="button" ref={feeButton} onClick={onAddFee}>
+        <CrossFade text={feeOffer} />
+      </button>
 
       <footer className="action">
         {/* The button lies over the words, so that they stay in place and fade when they change. */}

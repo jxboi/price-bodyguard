@@ -11,6 +11,8 @@ const settle = (page: Page) =>
 
 /** Two real taps on one spot. The second lands on whatever is there by then. */
 async function doubleTap(page: Page, control: Locator, gap: number) {
+  // On a small phone it can be further down.
+  await control.scrollIntoViewIfNeeded()
   const { x, y, width, height } = (await control.boundingBox())!
   const spot = [x + width / 2, y + height / 2] as const
   await page.touchscreen.tap(...spot)

@@ -9,7 +9,7 @@ const save = (page: Page) => page.getByRole('button', { name: 'Save fee' })
 const option = (page: Page, name: Area) => page.locator('.area-screen').getByRole('button', { name })
 const stored = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('price-bodyguard')!))
 
-const offer = 'Add the fee you see'
+const offer = 'Seeing a different fee?'
 const saw = (fee: number) => `You saw $${fee}. Change it`
 
 /** Waits until nothing on the page is moving or fading. */
@@ -140,7 +140,7 @@ test('the usual fees stay the sample prices, whatever was added', async ({ page 
 
 /**
  * Picks Tampines and gives, for every frame until well after the end, where each line
- * of words is on its screen, how strong it is, and where the days below it are.
+ * of words is on its screen, how strong it is, and where the days above it are.
  */
 const followPick = (page: Page) =>
   page.evaluate(async () => {
