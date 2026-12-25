@@ -9,8 +9,8 @@ const easeOut = (progress: number) => 1 - (1 - progress) ** 2
 
 /**
  * A fee range that runs from its old dollars to its new ones, in step with the bars,
- * while "to" and the second fee slide straight to their new place.
- * If it changes again on the way, it carries on from the dollars it has reached.
+ * while "to" and the second fee slide straight to their new place. If it changes again
+ * on the way, it carries on from what it shows.
  */
 export function GlidingRange({ range }: { range: FeeRange }) {
   // With less motion the words only fade.
@@ -18,43 +18,40 @@ export function GlidingRange({ range }: { range: FeeRange }) {
   return <RunningRange {...range} />
 }
 
-/** What the price shows. The rest only while it runs. */
-type Shown = FeeRange & {
-  /** How wide the first fee's place is, in pixels, which is where "to" stands. */
-  place?: number
-  /** How much the first fee is narrowed to stay in its place. */
-  squeeze?: number
-}
+/** What the price shows, and while it runs how wide the first fee's place is, in pixels. */
+type Shown = FeeRange & { place?: number }
 
 function RunningRange({ low, high }: FeeRange) {
   const [shown, setShown] = useState<Shown>({ low, high })
-  const reached = useRef<FeeRange>({ low, high })
+  const latest = useRef<Shown>(shown)
   const place = useRef<HTMLSpanElement>(null)
 
   // Fees differ in width, and "$10" is wider than "$11". So the first one's place glides from
   // its old width to its new one, or "to" and the second fee would hop at every dollar.
   useEffect(() => {
-    const from = reached.current
-    if (from.low === low && from.high === high) return
+    const from = latest.current
+    if (from.place === undefined && from.low === low && from.high === high) return
+    const show = (next: Shown) => {
+      latest.current = next
+      setShown(next)
+    }
     const oldPlace = place.current!.getBoundingClientRect().width
     const newPlace = widthOf(low, place.current!)
+    // Dollars too wide for the place are skipped. A place that gets narrower always has
+    // room for the new fee, and one that gets wider for the old fee.
+    const fallback = newPlace < oldPlace ? low : from.low
     const start = performance.now()
     const step = () => {
       const eased = easeOut(Math.min((performance.now() - start) / duration, 1))
-      const between = (old: number, next: number) => old + (next - old) * eased
-      reached.current = { low: between(from.low, low), high: between(from.high, high) }
       if (eased === 1) {
-        setShown({ low, high })
+        show({ low, high })
         return
       }
-      const lowNow = Math.round(reached.current.low)
+      const between = (old: number, next: number) => old + (next - old) * eased
       const placeNow = between(oldPlace, newPlace)
-      setShown({
-        low: lowNow,
-        high: Math.round(reached.current.high),
-        place: placeNow,
-        squeeze: Math.min(placeNow / widthOf(lowNow, place.current!), 1),
-      })
+      let dollars = Math.round(between(from.low, low))
+      while (dollars !== fallback && widthOf(dollars, place.current!) > placeNow) dollars += Math.sign(fallback - dollars)
+      show({ low: dollars, high: Math.round(between(from.high, high)), place: placeNow })
       frame = requestAnimationFrame(step)
     }
     let frame = requestAnimationFrame(step)
@@ -65,7 +62,7 @@ function RunningRange({ low, high }: FeeRange) {
   return (
     <>
       <span className="first-fee" ref={place} style={{ width: shown.place }}>
-        <span style={{ scale: shown.squeeze && `${shown.squeeze} 1` }}>{first}</span>
+        {first}
       </span>
       {` ${rest.join(' ')}`}
     </>

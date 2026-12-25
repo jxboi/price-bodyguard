@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { areas, type Area } from '../src/areas'
+import { days as dayKeys, feeRange, formatRange } from '../src/fees'
+import { mealHours } from '../src/plan'
 
 const plan = (page: Page) => page.locator('.plan-screen')
 const saving = (page: Page) => plan(page).locator('.saving')
@@ -242,8 +244,144 @@ for (const screen of ['.plan-screen', '.change-screen']) {
       const ways = places.slice(1).map((place, index) => place - places[index]).filter((move) => Math.abs(move) > 0.1).map(Math.sign)
       expect(ways.filter((way, index) => index > 0 && way !== ways[index - 1]).length).toBeLessThanOrEqual(1)
     }
+    const least = Math.min(...Object.values(at).map(({ gap }) => gap))
+    for (const { gap } of frames) expect(gap).toBeGreaterThan(least - 0.1)
   })
 }
+
+/** Every two different prices that one tap can swap, once each, with the taps that get there. */
+function priceChanges(area: Area, done: Set<string>) {
+  const changes: { from: number[]; to: number[]; name: string }[] = []
+  const price = ([day, time]: number[]) => formatRange(feeRange(area, dayKeys[day], mealHours[time]))
+  const choices = dayKeys.flatMap((_, day) => mealHours.map((_, time) => [day, time]))
+  for (const from of choices) {
+    for (const to of choices) {
+      const name = `${price(from)}, then ${price(to)}`
+      const oneTap = (from[0] === to[0]) !== (from[1] === to[1])
+      if (!oneTap || price(from) === price(to) || done.has(name)) continue
+      done.add(name)
+      changes.push({ from, to, name })
+    }
+  }
+  return changes
+}
+
+test('every digit keeps its shape and nothing touches, from any price to any other', async ({ page }) => {
+  test.setTimeout(90_000)
+  // The page's frames are stepped by hand, so that none is missed and nobody waits.
+  await page.addInitScript(() => {
+    let now = 0
+    let waiting: FrameRequestCallback[] = []
+    const passFrame = (time: number) => {
+      now += time
+      const callbacks = waiting
+      waiting = []
+      for (const callback of callbacks) callback(now)
+    }
+    const hold = () => {
+      now = performance.now()
+      performance.now = () => now
+      window.requestAnimationFrame = (callback) => waiting.push(callback)
+    }
+    Object.assign(window, { hold, passFrame })
+  })
+  const done = new Set<string>()
+  for (const area of areas) {
+    await openPlan(page, area)
+    const problems = await plan(page).evaluate(async (screen, changes) => {
+      const { hold, passFrame } = window as unknown as { hold: () => void; passFrame: (time: number) => void }
+      hold()
+      const price = screen.querySelector<HTMLElement>('.plan-fee-range')!
+      const days = screen.querySelectorAll<HTMLInputElement>('.day-picker input')
+      const times = screen.querySelectorAll<HTMLInputElement>('.hour-option input')
+      const rendered = async () => {
+        for (let turn = 0; turn < 2; turn++) {
+          await new Promise((done) => {
+            const { port1, port2 } = new MessageChannel()
+            port1.onmessage = done
+            port2.postMessage(0)
+          })
+        }
+      }
+      const pick = async ([day, time]: number[]) => {
+        days[day].click()
+        times[time].click()
+        await rendered()
+      }
+      /** Where some of the words in the price are drawn. */
+      const box = (words: Node, from: number, to: number) => {
+        const range = document.createRange()
+        range.setStart(words, from)
+        range.setEnd(words, to)
+        return range.getBoundingClientRect()
+      }
+      // How wide words are when nothing is done to them.
+      const widths = new Map<string, number>()
+      const plain = document.createElement('span')
+      const plainWidth = (words: string) => {
+        if (!widths.has(words)) {
+          plain.textContent = words
+          price.append(plain)
+          widths.set(words, plain.getBoundingClientRect().width)
+          plain.remove()
+        }
+        return widths.get(words)!
+      }
+      const look = () => {
+        const texts = document.createTreeWalker(price, NodeFilter.SHOW_TEXT)
+        const first = texts.nextNode()!
+        const rest = texts.nextNode()!
+        const words = rest.textContent!
+        const fee = box(first, 0, first.textContent!.length)
+        const second = words.indexOf('$')
+        const to = box(rest, words.indexOf('to'), second - 1)
+        const secondFee = box(rest, second, words.length)
+        return {
+          left: fee.left,
+          sign: box(first, 0, 1).width,
+          squeezed: Math.max(
+            Math.abs(fee.width - plainWidth(first.textContent!)),
+            Math.abs(to.width - plainWidth('to')),
+            Math.abs(secondFee.width - plainWidth(words.slice(second))),
+          ),
+          gap: to.left - fee.right,
+          to: to.left,
+          second: secondFee.left,
+        }
+      }
+      const problems: string[] = []
+      for (const { from, to, name } of changes) {
+        await pick(from)
+        for (let frame = 0; frame < 2; frame++) {
+          passFrame(300)
+          await rendered()
+        }
+        const frames = [look()]
+        await pick(to)
+        for (let frame = 0; frame < 20; frame++) {
+          passFrame(16)
+          await rendered()
+          frames.push(look())
+        }
+        if (`${price.textContent}` !== name.split(', then ')[1]) problems.push(`${name}: ends on ${price.textContent}`)
+        const [start, end] = [frames[0], frames.at(-1)!]
+        for (const [index, now] of frames.entries()) {
+          const at = `${name}, frame ${index}`
+          if (Math.abs(now.left - start.left) > 0.1 || Math.abs(now.sign - start.sign) > 0.1) problems.push(`${at}: the first $ changes`)
+          if (now.squeezed > 0.1) problems.push(`${at}: out of shape by ${now.squeezed}`)
+          if (now.gap < Math.min(start.gap, end.gap) - 0.1) problems.push(`${at}: only ${now.gap} before "to"`)
+          for (const part of ['to', 'second'] as const) {
+            const step = index === 0 ? 0 : (now[part] - frames[index - 1][part]) * Math.sign(end[part] - start[part])
+            if (step < -0.1 || step > Math.abs(end[part] - start[part]) / 4 + 0.1) problems.push(`${at}: ${part} hops ${step}`)
+          }
+        }
+      }
+      return problems
+    }, priceChanges(area, done))
+    expect(problems.slice(0, 20), area).toEqual([])
+  }
+  expect(done.size).toBeGreaterThan(200)
+})
 
 test('with less motion the price fades instead of running through the dollars', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })

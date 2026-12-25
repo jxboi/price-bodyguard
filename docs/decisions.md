@@ -2,7 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
-- 2026-12-25: On the plan screen the price runs through the dollars from the old fee to the new one, in step with the bars. It keeps its place, and the old and new price never overlap. "to" and the second fee slide straight to their new place, and a passing "$10", which is wider than "$11", is narrowed for a moment so that it does not touch them. With less motion set on the phone it fades, as before.
+- 2026-12-25: On the plan screen the price runs through the dollars from the old fee to the new one, in step with the bars. It keeps its place, and the old and new price never overlap. "to" and the second fee slide straight to their new place, and the first fee skips dollars too wide for the room it has at that moment, such as "$10" on the way from "$11" to "$9". Every digit keeps its shape. A plain fade would be simpler, but the check asks for the price to glide. With less motion set on the phone it fades, as before.
 - 2026-12-25: The space for the line about the saving is always kept, so nothing moves when it goes. The bars on small phones take the height that the two dropped lines gave up.
 - 2026-12-25: A nudge for a time when waiting is fine also leaves when the fee climbs. With no climb left that evening, such as at 9pm or 10pm, it leaves when its hour is over, because the fee it names is for that hour. The old limit of 30 minutes went with "Order by 5:30".
 - 2026-12-25: From an hour on, a nudge says how long ago it came in whole hours, "1 hr ago", as phones do. In Punggol it can wait until 6:45, and "105 min ago" pushed the app's name onto a second line on a small phone.
