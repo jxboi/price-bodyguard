@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-25: On the plan screen the price runs through the dollars from the old fee to the new one, in step with the bars. It keeps its place, and the old and new price never overlap. With less motion set on the phone it fades, as before.
+- 2026-12-25: The space for the line about the saving is always kept, so nothing moves when it goes. The bars on small phones take the height that the two dropped lines gave up.
 - 2026-12-25: A nudge for a time when waiting is fine also leaves when the fee climbs. With no climb left that evening, such as at 9pm or 10pm, it leaves when its hour is over, because the fee it names is for that hour. The old limit of 30 minutes went with "Order by 5:30".
 - 2026-12-25: From an hour on, a nudge says how long ago it came in whole hours, "1 hr ago", as phones do. In Punggol it can wait until 6:45, and "105 min ago" pushed the app's name onto a second line on a small phone.
 - 2026-12-25: Every screen heading is 30 px instead of 32, as measured in the new plan mockup, and a little smaller on small phones. "When are you ordering?" is longer than the old words and ran past the right edge.

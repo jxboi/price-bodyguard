@@ -608,7 +608,7 @@ button:focus-visible {
   margin-top: 30px;
   font-size: min(30px, 8.77cqi);
   font-weight: 600;
-  line-height: 1.25;
+  line-height: calc(4 / 3);
   letter-spacing: -0.025em;
   white-space: nowrap;
 }
@@ -931,61 +931,13 @@ button:focus-visible {
     visibility 0s 250ms;
 }
 
-/* A cheaper time nearby, in the colour of cheap times. Always one line: it shrinks
-   to fit phones narrower than 390px. */
-.offer {
-  align-self: flex-start;
-  height: 44px;
-  color: var(--teal);
-  font-size: min(16px, 4.68cqi);
-  font-weight: 600;
-  line-height: 22px;
-  white-space: nowrap;
-  /* Old and new words differ in length, and both start at the edge while they swap. */
-  text-align: left;
-}
-
-/* Around the words alone: the full tap target reaches the hours above it. */
-.offer:focus-visible {
-  outline: none;
-}
-
-.offer:focus-visible .cross-fade {
-  border-radius: 2px;
-  outline: 2px solid var(--text);
-  outline-offset: 4px;
-}
-
-.offer[inert] {
-  visibility: hidden;
-  /* Stays visible until its words have faded. */
-  transition: visibility 0s 250ms;
-}
-
-/* The other way around. It only informs, so it is not in the colour of the offer.
-   It sits close under the offer, just clear of its focus ring. */
-.pick-up {
-  /* A fixed height, because the line would grow by a few pixels with no words in it. */
-  display: flex;
-  height: 22px;
-  margin: -3px 0 6px;
-  font-size: min(16px, 4.68cqi);
-  line-height: 22px;
-  white-space: nowrap;
-}
-
-.pick-up.unneeded {
-  visibility: hidden;
-  /* Stays visible until its words have faded. */
-  transition: visibility 0s 250ms;
-}
-
-/* Only as high as the space under the offer's focus ring, so it never dims it. */
+/* Low enough to stay clear of the line about the saving, which can be just above it. */
 :is(.plan-screen, .change-screen) .action::before {
   height: 5px;
 }
 
 .plan-fee {
+  margin-top: 30px;
   font-weight: inherit;
   white-space: nowrap;
 }
@@ -1011,8 +963,24 @@ button:focus-visible {
 }
 
 /* Always one line: it shrinks to fit phones narrower than 390px. */
+.saving {
+  /* A fixed height, because the line would change by a few pixels with no words in it. */
+  display: flex;
+  height: 26px;
+  font-size: min(18px, 5.26cqi);
+  line-height: 26px;
+  white-space: nowrap;
+}
+
+.saving strong {
+  color: var(--teal);
+  font-weight: 600;
+}
+
+/* Always one line, as above. */
 .promise {
   margin: 0 0 16px;
+  color: var(--grey);
   font-size: min(16px, 4.68cqi);
   line-height: 22px;
   white-space: nowrap;
@@ -1156,7 +1124,7 @@ button:focus-visible {
   text-align: left;
 }
 
-/* Around the words alone, as on the plan screen's offer. */
+/* Around the words alone. */
 .text-button:focus-visible {
   outline: none;
 }

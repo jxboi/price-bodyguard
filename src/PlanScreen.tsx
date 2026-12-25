@@ -1,14 +1,14 @@
-import { useId, useRef, useState, type Ref } from 'react'
-import { flushSync } from 'react-dom'
+import { useId, useState, type Ref } from 'react'
 import type { Area } from './areas'
 import { AreaTag } from './AreaTag'
 import { BackBar } from './BackBar'
 import { clockDay, type ClockTime } from './clock'
 import { CrossFade } from './CrossFade'
 import { DayPicker } from './DayPicker'
-import { feeRange, formatRange, isExpensive, type Day, type Hour } from './fees'
+import { feeRange, type Day, type Hour } from './fees'
+import { GlidingRange } from './GlidingRange'
 import { HourPicker } from './HourPicker'
-import { activatePlan, cheaperNearby, cheaperOffer, formatPlan, nudgePromise, otherArea, pickUpOffer, type Plan } from './plan'
+import { activatePlan, formatPlan, nudgePromise, otherArea, savingLine, type Plan } from './plan'
 
 type Props = {
   /** The area in use, where a new plan is for. A plan that is changed keeps its own area. */
@@ -27,17 +27,6 @@ export function PlanScreen({ area, time, planToChange, heading, onBack, onSet }:
   const [hour, setHour] = useState<Hour>(planToChange?.hour ?? 19)
   const plan: Plan = { area: planToChange?.area ?? area, day: pickedDay ?? clockDay(time), hour }
   const areaTag = useId()
-  const cheaperHour = cheaperNearby(plan)
-  const expensive = isExpensive(plan.area, plan.day, plan.hour)
-  const pickedHour = useRef<HTMLInputElement>(null)
-
-  // The offer leaves once it is taken, so focus moves on to the time it picked,
-  // which also has screen readers say it.
-  const takeOffer = () => {
-    if (cheaperHour === undefined) return
-    flushSync(() => setHour(cheaperHour))
-    pickedHour.current!.focus({ preventScroll: true })
-  }
 
   return (
     <>
@@ -50,25 +39,22 @@ export function PlanScreen({ area, time, planToChange, heading, onBack, onSet }:
       </h1>
 
       <DayPicker day={plan.day} onPick={setPickedDay} />
-      <HourPicker area={plan.area} day={plan.day} hour={plan.hour} picked={pickedHour} onPick={setHour} />
+      <HourPicker area={plan.area} day={plan.day} hour={plan.hour} onPick={setHour} />
 
-      {/* Both are always there, so that nothing moves when their words come or go. */}
-      <button className="offer" type="button" inert={cheaperHour === undefined} onClick={takeOffer}>
-        <CrossFade text={cheaperHour === undefined ? '' : cheaperOffer(plan, cheaperHour, time)} />
-      </button>
-      <p className={expensive ? 'pick-up' : 'pick-up unneeded'}>
-        <CrossFade text={expensive ? pickUpOffer : ''} />
+      <h2 className="plan-fee">
+        <span className="plan-fee-label">
+          <CrossFade text={`Usual fee, ${formatPlan(activatePlan(plan, time), time)}`} />
+        </span>{' '}
+        <span className="plan-fee-range">
+          <GlidingRange range={feeRange(plan.area, plan.day, plan.hour)} />
+        </span>
+      </h2>
+      {/* Always there, so that nothing moves when its words come or go. */}
+      <p className="saving">
+        <CrossFade text={savingLine(plan)} emphasis={/\$\d+/} />
       </p>
 
       <footer className="action">
-        <h2 className="plan-fee">
-          <span className="plan-fee-label">
-            <CrossFade text={`Usual fee, ${formatPlan(activatePlan(plan, time), time)}`} />
-          </span>{' '}
-          <span className="plan-fee-range">
-            <CrossFade text={formatRange(feeRange(plan.area, plan.day, plan.hour))} />
-          </span>
-        </h2>
         <p className="promise">
           <CrossFade text={nudgePromise(plan, time)} />
         </p>

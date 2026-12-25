@@ -19,11 +19,11 @@ To try it on a real phone on the same Wi-Fi, run `npm run dev -- --host` and ope
 
 The app runs on a simulated clock that starts on Thursday 24 December at 4pm. Use the test control to skip 15 minutes or to the next hour. It is beside the phone frame, or below it in a narrow window. On a phone, scroll down past the bottom of the app to find it. Reloading keeps the time, the area, your plans and the fees you added. "Start over" clears them all and goes back to Tampines on Thursday at 4pm.
 
-### See the way around
+### See what ordering early saves
 
-Tap "Nudge me before it climbs". Thursday 7pm is expensive, so "Or eat at 9pm, usually $5 to $7" shows under the hours. Tap it to pick 9pm. Pick 6pm, 7pm or 8pm to see it come back. "Or pick it up yourself, no delivery fee" comes and goes with it, and only informs.
+Tap "Nudge me before it climbs". Under the bars is the usual fee for Thursday 7pm, and under that "Order before 6pm and save around $9." Pick other days and times to see both follow. At 9pm or 10pm waiting is fine, so the line about the saving goes. In Punggol, from Monday to Thursday, it says "Order before 7pm".
 
-Skip to 5pm first and Thursday 7pm means next week, so the offer says "Or eat at 9pm tonight" and the line above the fee says which day it is.
+Skip to 5pm first and Thursday 7pm means next week. The line above the fee says so.
 
 ### See the nudge
 

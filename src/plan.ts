@@ -1,6 +1,6 @@
 import type { Area } from './areas'
 import { clockDay, clockHour, isSameDate, minutesPerDay, nextTimeAt, type ClockTime } from './clock'
-import { averageFee, dayNames, feeRange, formatHour, formatRange, hours, isExpensive, worthwhileSaving, type Day, type Hour } from './fees'
+import { averageFee, climbHour, dayNames, feeRange, formatHour, formatRange, hours, worthwhileSaving, type Day, type Hour } from './fees'
 
 /** When the user is ordering, and where the food goes. The fees are the ones for that area. */
 export type Plan = { area: Area; day: Day; hour: Hour }
@@ -24,27 +24,6 @@ export function saving({ area, day, hour }: Plan): number {
 /** Whether ordering early saves enough to be worth a nudge. */
 export function isWorthOrderingEarly(plan: Plan): boolean {
   return saving(plan) >= worthwhileSaving
-}
-
-/** How far a meal can move, in hours, and still be the same meal. */
-const nearby = 2
-
-/**
- * The closest time worth moving an expensive meal to, if there is one. When an
- * earlier and a later one are as close, it is the later: the nudge already
- * covers ordering early.
- */
-export function cheaperNearby({ area, day, hour }: Plan): Hour | undefined {
-  if (!isExpensive(area, day, hour)) return
-  const distance = (option: Hour) => Math.abs(option - hour)
-  return mealHours
-    .filter(
-      (option) =>
-        distance(option) <= nearby &&
-        !isExpensive(area, day, option) &&
-        averageFee(area, day, hour) - averageFee(area, day, option) >= worthwhileSaving,
-    )
-    .sort((a, b) => distance(a) - distance(b) || b - a)[0]
 }
 
 /** The hour the nudge comes: early if that saves enough, otherwise at the meal itself. */
@@ -86,20 +65,12 @@ export function formatPlan(plan: ActivePlan, now: ClockTime): string {
   return `${dayNames[plan.day]} ${time}`
 }
 
-/**
- * Offers a cheaper hour in place of an expensive plan. It can be tonight when the
- * plan is for next week, and then it says so. Drafted wording, waiting for the
- * owner: see docs/for-owner.md.
- */
-export function cheaperOffer(plan: Plan, hour: Hour, now: ClockTime): string {
-  const cheaper = { ...plan, hour }
-  const movesToTonight = isNextWeek(activatePlan(plan, now), now) && !isNextWeek(activatePlan(cheaper, now), now)
-  const time = movesToTonight ? `${formatHour(hour)} tonight` : formatHour(hour)
-  return `Or eat at ${time}, usually ${formatRange(feeRange(plan.area, plan.day, hour))}`
+/** What ordering before the fee climbs saves. Empty when waiting is fine. */
+export function savingLine(plan: Plan): string {
+  if (!isWorthOrderingEarly(plan)) return ''
+  const climb = climbHour(plan.area, plan.day, earlyHour)!
+  return `Order before ${formatHour(climb)} and save around $${saving(plan)}.`
 }
-
-/** Picking it up yourself, for when delivery is expensive. Drafted wording, waiting for the owner. */
-export const pickUpOffer = 'Or pick it up yourself, no delivery fee'
 
 function nextWeekPromise(plan: Plan): string {
   return `I'll nudge you at ${formatHour(nudgeHour(plan))} next ${dayNames[plan.day]}.`
