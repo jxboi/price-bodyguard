@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-25: The way to add a fee moves from under the big price to a quiet line under the hours. The owner chose it: the app should help before it asks, and few people will add fees. It replaces older lines that name "Add the fee you see".
 - 2026-12-24: Dark mode is one feature. It is one set of colours that every screen shares, so half of it could not be shipped or judged.
 - 2026-12-24: The dark background is a warm near-black, not navy. The owner dropped the dark navy background, and this keeps the warmth of the light one. The colours are in `docs/design.md`.
 - 2026-12-24: In dark the teal is lighter, so that it can be read, and words on it are dark. The orange already stands out and stays the same.

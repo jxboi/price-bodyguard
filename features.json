@@ -230,7 +230,7 @@
     "screen": "fee",
     "description": "The fee the user sees right now can be added in a moment",
     "checks": [
-      "Tapping \"Add the fee you see\" on the opening screen slides forward to \"What fee do you see?\", and the back arrow slides the other way and adds nothing",
+      "Tapping \"Seeing a different fee?\" on the opening screen slides forward to \"What fee do you see?\", and the back arrow slides the other way and adds nothing",
       "It starts at the usual fee for the hour it is now, $4 on Thursday 4pm, with the usual range marked on the slider and written below it",
       "Dragging or tapping the slider and tapping minus or plus all change the big number, between $0 and $30, and the number and marker never disagree",
       "\"Save fee\" goes back to the opening screen, where the line now says \"You saw $22. Change it\" for a $22 fee, until the hour is over",
@@ -249,7 +249,7 @@
     "description": "A fee added by mistake can be taken back",
     "checks": [
       "A fee added this hour can be removed from the screen where it is changed, without a question first",
-      "The opening screen then says \"Add the fee you see\" again, after a reload too",
+      "The opening screen then says \"Seeing a different fee?\" again, after a reload too",
       "With no fee added this hour, nothing on the screen offers to remove one",
       "It can be used by keyboard with a visible focus, and is at least 44 px high",
       "The drafted wording is listed in docs/for-owner.md"
@@ -307,7 +307,7 @@
     "screen": "fee",
     "description": "A fee the user adds belongs to the area it was seen in",
     "checks": [
-      "A fee added in Bedok shows as \"You saw $22. Change it\" only while the app is on Bedok, and another area says \"Add the fee you see\"",
+      "A fee added in Bedok shows as \"You saw $22. Change it\" only while the app is on Bedok, and another area says \"Seeing a different fee?\"",
       "In one hour each area can hold a fee of its own, and changing or removing one leaves the others as they were",
       "Fees added before there were areas count as Tampines, and every fee survives a reload with its area",
       "In the rule in src/forecast.ts, a fee moves the usual fee of its own area only",
@@ -329,5 +329,22 @@
       "No screen has a setting, a word or a button for it"
     ],
     "status": "passing"
+  },
+  {
+    "id": "quiet-fee-line",
+    "screen": "opening",
+    "description": "The way to add a fee is a quiet line under the hours, not a link under the big price",
+    "checks": [
+      "Nothing sits between the advice line and the days. \"Add the fee you see\" is gone",
+      "\"Seeing a different fee?\" is a small grey line under the 10pm row, as in docs/mockups/5-opening-fee-line.png, with its left edge on the same line as the times",
+      "Tapping it slides forward to the existing \"What fee do you see?\" screen, which stays as it is",
+      "After \"Save fee\" the same spot says \"You saw $12. Change it\" for a $12 fee, until the hour is over, and tapping it opens the fee to change or remove",
+      "The opening screen has no slider, field or other control for entering a fee",
+      "At 390 px and 320 px the line fits without wrapping, can be scrolled clear of the main button, and is at least 44 px high to tap",
+      "It can be reached by keyboard with a visible focus, and moving between its two wordings fades without a jump",
+      "It looks right in dark too, with the dark grey from docs/design.md",
+      "README.md and the tests describe the new line and place"
+    ],
+    "status": "failing"
   }
 ]

@@ -10,6 +10,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 4. **No alarm words.** The app nudges, it does not warn. Write the way a friend would talk.
 5. **Clean edges.** Text on the left and right edges lines up all the way down the screen. Short messages fit on one line, on small phones too.
 6. **Smooth transitions.** Every change glides, nothing snaps: moving between screens, picking a day or time, bars and markers changing, the nudge appearing and leaving.
+7. **One job per screen.** A new task gets its own page and is never squeezed into an existing one. The opening screen is for a quick glance.
 
 ## Motion
 
@@ -77,6 +78,8 @@ The owner rejected these. Bring one back only if the owner asks.
 - Blue accent: looked like a default.
 - "What's it for?" field: redundant.
 - "Open Grab" and "Not tonight" buttons: the app informs, and the user decides what to do next.
+- "Add the fee you see" under the big price: it asked for help before the app had helped.
+- A fee slider that opens on the opening screen: it turned a glance into a form.
 
 ## References for polish
 
