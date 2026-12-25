@@ -162,6 +162,9 @@ test('the price glides to its new dollars in place, and the line fades', async (
   expect(frames.at(-1)!.line).toBe(0)
 })
 
+/** How much of the space before "to" is always left while the price runs. */
+const leastSpace = 0.6
+
 /**
  * Clicks the days and times given, a moment apart, and records where "to" and the second
  * fee are on every frame, and how far the first fee is from "to".
@@ -220,9 +223,9 @@ for (const screen of ['.plan-screen', '.change-screen']) {
         const between = places.filter((place) => Math.abs(place - places[0]) > 0.1 && Math.abs(place - places.at(-1)!) > 0.1)
         if (distance > 3) expect(between.length, `${part}, to ${name}`).toBeGreaterThan(2)
       }
-      // The first fee never runs into "to".
-      const least = Math.min(frames[0].gap, frames.at(-1)!.gap)
-      for (const { gap } of frames) expect(gap, `to ${name}`).toBeGreaterThan(least - 1)
+      // The first fee never comes near "to".
+      const least = Math.min(frames[0].gap, frames.at(-1)!.gap) * leastSpace
+      for (const { gap } of frames) expect(gap, `to ${name}`).toBeGreaterThan(least)
     }
   })
 
@@ -244,8 +247,8 @@ for (const screen of ['.plan-screen', '.change-screen']) {
       const ways = places.slice(1).map((place, index) => place - places[index]).filter((move) => Math.abs(move) > 0.1).map(Math.sign)
       expect(ways.filter((way, index) => index > 0 && way !== ways[index - 1]).length).toBeLessThanOrEqual(1)
     }
-    const least = Math.min(...Object.values(at).map(({ gap }) => gap))
-    for (const { gap } of frames) expect(gap).toBeGreaterThan(least - 0.1)
+    const least = Math.min(...Object.values(at).map(({ gap }) => gap)) * leastSpace
+    for (const { gap } of frames) expect(gap).toBeGreaterThan(least)
   })
 }
 
@@ -266,7 +269,7 @@ function priceChanges(area: Area, done: Set<string>) {
   return changes
 }
 
-test('every digit keeps its shape and nothing touches, from any price to any other', async ({ page }) => {
+test('from any price to any other, every digit keeps its shape, nothing touches and no fee waits and jumps', async ({ page }) => {
   test.setTimeout(90_000)
   // The page's frames are stepped by hand, so that none is missed and nobody waits.
   await page.addInitScript(() => {
@@ -288,7 +291,7 @@ test('every digit keeps its shape and nothing touches, from any price to any oth
   const done = new Set<string>()
   for (const area of areas) {
     await openPlan(page, area)
-    const problems = await plan(page).evaluate(async (screen, changes) => {
+    const problems = await plan(page).evaluate(async (screen, { changes, leastSpace }) => {
       const { hold, passFrame } = window as unknown as { hold: () => void; passFrame: (time: number) => void }
       hold()
       const price = screen.querySelector<HTMLElement>('.plan-fee-range')!
@@ -337,6 +340,7 @@ test('every digit keeps its shape and nothing touches, from any price to any oth
         const to = box(rest, words.indexOf('to'), second - 1)
         const secondFee = box(rest, second, words.length)
         return {
+          dollars: Number(first.textContent!.slice(1)),
           left: fee.left,
           sign: box(first, 0, 1).width,
           squeezed: Math.max(
@@ -369,7 +373,15 @@ test('every digit keeps its shape and nothing touches, from any price to any oth
           const at = `${name}, frame ${index}`
           if (Math.abs(now.left - start.left) > 0.1 || Math.abs(now.sign - start.sign) > 0.1) problems.push(`${at}: the first $ changes`)
           if (now.squeezed > 0.1) problems.push(`${at}: out of shape by ${now.squeezed}`)
-          if (now.gap < Math.min(start.gap, end.gap) - 0.1) problems.push(`${at}: only ${now.gap} before "to"`)
+          if (now.gap < Math.min(start.gap, end.gap) * leastSpace) problems.push(`${at}: only ${now.gap} before "to"`)
+          // Where the first fee would be with room for every dollar. "$11" is narrow, so it can stay a few frames longer.
+          const progress = Math.min((index * 16) / 250, 1)
+          const ideal = start.dollars + (end.dollars - start.dollars) * (1 - (1 - progress) ** 2)
+          if (Math.abs(now.dollars - ideal) >= 3) problems.push(`${at}: shows $${now.dollars} at ${ideal}`)
+          const dollars = index === 0 ? 0 : (now.dollars - frames[index - 1].dollars) * Math.sign(end.dollars - start.dollars)
+          if (dollars < 0 || dollars > 2) problems.push(`${at}: a step of $${dollars}`)
+          // It has arrived before the bars stop, so that nothing changes last of all.
+          if (progress > 0.9 && now.dollars !== end.dollars) problems.push(`${at}: still $${now.dollars}`)
           for (const part of ['to', 'second'] as const) {
             const step = index === 0 ? 0 : (now[part] - frames[index - 1][part]) * Math.sign(end[part] - start[part])
             if (step < -0.1 || step > Math.abs(end[part] - start[part]) / 4 + 0.1) problems.push(`${at}: ${part} hops ${step}`)
@@ -377,7 +389,7 @@ test('every digit keeps its shape and nothing touches, from any price to any oth
         }
       }
       return problems
-    }, priceChanges(area, done))
+    }, { changes: priceChanges(area, done), leastSpace })
     expect(problems.slice(0, 20), area).toEqual([])
   }
   expect(done.size).toBeGreaterThan(200)

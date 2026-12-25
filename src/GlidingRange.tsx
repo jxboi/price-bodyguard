@@ -5,6 +5,9 @@ import { formatRange, type FeeRange } from './fees'
 /** As long as the bars take: --glide in src/styles.css. */
 const duration = 250
 
+/** How much of the space before "to" a passing fee may use, as a share of the letter size: 4 px of 48. */
+const spareSpace = 1 / 12
+
 const easeOut = (progress: number) => 1 - (1 - progress) ** 2
 
 /**
@@ -37,8 +40,10 @@ function RunningRange({ low, high }: FeeRange) {
     }
     const oldPlace = place.current!.getBoundingClientRect().width
     const newPlace = widthOf(low, place.current!)
-    // Dollars too wide for the place are skipped. A place that gets narrower always has
-    // room for the new fee, and one that gets wider for the old fee.
+    // On the way a fee may use some of the space before "to", so that it keeps up with the
+    // bars. Dollars too wide even for that are skipped. A place that gets narrower always
+    // has room for the new fee, and one that gets wider for the old fee.
+    const spare = parseFloat(getComputedStyle(place.current!).fontSize) * spareSpace
     const fallback = newPlace < oldPlace ? low : from.low
     const start = performance.now()
     const step = () => {
@@ -50,7 +55,7 @@ function RunningRange({ low, high }: FeeRange) {
       const between = (old: number, next: number) => old + (next - old) * eased
       const placeNow = between(oldPlace, newPlace)
       let dollars = Math.round(between(from.low, low))
-      while (dollars !== fallback && widthOf(dollars, place.current!) > placeNow) dollars += Math.sign(fallback - dollars)
+      while (dollars !== fallback && widthOf(dollars, place.current!) > placeNow + spare) dollars += Math.sign(fallback - dollars)
       show({ low: dollars, high: Math.round(between(from.high, high)), place: placeNow })
       frame = requestAnimationFrame(step)
     }
