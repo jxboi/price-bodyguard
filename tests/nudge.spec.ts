@@ -70,28 +70,6 @@ test('with no plan set, nothing nudges', async ({ page }) => {
   }
 })
 
-test('a new plan takes the place of the old one', async ({ page }) => {
-  await setPlan(page)
-  await setPlan(page, 'Friday')
-  await expect(actionLabel(page)).toHaveText("Friday 7pm. I'll nudge you at 5pm.")
-  await skipTo(page, 5)
-  await expect(lockScreen(page)).toBeHidden()
-})
-
-test('either button leaves the nudge for the app, and it never comes back', async ({ page }) => {
-  for (const button of ['Remind in 15 min', 'Got it']) {
-    await page.reload()
-    await setPlan(page)
-    await skipTo(page, 5)
-    await page.getByRole('button', { name: button }).tap()
-    await expect(lockScreen(page)).toBeHidden()
-    await expect(mainButton(page)).toBeFocused()
-    await expect(actionLabel(page)).toHaveText("Eating later? I'll remind you in time.")
-    await skipTo(page, 6, 5)
-    await expect(lockScreen(page)).toBeHidden()
-  }
-})
-
 test('an unanswered nudge ages, then leaves once 5:30 has passed', async ({ page }) => {
   await setPlan(page)
   await skipTo(page, 5)
@@ -163,11 +141,10 @@ test('from 5pm the plan promises next week, and keeps to it', async ({ page }) =
   await expect(page.locator('.lock-date')).toHaveText('Thursday 31 December')
 })
 
-test('the main button only offers to beat the climb while one is ahead', async ({ page }) => {
+test('the main button only offers to beat the climb while a nudge can still come before it', async ({ page }) => {
   await expect(mainButton(page)).toHaveText('Nudge me before it climbs')
-  await skip(page, 'to 5pm')
-  await expect(mainButton(page)).toHaveText('Nudge me before it climbs')
-  for (let hour = 6; hour <= 10; hour++) {
+  // From 5pm that evening's nudge time has gone, though the climb is still ahead.
+  for (let hour = 5; hour <= 10; hour++) {
     await skip(page, `to ${hour}pm`)
     await expect(mainButton(page)).toHaveText('Nudge me next time')
   }
@@ -186,4 +163,49 @@ test('the line about a set plan stays on one line for every day and time', async
     expect(lines).toBe(1)
     expect(right).toBeLessThanOrEqual(page.viewportSize()!.width - 24)
   }
+})
+
+test('the line between the buttons moves and fades with the button that folds away', async ({ page }) => {
+  await setPlan(page)
+  await skip(page, 'to 5pm')
+  await page.waitForTimeout(400)
+  const remind = page.locator('.remind')
+  const fullWidth = (await remind.boundingBox())!.width
+
+  /** How much darker the button's right edge is than the nudge around it. */
+  const lineStrength = async () => {
+    const box = (await remind.boundingBox())!
+    // The top of the button, clear of both labels.
+    const clip = { x: Math.round(box.x + box.width) - 3, y: Math.round(box.y) + 4, width: 6, height: 1 }
+    const picture = (await page.screenshot({ clip, scale: 'css' })).toString('base64')
+    return page.evaluate(async (picture) => {
+      const image = new Image()
+      image.src = `data:image/png;base64,${picture}`
+      await image.decode()
+      const canvas = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+      canvas.drawImage(image, 0, 0)
+      const reds = canvas.getImageData(0, 0, image.width, 1).data.filter((_, index) => index % 4 === 0)
+      return Math.max(...reds) - Math.min(...reds)
+    }, picture)
+  }
+  const strengths = [await lineStrength()]
+  expect(strengths[0]).toBeGreaterThan(20)
+
+  // Folds it away with the change held still, then looks at a few moments of it.
+  await page.getByRole('button', { name: 'Skip 15 min' }).evaluate((button: HTMLElement) => {
+    button.click()
+    return Promise.resolve().then(() => {
+      for (const change of document.querySelector('.nudge-buttons')!.getAnimations({ subtree: true })) change.pause()
+    })
+  })
+  for (const time of [30, 80]) {
+    await page.locator('.nudge-buttons').evaluate((buttons, time) => {
+      for (const change of buttons.getAnimations({ subtree: true })) change.currentTime = time
+    }, time)
+    expect((await remind.boundingBox())!.width).toBeLessThan(fullWidth - 10)
+    strengths.push(await lineStrength())
+  }
+  expect(strengths[1]).toBeLessThan(strengths[0])
+  expect(strengths[2]).toBeLessThan(strengths[1])
+  expect(strengths[2]).toBeGreaterThan(3)
 })

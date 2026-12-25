@@ -23,16 +23,24 @@ Starting values, to be tuned on a real phone.
 
 ## Colour
 
-| Colour | Value | Use |
-|---|---|---|
-| Warm off-white | #FBF8F3 | Background |
-| Dark navy | #1B2A3A | Text |
-| Grey | #57606A | Labels and unselected days |
-| Teal | #0E6E6E | Cheap times, the selected day, the main button |
-| Orange | #E8842C | Expensive times only |
-| Line | #E6E0D6 | Row dividers |
-| Track | #E9E4DA | Behind the range bars |
-| Chip | #EFEAE0 | "Sample prices" chip |
+The app follows the phone's setting. Light is the default look, and there is no switch for it in the app. The dark background is a warm near-black, the light one turned down, and never navy.
+
+| Colour | Light | Dark | Use | In `src/styles.css` |
+|---|---|---|---|---|
+| Background | #FBF8F3 | #1A1714 | Background | `--background` |
+| Text | #1B2A3A | #F3EDE2 | Text | `--text` |
+| Grey | #57606A | #ACA59A | Labels and unselected days | `--grey` |
+| Teal | #0E6E6E | #4FB0A8 | Cheap times, the selected day, the main button | `--teal` |
+| Orange | #E8842C | #E8842C | Expensive times only | `--orange` |
+| Line | #E6E0D6 | #322D27 | Row dividers | `--line` |
+| Track | #E9E4DA | #39342D | Behind the range bars | `--track` |
+| Chip | #EFEAE0 | #2E2A25 | "Sample prices" chip | `--chip` |
+| Nudge | #F4F6F9 | #262B33 | The nudge on the phone's lock screen | `--nudge` |
+| Nudge text | #14202E | #F1F4F8 | Its words | `--nudge-text` |
+| Nudge grey | #56626F | #A9B2BE | How long ago it came | `--nudge-grey` |
+| Nudge line | #D9DFE6 | #414853 | Around its buttons | `--nudge-line` |
+
+Words on teal take the background colour. The lock screen's picture stays the same in the dark.
 
 Font: the phone's system font, with Inter as the fallback.
 
@@ -42,15 +50,19 @@ Font: the phone's system font, with Inter as the fallback.
 - **Opening screen, when it gets cheaper later:** "Worth waiting. Drops around 9pm."
 - **Opening screen, when no change is coming:** "Good time to order."
 - **Opening button:** "Nudge me before it climbs", with no icon.
-- **Opening button, once the evening's climb has come:** "Nudge me next time".
+- **Opening button, once the evening's nudge time, 5pm, has come:** "Nudge me next time".
 - **Line above the opening button:** "Eating later? I'll remind you in time."
 - **The same line, when a plan is set:** "Thursday 7pm. I'll nudge you at 5pm.", or "Thursday 10pm. I'll nudge you then." when waiting is fine.
+- **The same line, with more than one plan:** the plan just set, then the next nudge to come once the app is opened again.
+- **The same line, while a reminder is on its way:** "I'll nudge you again at 5:15pm."
 - **Plan screen, when today's nudge time has gone:** "I'll nudge you at 5pm next Thursday."
 - **Plan button:** "Nudge me", with a thin outline bell.
 - **Nudge:** "Hey, dinner at 7 tonight, right? Delivery's about to get expensive. Order by 5:30 and you'll save around $9." Buttons: "Remind in 15 min" and "Got it".
 - **After "Got it":** "Nice. Enjoy your dinner."
 - **After "Remind in 15 min":** "Sure. Back at 5:15."
 - **Reminder:** "Me again. 15 minutes left before the fee climbs. Order by 5:30 and you'll save around $9." Button: "Got it".
+- **Nudge, where the fee climbs later than 6pm:** "Hey, dinner at 7 tonight, right? The fee climbs around 7. Order before then and you'll save around $7." The reminder: "Me again. The fee climbs around 7. Order before then and you'll save around $7."
+- **A plan for another area than the one in use:** a pin and the area's name, such as "Bedok", beside the plan's usual words. The nudge says "Hey, dinner at 7 tonight in Bedok, right?" and the reminder "15 minutes left before the fee climbs in Bedok." or "The fee climbs around 7 in Punggol."
 - Times inside the app always show am or pm. A nudge can leave it out when "tonight" makes it clear.
 
 ## Tried and dropped

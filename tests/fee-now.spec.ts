@@ -10,7 +10,7 @@ test('leads with the usual fee right now as the largest text', async ({ page }) 
   await expect(fee).toBeInViewport({ ratio: 1 })
 
   const largest = await page.evaluate(() => {
-    const withText = [...document.querySelectorAll('main *')].filter((element) =>
+    const withText = [...document.querySelectorAll('.opening-screen *')].filter((element) =>
       [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()),
     )
     const size = (element: Element) => parseFloat(getComputedStyle(element).fontSize)
@@ -39,9 +39,9 @@ test('says when it climbs, below the fee and on one line', async ({ page }) => {
 
 test('has the area with a pin and the sample prices chip at the top', async ({ page }) => {
   const top = page.locator('.opening-screen header')
-  const area = top.getByText('Tampines', { exact: true })
+  const area = top.getByRole('button', { name: 'Tampines. Change area' })
   await expect(area).toBeInViewport({ ratio: 1 })
-  await expect(area.locator('svg')).toBeVisible()
+  await expect(area.locator('.pin')).toBeVisible()
   await expect(top.getByText('Sample prices', { exact: true })).toBeInViewport({ ratio: 1 })
 
   const bar = await top.boundingBox()

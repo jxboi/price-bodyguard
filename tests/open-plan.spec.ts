@@ -57,7 +57,7 @@ test('the button opens the plan and the back arrow returns', async ({ page }) =>
   await page.getByRole('radio', { name: 'Saturday' }).tap()
   await openButton(page).tap()
   await expect(planHeading(page)).toBeInViewport({ ratio: 1 })
-  await expect(page.getByText('Sample prices').last()).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('.plan-screen').getByText('Sample prices')).toBeInViewport({ ratio: 1 })
   await expect(feeHeading(page)).toBeHidden()
   await expect(openButton(page)).toBeHidden()
 

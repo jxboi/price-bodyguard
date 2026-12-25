@@ -8,9 +8,18 @@
   --line: #e6e0d6;
   --track: #e9e4da;
   --chip: #efeae0;
+  /* The phone drawn around the app on wide screens. */
+  --frame: #1b2a3a;
+  /* The nudge is the phone's, not the app's. From docs/mockups/3-nudge.png. */
+  --nudge: #f4f6f9;
+  --nudge-text: #14202e;
+  --nudge-grey: #56626f;
+  --nudge-line: #d9dfe6;
 
   --edge: 24px;
   --glide: 250ms ease-out;
+  /* For what changes its own colour, such as a bar that turns orange. */
+  --tint: var(--glide);
   /* A whole screen travels further than a bar, so it gets the longest time. */
   --slide: 300ms cubic-bezier(0.32, 0.72, 0, 1);
 
@@ -19,6 +28,119 @@
   color: var(--text);
   background: var(--background);
   -webkit-text-size-adjust: 100%;
+  color-scheme: light dark;
+
+  /* When the phone changes its setting, the colours fade over. Only here, so that
+     the whole page is in step. */
+  transition-property:
+    --background, --text, --grey, --teal, --orange, --line, --track, --chip, --frame, --nudge, --nudge-text,
+    --nudge-grey, --nudge-line;
+  transition-duration: 250ms;
+  transition-timing-function: ease-out;
+}
+
+/* Follows the phone's setting. Light is the default look. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #1a1714;
+    --text: #f3ede2;
+    --grey: #aca59a;
+    --teal: #4fb0a8;
+    --orange: #e8842c;
+    --line: #322d27;
+    --track: #39342d;
+    --chip: #2e2a25;
+    --frame: #000;
+    --nudge: #262b33;
+    --nudge-text: #f1f4f8;
+    --nudge-grey: #a9b2be;
+    --nudge-line: #414853;
+  }
+}
+
+/* While the colours above fade, see src/main.tsx. A colour that glides by itself would
+   trail behind them. */
+:root.changing-colours {
+  --tint: 0s;
+}
+
+/* Registered as colours so that they can fade. */
+@property --background {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fbf8f3;
+}
+
+@property --text {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #1b2a3a;
+}
+
+@property --grey {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #57606a;
+}
+
+@property --teal {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0e6e6e;
+}
+
+@property --orange {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e8842c;
+}
+
+@property --line {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e6e0d6;
+}
+
+@property --track {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e9e4da;
+}
+
+@property --chip {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #efeae0;
+}
+
+@property --frame {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #1b2a3a;
+}
+
+@property --nudge {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f4f6f9;
+}
+
+@property --nudge-text {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #14202e;
+}
+
+@property --nudge-grey {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #56626f;
+}
+
+@property --nudge-line {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #d9dfe6;
 }
 
 *,
@@ -58,7 +180,7 @@ button:focus-visible {
 }
 
 /* The screens lie on top of each other. The one not in use waits out of sight,
-   the plan to the right and the opening screen to the left. */
+   to the left when the user came through it, and otherwise to the right. */
 .screen {
   position: absolute;
   inset: 0;
@@ -84,12 +206,17 @@ button:focus-visible {
     visibility 0s 300ms;
 }
 
-.opening-screen[inert] {
-  translate: -100%;
+.area-screen[inert],
+.fee-screen[inert],
+.plan-screen[inert],
+.plans-screen[inert],
+.change-screen[inert] {
+  translate: 100%;
 }
 
-.plan-screen[inert] {
-  translate: 100%;
+.opening-screen[inert],
+.behind[inert] {
+  translate: -100%;
 }
 
 .top-bar {
@@ -101,10 +228,67 @@ button:focus-visible {
 }
 
 .area {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
+  /* A full-size tap target, which reaches past the line of 24px it stands in. */
+  height: 44px;
   font-size: 15px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* Close around the words, as on the other words that can be tapped. */
+.area:focus-visible {
+  outline: none;
+}
+
+.area:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 8px -4px;
+  border-radius: 2px;
+  outline: 2px solid var(--text);
+}
+
+/* The arrow of the other lines that lead somewhere, but smaller. It belongs to the
+   word, so that both fade together when the next name is longer or shorter. */
+.area .cross-fade > *::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 10px;
+  margin-left: 6px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 14' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1 6 6-6 6'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+/* Names a plan's area when it is not the one in use. The pin belongs to the word, so
+   that both fade together. */
+.area-tag {
+  color: var(--grey);
+  font-size: 15px;
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+.area-tag .cross-fade > :not(:empty)::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 17px;
+  margin-right: 6px;
+  vertical-align: -3px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 17'%3E%3Cpath d='M7 16C7 16 13 11 13 6.9A6 6 0 0 0 1 6.9C1 11 7 16 7 16Z' fill='none' stroke='%23000' stroke-width='1.5' stroke-linejoin='round'/%3E%3Ccircle cx='7' cy='6.9' r='2.2'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+/* Beside the back arrow, clear of its tap target. */
+.top-bar .area-tag {
+  margin-right: auto;
 }
 
 .pin {
@@ -250,9 +434,11 @@ button:focus-visible {
   content: attr(data-name);
 }
 
+/* Inside the marker, because on small phones the names beside it leave no room
+   for an outer ring. */
 .day-picker:has(:focus-visible) .day-marker {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
+  outline: 2px solid var(--background);
+  outline-offset: -5px;
 }
 
 .hours {
@@ -274,7 +460,7 @@ button:focus-visible {
 
 .hour-time {
   font-weight: 500;
-  transition: color var(--glide);
+  transition: color var(--tint);
 }
 
 .hour-time.cheapest {
@@ -296,7 +482,7 @@ button:focus-visible {
   transition:
     left var(--glide),
     width var(--glide),
-    background-color var(--glide);
+    background-color var(--tint);
 }
 
 .hour-bar.expensive {
@@ -328,11 +514,63 @@ button:focus-visible {
 }
 
 .action-label {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  place-items: center start;
   margin-bottom: 12px;
   color: var(--grey);
-  font-size: min(16px, 5.26cqi);
+  /* On small phones the longest line leaves room for the arrow. */
+  font-size: min(16px, 5cqi);
   line-height: 22px;
   white-space: nowrap;
+}
+
+.forward-icon {
+  width: 8px;
+  height: 14px;
+  transition: opacity var(--glide);
+}
+
+/* Above the line about a plan for another area. It folds away when there is none. */
+.reminder-area {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--glide);
+}
+
+.reminder-area.unneeded {
+  grid-template-rows: 0fr;
+}
+
+.reminder-area > * {
+  min-height: 0;
+  overflow: clip;
+  /* The same size as the line it belongs to. */
+  font-size: inherit;
+}
+
+/* The line only leads somewhere once there is a plan to see. */
+.action-label:not(:has(.see-plans)) .forward-icon {
+  opacity: 0;
+}
+
+/* A full-size tap target over a line of 22px, and over the area above it. */
+.see-plans {
+  position: absolute;
+  inset: -11px 0;
+}
+
+/* Close around the line: the full tap target reaches the main button. */
+.see-plans:focus-visible {
+  outline: none;
+}
+
+.action-label:has(.see-plans:focus-visible) {
+  border-radius: 2px;
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
 }
 
 .main-button {
@@ -380,8 +618,227 @@ button:focus-visible {
   outline: none;
 }
 
-.plan-screen .day-picker {
+:is(.plan-screen, .change-screen) .day-picker {
   margin-top: 24px;
+}
+
+.areas {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.area-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 56px;
+  border-top: 1px solid var(--line);
+  font-size: 16px;
+  line-height: 22px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* A thin and a bold copy of the name in one place, as wide as the bold one, so that the
+   bold can fade from one area to the next and nothing beside it moves. */
+.area-name {
+  display: grid;
+}
+
+.area-name > *,
+.area-name::after {
+  grid-area: 1 / 1;
+  transition: opacity var(--glide);
+}
+
+.area-name::after {
+  content: attr(data-name) / '';
+  font-weight: 600;
+}
+
+.area-option[aria-current] .area-name > *,
+.area-option:not([aria-current]) .area-name::after {
+  opacity: 0;
+}
+
+/* Fades from one area to the next. */
+.check-icon {
+  width: 14px;
+  height: 11px;
+  color: var(--teal);
+  transition: opacity var(--glide);
+}
+
+.area-option:not([aria-current]) .check-icon {
+  opacity: 0;
+}
+
+.area-range {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Under the advice, before the days. Its tap target takes most of the space around it. */
+.add-fee {
+  align-self: flex-start;
+  margin-top: 2px;
+  font-size: 16px;
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+.add-fee + .day-picker {
+  margin-top: 12px;
+}
+
+.fee-seen {
+  margin-top: 32px;
+}
+
+.fee-seen-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fee-seen-number {
+  flex: 1;
+  /* As big as the fee on the opening screen. */
+  font-size: min(64px, 18.7cqi);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  /* Lines the $ up with the text above and below it, as on the opening screen. */
+  margin-left: -0.03em;
+  white-space: nowrap;
+}
+
+/* For the last dollar, which a thumb on the slider can miss. */
+.fee-step {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--chip);
+  touch-action: manipulation;
+}
+
+.step-icon {
+  width: 16px;
+  height: 16px;
+  transition: opacity var(--glide);
+}
+
+/* It keeps the keyboard's place at either end. */
+.fee-step[aria-disabled='true'] {
+  cursor: default;
+}
+
+.fee-step[aria-disabled='true'] .step-icon {
+  opacity: 0.3;
+}
+
+/* Everything on the track is placed by the middle of the marker, which stops with
+   its edge on the text edge. */
+.fee-slider {
+  --marker: 28px;
+
+  position: relative;
+  height: 44px;
+  margin-top: 12px;
+}
+
+/* Invisible, but still there for the finger, the keyboard and screen readers. Its own
+   thumb is as wide as the marker, so both are always in the same place. */
+.fee-slider input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  appearance: none;
+  touch-action: pan-y;
+}
+
+.fee-slider input::-webkit-slider-thumb {
+  width: var(--marker);
+  height: 44px;
+  appearance: none;
+}
+
+.fee-slider input::-moz-range-thumb {
+  width: var(--marker);
+  height: 44px;
+  border: 0;
+}
+
+.fee-track {
+  position: absolute;
+  inset: 18px 0;
+  border-radius: 4px;
+  background: var(--track);
+  pointer-events: none;
+}
+
+.usual-bar {
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--marker) / 2 + var(--low) * (100% - var(--marker)));
+  width: calc((var(--high) - var(--low)) * (100% - var(--marker)));
+  border-radius: 4px;
+  background: var(--teal);
+  transition:
+    left var(--glide),
+    width var(--glide),
+    background-color var(--tint);
+}
+
+.usual-bar.expensive {
+  background: var(--orange);
+}
+
+/* A ring, so that the usual fee shows through it. */
+.fee-marker {
+  position: absolute;
+  top: calc(50% - var(--marker) / 2);
+  left: calc(var(--fee) * (100% - var(--marker)));
+  width: var(--marker);
+  height: var(--marker);
+  border: 3px solid var(--text);
+  border-radius: 50%;
+  transition: left var(--glide);
+}
+
+.fee-slider :focus-visible + .fee-track .fee-marker {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.held .fee-marker,
+.dragging .fee-seen-number .cross-fade > * {
+  transition: none;
+}
+
+.kept-here {
+  margin-bottom: 12px;
+  color: var(--grey);
+  font-size: min(16px, 5cqi);
+  line-height: 22px;
+}
+
+.usual-fee {
+  margin-top: 4px;
+  color: var(--grey);
+  font-size: 16px;
+  line-height: 22px;
+  white-space: nowrap;
 }
 
 /* A bar for each hour. The chart gives up height first, so that everything fits
@@ -390,12 +847,11 @@ button:focus-visible {
   --gap: 4.56cqi;
 
   display: grid;
-  flex: 1 0 120px;
+  flex: 1 0 106px;
   grid-template-columns: repeat(6, 1fr);
   column-gap: var(--gap);
   max-height: 238px;
-  /* The space below keeps the hours clear of the fade above the fee. */
-  margin: 18px 0 24px;
+  margin: 18px 0 0;
   padding: 0;
   border: 0;
 }
@@ -438,7 +894,7 @@ button:focus-visible {
   transition:
     height var(--glide),
     opacity var(--glide),
-    background-color var(--glide);
+    background-color var(--tint);
 }
 
 .fee-bar.expensive {
@@ -462,11 +918,84 @@ button:focus-visible {
   font-weight: 600;
   line-height: 20px;
   white-space: nowrap;
-  transition: color var(--glide);
+  transition: color var(--tint);
 }
 
 .hour-option :checked ~ .hour-name {
   color: var(--text);
+}
+
+/* Its space is always kept, so that nothing moves when it goes. */
+.remove-fee {
+  display: block;
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 22px;
+  white-space: nowrap;
+  transition: opacity var(--glide);
+}
+
+.remove-fee[inert] {
+  visibility: hidden;
+  opacity: 0;
+  /* Stays visible until it has faded. */
+  transition:
+    opacity var(--glide),
+    visibility 0s 250ms;
+}
+
+/* A cheaper time nearby, in the colour of cheap times. Always one line: it shrinks
+   to fit phones narrower than 390px. */
+.offer {
+  align-self: flex-start;
+  height: 44px;
+  color: var(--teal);
+  font-size: min(16px, 4.68cqi);
+  font-weight: 600;
+  line-height: 22px;
+  white-space: nowrap;
+  /* Old and new words differ in length, and both start at the edge while they swap. */
+  text-align: left;
+}
+
+/* Around the words alone: the full tap target reaches the hours above it. */
+.offer:focus-visible {
+  outline: none;
+}
+
+.offer:focus-visible .cross-fade {
+  border-radius: 2px;
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+
+.offer[inert] {
+  visibility: hidden;
+  /* Stays visible until its words have faded. */
+  transition: visibility 0s 250ms;
+}
+
+/* The other way around. It only informs, so it is not in the colour of the offer.
+   It sits close under the offer, just clear of its focus ring. */
+.pick-up {
+  /* A fixed height, because the line would grow by a few pixels with no words in it. */
+  display: flex;
+  height: 22px;
+  margin: -3px 0 6px;
+  font-size: min(16px, 4.68cqi);
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+.pick-up.unneeded {
+  visibility: hidden;
+  /* Stays visible until its words have faded. */
+  transition: visibility 0s 250ms;
+}
+
+/* Only as high as the space under the offer's focus ring, so it never dims it. */
+:is(.plan-screen, .change-screen) .action::before {
+  height: 5px;
 }
 
 .plan-fee {
@@ -507,8 +1036,218 @@ button:focus-visible {
   height: 20px;
 }
 
+/* The bar that offers "Undo" lies over the end of the list, and only adds something to
+   scroll to when it covers a plan. When it leaves, that room glides away with it. A list
+   too long for the screen keeps the room, so that its end stays put. */
+.plans-screen {
+  --bar: calc(52px + max(24px, env(safe-area-inset-bottom)));
+}
+
+.plans {
+  margin: 20px 0 auto;
+  padding: 0;
+  list-style: none;
+  transition: padding-bottom var(--glide);
+}
+
+.plans:has(+ .undo-bar:not([inert])) {
+  padding-bottom: var(--bar);
+}
+
+.plans.long {
+  padding-bottom: calc(24px + var(--bar));
+}
+
+/* A plan that is over folds away. Folding a grid row lets the height glide
+   without measuring it. */
+.plan {
+  display: grid;
+  grid-template-rows: 1fr;
+  /* Clear of the screen's edges when a long list scrolls to it. */
+  scroll-margin-block: 24px;
+  transition:
+    grid-template-rows var(--glide),
+    opacity var(--glide);
+}
+
+.plan[inert] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+/* One that is brought back unfolds again. */
+@starting-style {
+  .plan {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+/* The rows below move up under the finger, where a second tap would cancel another one. */
+.plans:has(.plan[inert]) {
+  pointer-events: none;
+}
+
+.plan-details {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  row-gap: 2px;
+  min-height: 0;
+  /* Only what folds is cut off, so that a focus ring can reach past the text edge. */
+  overflow-y: clip;
+  font-size: 16px;
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+/* The line and the space are in here so that they fold away too. */
+.plan-details::before {
+  content: '';
+  grid-column: 1 / -1;
+  height: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.plan-title {
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.plan-range {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.plan-promise {
+  grid-area: 3 / 1 / auto / -1;
+  color: var(--grey);
+}
+
+/* Shares the promise's line, so that the longest promise can use all of it. */
+.plan-details .forward-icon {
+  grid-area: 3 / 2;
+  place-self: center end;
+  color: var(--grey);
+}
+
+/* Across from "Cancel", where the row has room for the longest name. */
+.plan-details .area-tag {
+  grid-area: 4 / 1 / auto / -1;
+  place-self: center end;
+  text-align: right;
+}
+
+.plan-details .cross-fade {
+  justify-items: inherit;
+}
+
+/* The whole row can be tapped. */
+.change-plan {
+  position: absolute;
+  inset: 0;
+}
+
+/* Around the row, because the row cuts off anything of its own above and below it. */
+.change-plan:focus-visible {
+  outline: none;
+}
+
+.plan-details:has(.change-plan:focus-visible) {
+  border-radius: 2px;
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+
+/* Words that can be tapped, with a full-size tap target around them. */
+.text-button {
+  min-width: 44px;
+  height: 44px;
+  color: var(--teal);
+  font-weight: 600;
+  text-align: left;
+}
+
+/* Around the words alone, as on the plan screen's offer. */
+.text-button:focus-visible {
+  outline: none;
+}
+
+.text-button:focus-visible > span {
+  border-radius: 2px;
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+
+/* Over the rest of the row, which opens the plan. */
+.cancel-plan {
+  position: relative;
+  grid-area: 4 / 1;
+  justify-self: start;
+}
+
+/* A plan that a long list scrolls to stops above the bar, not behind it. */
+.plans-screen:has(.undo-bar:not([inert])) {
+  scroll-padding-bottom: var(--bar);
+}
+
+/* At the bottom of the screen, near the thumb. A long list scrolls behind it. */
+.undo-bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--bar);
+  margin: calc(-1 * var(--bar)) calc(-1 * var(--edge)) 0;
+  padding: 8px var(--edge) max(24px, env(safe-area-inset-bottom));
+  background: var(--background);
+  /* On small phones the longest day still leaves room for the button. */
+  font-size: min(16px, 5cqi);
+  line-height: 22px;
+  white-space: nowrap;
+  transition: opacity var(--glide);
+}
+
+/* The words rise within the bar. A bar waiting below its place would give the screen
+   something to scroll to. */
+.undo-bar > * {
+  transition: translate var(--glide);
+}
+
+.undo-bar[inert] > * {
+  translate: 0 16px;
+}
+
+.undo-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 var(--edge) auto;
+  border-top: 1px solid var(--line);
+}
+
+.undo-bar p {
+  /* The words share the line's exact height, so they sit level with the button. */
+  display: flex;
+}
+
+.undo-bar .text-button {
+  text-align: right;
+}
+
+.undo-bar[inert] {
+  visibility: hidden;
+  opacity: 0;
+  /* Stays visible until it has faded. */
+  transition:
+    opacity var(--glide),
+    visibility 0s 250ms;
+}
+
 /* A stand-in for the phone's own lock screen, so its colours are not the app's.
-   They come from docs/mockups/3-nudge.png. */
+   They come from docs/mockups/3-nudge.png. The picture is the user's own, so it
+   stays the same in the dark. */
 .lock-screen {
   position: absolute;
   inset: 0;
@@ -559,13 +1298,18 @@ button:focus-visible {
   inset: min(264px, 31.3cqh) 16px auto;
   overflow: clip;
   border-radius: 24px;
-  background: #f4f6f9;
-  color: #14202e;
+  background: var(--nudge);
+  color: var(--nudge-text);
   transition: translate var(--slide);
 }
 
 .lock-screen[inert] .nudge {
   translate: 0 -32px;
+}
+
+/* It only takes focus to hold the user's place while it replies. It is not a control. */
+.nudge:focus {
+  outline: none;
 }
 
 /* The first nudge is new to the page, so it needs a place to start from. */
@@ -598,7 +1342,7 @@ button:focus-visible {
 }
 
 .nudge-age {
-  color: #56626f;
+  color: var(--nudge-grey);
   font-size: 13px;
   white-space: nowrap;
 }
@@ -608,44 +1352,155 @@ button:focus-visible {
   justify-items: end;
 }
 
-.nudge-message {
+/* Once answered, the message and the buttons fold away and the reply fades in where
+   the message began. Folding a grid row lets the height glide without measuring it. */
+.nudge-words,
+.nudge-answers {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--glide);
+}
+
+.answered .nudge-words,
+.answered .nudge-answers {
+  grid-template-rows: 0fr;
+}
+
+.nudge-words {
+  position: relative;
   grid-column: 2 / -1;
+  /* Room for the reply, which is one line. */
+  min-height: 22px;
   margin-top: 2px;
   font-size: 16px;
   line-height: 22px;
 }
 
+.nudge-message,
 .nudge-buttons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  border-top: 1px solid #d9dfe6;
+  min-height: 0;
+  overflow: clip;
+  transition: opacity var(--glide);
+}
+
+.answered .nudge-message,
+.answered .nudge-buttons {
+  visibility: hidden;
+  opacity: 0;
+  /* Stays visible until it has faded. */
+  transition:
+    opacity var(--glide),
+    visibility 0s 250ms;
+}
+
+.nudge-reply {
+  position: absolute;
+  inset: 0 0 auto;
+  opacity: 0;
+  transition: opacity var(--glide);
+}
+
+.answered .nudge-reply {
+  opacity: 1;
+}
+
+@starting-style {
+  .answered .nudge-reply {
+    opacity: 0;
+  }
+}
+
+.nudge-buttons {
+  display: flex;
+  border-top: 1px solid var(--nudge-line);
 }
 
 .nudge-buttons button {
+  flex: 1 1 0;
+  min-width: 0;
   height: 50px;
   font-size: 16px;
   font-weight: 500;
   white-space: nowrap;
 }
 
-.nudge-buttons button + button {
-  border-left: 1px solid #d9dfe6;
+.nudge-buttons .remind {
+  overflow: clip;
+  transition:
+    flex-grow var(--glide),
+    opacity var(--glide);
+}
+
+/* The line between the buttons. It takes no width of its own, so it moves with the
+   edge of "Got it" and fades with the label when this button folds away. */
+.nudge-buttons .remind::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 1px;
+  background: var(--nudge-line);
+}
+
+/* Once a reminder would come too late, "Got it" glides over to fill the row. */
+.nudge-buttons .too-late {
+  flex-grow: 0;
+  visibility: hidden;
+  opacity: 0;
+  /* Stays visible until it has faded. */
+  transition:
+    flex-grow var(--glide),
+    opacity var(--glide),
+    visibility 0s 250ms;
 }
 
 .nudge-buttons .got-it {
   font-weight: 700;
 }
 
-/* Inside the edge, because the nudge's rounded corners would cut off an outer ring. */
-.nudge-buttons button:focus-visible {
-  border-radius: 8px;
-  outline-color: #14202e;
-  outline-offset: -5px;
+/* The ring sits inside the button and follows the nudge's rounded corners, which
+   would cut off any other. */
+.nudge-buttons button {
+  position: relative;
 }
 
-/* The old and new words share one place while they swap. */
+.nudge-buttons button:focus-visible {
+  outline: none;
+}
+
+.nudge-buttons button:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 2px solid;
+  border-radius: 6px;
+}
+
+/* As far from the line between the buttons as from the nudge's edge. */
+.nudge-buttons .remind::after {
+  right: 4px;
+}
+
+.nudge-buttons button:first-child::after,
+.nudge-buttons .too-late + .got-it::after {
+  border-bottom-left-radius: 21px;
+}
+
+.nudge-buttons button:last-child::after {
+  border-bottom-right-radius: 21px;
+}
+
+/* The old and new words share one place while they swap. That place is as wide as the
+   longer of the two, so text-align has to match the side the words are held at. With any
+   other, they hop sideways once the longer ones are gone. */
 .cross-fade {
   display: inline-grid;
+}
+
+/* An empty line, silent for screen readers. It lines the words up with the text around them.
+   Without it they jump up or down when they replace no words at all. */
+.cross-fade::before {
+  content: '\200b' / '';
+  grid-area: 1 / 1;
 }
 
 .cross-fade > * {
@@ -664,26 +1519,41 @@ button:focus-visible {
   }
 }
 
-/* Nothing slides. Colours and words still fade, and so does the plan, over an
-   opening screen that stays where it is. */
+/* Nothing slides. Colours and words still fade, and so does the screen moved
+   to, over the one before it, which stays where it is. */
 @media (prefers-reduced-motion: reduce) {
   .screen[inert] {
     translate: none;
   }
 
-  .opening-screen[inert] {
-    transition: visibility 0s 300ms;
-  }
-
-  .plan-screen {
+  .area-screen,
+  .fee-screen,
+  .plan-screen,
+  .plans-screen,
+  .change-screen,
+  .plan {
     transition: opacity var(--glide);
   }
 
-  .plan-screen[inert] {
+  .area-screen[inert],
+  .fee-screen[inert],
+  .plan-screen[inert],
+  .plans-screen[inert],
+  .change-screen[inert] {
     opacity: 0;
     transition:
       opacity var(--glide),
       visibility 0s 300ms;
+  }
+
+  .opening-screen[inert],
+  .behind[inert] {
+    opacity: 1;
+    transition: visibility 0s 300ms;
+  }
+
+  .undo-bar[inert] > * {
+    translate: none;
   }
 
   .nudge {
@@ -694,19 +1564,45 @@ button:focus-visible {
     translate: none;
   }
 
+  .nudge-words,
+  .nudge-answers {
+    transition: none;
+  }
+
+  .nudge-buttons .remind {
+    transition: opacity var(--glide);
+  }
+
   .day-marker-layer {
     transition: none;
   }
 
-  .hour-bar {
-    transition: background-color var(--glide);
+  .fee-marker,
+  .reminder-area,
+  .plans {
+    transition: none;
+  }
+
+  .hour-bar,
+  .usual-bar {
+    transition: background-color var(--tint);
   }
 
   .fee-bar {
     transition:
       opacity var(--glide),
-      background-color var(--glide);
+      background-color var(--tint);
   }
+}
+
+/* Invisible. As big as the area a double tap can wander over. */
+.tap-guard {
+  position: fixed;
+  z-index: 1;
+  width: 96px;
+  height: 96px;
+  translate: -50% -50%;
+  touch-action: manipulation;
 }
 
 /* Not part of the app, so it borrows none of its look. On a phone the app fills
@@ -737,6 +1633,10 @@ button:focus-visible {
   gap: 10px;
 }
 
+.test-clock-buttons :last-child {
+  grid-column: 1 / -1;
+}
+
 .test-clock button {
   height: 44px;
   border: 1px solid var(--grey);
@@ -764,7 +1664,7 @@ button:focus-visible {
     width: 390px;
     height: 844px;
     border-radius: 44px;
-    box-shadow: 0 0 0 10px var(--text);
+    box-shadow: 0 0 0 10px var(--frame);
   }
 }
 

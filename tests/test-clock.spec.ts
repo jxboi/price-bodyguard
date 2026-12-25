@@ -115,6 +115,6 @@ test('changing screens after using the control shows the new screen from its top
 
   await scrollToControl()
   await page.getByRole('button', { name: 'Nudge me', exact: true }).tap()
-  await expect(page.getByText('Tampines', { exact: true })).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('.area')).toBeInViewport({ ratio: 1 })
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
 })

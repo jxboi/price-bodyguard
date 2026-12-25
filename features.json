@@ -96,7 +96,7 @@
       "It replies \"Nice. Enjoy your dinner.\"",
       "Skipping the clock to 10pm brings no further nudge for that plan"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "remind",
@@ -107,7 +107,7 @@
       "At 5:15 the reminder appears with the agreed wording and only a \"Got it\" button",
       "No third message ever appears"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "cheap-later",
@@ -118,7 +118,7 @@
       "The message does not claim a saving",
       "The drafted wording is listed in docs/for-owner.md"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "plan-survives",
@@ -127,7 +127,7 @@
     "checks": [
       "Set a plan, reload, skip to 5pm: the nudge still appears once"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "accessible",
@@ -139,6 +139,195 @@
       "With reduced motion on, nothing slides",
       "Tap targets are at least 44 px high"
     ],
-    "status": "failing"
+    "status": "passing"
+  },
+  {
+    "id": "cheaper-nearby",
+    "screen": "plan",
+    "description": "When the chosen time is expensive, a cheaper time nearby is offered",
+    "checks": [
+      "Thursday 7pm offers \"Or eat at 9pm, usually $5 to $7\", Thursday 6pm offers 5pm at \"$4 to $6\", and Monday 7pm offers 8pm at \"$6 to $10\"",
+      "The offer is only there when the chosen time's bar is orange, and nothing else on the screen moves when it comes or goes",
+      "Tapping it picks that time: the bars, fee and message change smoothly, and \"Nudge me\" then sets a plan for that time",
+      "At 390 px and 320 px the offer is on one line and the plan screen fits without scrolling",
+      "It can be used by keyboard with a visible focus, is at least 44 px high, and the new time is announced",
+      "The drafted wording is listed in docs/for-owner.md"
+    ],
+    "status": "passing"
+  },
+  {
+    "id": "pick-up",
+    "screen": "plan",
+    "description": "When the chosen time is expensive, picking it up yourself is offered",
+    "checks": [
+      "Thursday 7pm says, next to the cheaper time, that picking it up yourself has no delivery fee",
+      "It is only there when the chosen time's bar is orange, and nothing else on the screen moves when it comes or goes",
+      "It only informs: the time picked, the message and the plan that \"Nudge me\" sets stay the same",
+      "At 390 px and 320 px it does not wrap, and the plan screen fits without scrolling",
+      "The drafted wording is listed in docs/for-owner.md"
+    ],
+    "status": "passing"
+  },
+  {
+    "id": "see-plans",
+    "screen": "plans",
+    "description": "The plans that are set can be seen in one place",
+    "checks": [
+      "With a plan set, tapping the line about it on the opening screen slides forward to \"Your plans\", and the back arrow slides the other way. With no plan set, the line cannot be tapped",
+      "Each plan shows its day and time, its usual fee and when the nudge comes: Thursday 7pm shows \"$11 to $17\" and \"I'll nudge you at 5pm.\", Thursday 10pm shows \"$4 to $6\" and \"I'll nudge you then.\"",
+      "A reminder on its way is listed too, together with a plan for another day",
+      "Once a plan's nudge has come it is no longer listed, and when nothing is left the app is back on the opening screen",
+      "At 390 px and 320 px nothing wraps or is cut off, on the opening screen's line too",
+      "It can be used by keyboard with a visible focus, the line is at least 44 px high to tap, and it has a name a screen reader can read",
+      "The drafted wording is listed in docs/for-owner.md"
+    ],
+    "status": "passing"
+  },
+  {
+    "id": "change-plan",
+    "screen": "plans",
+    "description": "A plan can be moved to another day or time",
+    "checks": [
+      "Tapping a plan in \"Your plans\" slides forward to the plan screen with that plan's day and time picked",
+      "Saving a new day or time changes that plan instead of adding one, and shows it changed in \"Your plans\"",
+      "The nudge comes for the new day and time, and never for the old one",
+      "Going back without saving leaves the plan as it was",
+      "A changed plan survives a reload",
+      "The drafted wording is listed in docs/for-owner.md"
+    ],
+    "status": "passing"
+  },
+  {
+    "id": "cancel-plan",
+    "screen": "plans",
+    "description": "A plan can be cancelled",
+    "checks": [
+      "A plan can be cancelled from \"Your plans\" without a question first, and it glides away",
+      "A plan cancelled by mistake can be brought back with one tap, for a moment",
+      "A cancelled plan never nudges, after a reload too, and a reminder on its way can be cancelled the same way",
+      "With no plan left, the opening screen says \"Eating later? I'll remind you in time.\" again",
+      "It can be used by keyboard with a visible focus, and is at least 44 px high",
+      "The drafted wording is listed in docs/for-owner.md"
+    ],
+    "status": "passing"
+  },
+  {
+    "id": "more-plans",
+    "screen": "plans",
+    "description": "More than one plan can be set at a time",
+    "checks": [
+      "Setting Thursday 7pm and then Friday 8pm keeps both, and \"Your plans\" lists the soonest first",
+      "Each plan brings its own nudge at its own time, and answering one leaves the others as they were",
+      "The opening screen's line is about the next nudge to come once the app is opened again",
+      "Setting another time for an evening that already has a plan changes that plan, so one dinner never nudges twice",
+      "All plans survive a reload, and a plan saved before this feature is still there",
+      "With a plan for every day of the week, the list can be read to its end at 390 px and 320 px"
+    ],
+    "status": "passing"
+  },
+  {
+    "id": "add-fee",
+    "screen": "fee",
+    "description": "The fee the user sees right now can be added in a moment",
+    "checks": [
+      "Tapping \"Add the fee you see\" on the opening screen slides forward to \"What fee do you see?\", and the back arrow slides the other way and adds nothing",
+      "It starts at the usual fee for the hour it is now, $4 on Thursday 4pm, with the usual range marked on the slider and written below it",
+      "Dragging or tapping the slider and tapping minus or plus all change the big number, between $0 and $30, and the number and marker never disagree",
+      "\"Save fee\" goes back to the opening screen, where the line now says \"You saw $22. Change it\" for a $22 fee, until the hour is over",
+      "Tapping that line starts from the fee added, and saving again changes it instead of adding a second one",
+      "The fee survives a reload together with the plans, plans saved before this feature are still there, and \"Start over\" clears it. Nothing is sent anywhere",
+      "The usual fees, the advice and the nudges stay as they were",
+      "At 390 px and 320 px nothing wraps or is cut off, and the new screen fits without scrolling",
+      "It can be used by keyboard with a visible focus, every control is at least 44 px high and has a name a screen reader can read, and with reduced motion on nothing slides",
+      "The drafted wording is listed in docs/for-owner.md"
+    ],
+    "status": "passing"
+  },
+  {
+    "id": "remove-fee",
+    "screen": "fee",
+    "description": "A fee added by mistake can be taken back",
+    "checks": [
+      "A fee added this hour can be removed from the screen where it is changed, without a question first",
+      "The opening screen then says \"Add the fee you see\" again, after a reload too",
+      "With no fee added this hour, nothing on the screen offers to remove one",
+      "It can be used by keyboard with a visible focus, and is at least 44 px high",
+      "The drafted wording is listed in docs/for-owner.md"
+    ],
+    "status": "passing"
+  },
+  {
+    "id": "fees-in-forecast",
+    "screen": "none",
+    "description": "How the forecast would use the fees the user adds is tested on its own, and the app keeps its sample prices",
+    "checks": [
+      "The rule is in src/forecast.ts, and README has the command that tests it alone on a few made-up weeks of fees",
+      "In the rule, a fee dearer than usual makes the usual range for that day and hour dearer, and a cheaper one makes it cheaper. Every other day and hour stays as it was",
+      "In the rule, one odd fee moves the usual fee only part of the way, and seeing the same fee again the next week moves it further",
+      "In the rule, changing or removing a fee changes the usual fee with it, and with none left the sample prices are back exactly",
+      "In the app nothing changes: with weeks of dear fees added, the big fee, the list, the advice, the plan screen, \"Your plans\" and the nudge still use the sample prices",
+      "What the test showed, and what it means for using the fees for real, is in docs/decisions.md and docs/for-owner.md"
+    ],
+    "status": "passing"
+  },
+  {
+    "id": "choose-area",
+    "screen": "area",
+    "description": "The user can choose another area, and the app shows that area's sample prices",
+    "checks": [
+      "Tapping \"Tampines\" at the top of the opening screen slides forward to \"Where are you eating?\", with Bedok, Jurong East, Orchard, Punggol and Tampines, each with its usual fee right now, and the back arrow slides the other way and changes nothing",
+      "The area in use is marked, for a screen reader too, and \"Sample prices\" is in view",
+      "Tapping another area goes back to the opening screen, where its name is at the top and the big fee, the advice and the list of hours are the ones for that area",
+      "The plan screen and \"What fee do you see?\" use the chosen area's usual fees too, and a plan set there nudges with that area's saving",
+      "The numbers match docs/areas.md, no two areas are the same, and those for Tampines are still the ones in docs/first-slice.md",
+      "A plan or reminder set before the area is changed keeps its usual fee, its nudge time and its saving, also when it is changed to another time",
+      "The area survives a reload. What was saved before this feature opens in Tampines with its plans still there, and \"Start over\" goes back to Tampines",
+      "At 390 px and 320 px nothing wraps or is cut off, the new screen fits without scrolling, and the opening screen's top line fits \"Jurong East\"",
+      "It can be used by keyboard with a visible focus, every control is at least 44 px high and has a name a screen reader can read, and with reduced motion on nothing slides",
+      "The drafted wording is listed in docs/for-owner.md"
+    ],
+    "status": "passing"
+  },
+  {
+    "id": "plan-area",
+    "screen": "plans",
+    "description": "A plan for another area than the one in use says which area it is for",
+    "checks": [
+      "With a plan set in Bedok and the app then on Tampines, \"Your plans\", the opening screen's line and the screen where the plan is changed all make clear that it is for Bedok",
+      "The nudge and the reminder for such a plan make clear which area they are about",
+      "With every plan in the area in use, no area is added and the agreed words stay exactly as they were",
+      "Changing the area back and forth changes only whether the area is named, and the words glide or fade",
+      "At 390 px and 320 px nothing wraps or is cut off, with \"Jurong East\" and the longest promise too, except in the nudge, which may take another line",
+      "The drafted wording is listed in docs/for-owner.md"
+    ],
+    "status": "passing"
+  },
+  {
+    "id": "fee-area",
+    "screen": "fee",
+    "description": "A fee the user adds belongs to the area it was seen in",
+    "checks": [
+      "A fee added in Bedok shows as \"You saw $22. Change it\" only while the app is on Bedok, and another area says \"Add the fee you see\"",
+      "In one hour each area can hold a fee of its own, and changing or removing one leaves the others as they were",
+      "Fees added before there were areas count as Tampines, and every fee survives a reload with its area",
+      "In the rule in src/forecast.ts, a fee moves the usual fee of its own area only",
+      "The app still shows the sample prices, whatever fees were added"
+    ],
+    "status": "passing"
+  },
+  {
+    "id": "dark-mode",
+    "screen": "all",
+    "description": "With the phone set to dark, the whole app is dark, and light stays the default look",
+    "checks": [
+      "With the phone set to dark, every screen, the nudge and the test control use the dark colours in docs/design.md, from the first frame of a load and all through every slide and fade",
+      "With the phone set to light, or with no setting, every screen looks exactly as it did before",
+      "In dark, all text has a contrast of at least 4.5 to 1 with what is behind it, and bars, markers, icons that can be tapped and focus rings at least 3 to 1. The hours not picked on the plan screen are pale on purpose, but no paler than in light",
+      "In dark, cheap is still teal and expensive still orange, and the picked day, time and area stand out as clearly as in light",
+      "When the phone's setting changes while the app is open, every colour fades over in 200 to 300 ms with nothing moving, and the screen, the day and time picked and the plans stay as they were",
+      "The phone's bars around the app take the app's background colour, light or dark",
+      "No screen has a setting, a word or a button for it"
+    ],
+    "status": "passing"
   }
 ]
