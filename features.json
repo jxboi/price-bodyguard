@@ -336,7 +336,7 @@
       "\"Remind in 15 min\" is offered only while the reminder would still come before the fee climbs",
       "README.md and the tests use the new words"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "price-under-bars",
