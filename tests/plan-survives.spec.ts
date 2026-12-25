@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 
 const nudgeAt7 =
-  "Hey, dinner at 7 tonight, right? Delivery's about to get expensive. Order by 5:30 and you'll save around $9."
-const noPlan = "Eating later? I'll remind you in time."
+  "Hey, ordering at 7 tonight, right? Delivery's about to get expensive. Order before 6 and you'll save around $9."
+const noPlan = "Ordering later? I'll remind you in time."
 
 const lockScreen = (page: Page) => page.getByRole('region', { name: 'Lock screen' })
 const message = (page: Page) => page.locator('.nudge-message')
@@ -72,7 +72,7 @@ test('a reminder on its way survives a reload, even mid-reply, and comes once', 
   await expect(lockScreen(page)).toBeHidden()
   await expect(actionLabel(page)).toHaveText("I'll nudge you again at 5:15pm.")
   await skip(page, '15 min')
-  await expect(message(page)).toContainText('Me again. 15 minutes left')
+  await expect(message(page)).toContainText('Me again. The fee climbs around 6.')
 
   await gotIt(page).tap()
   await page.reload()

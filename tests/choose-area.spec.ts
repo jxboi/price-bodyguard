@@ -105,7 +105,7 @@ test('choosing an area changes every usual fee', async ({ page }) => {
   await plan.locator('.main-button').tap()
   await settle(page)
   await skip(page, 'to 5pm')
-  await expect(page.locator('.nudge-message')).toContainText("Order by 5:30 and you'll save around $10.")
+  await expect(page.locator('.nudge-message')).toContainText("Order before 6 and you'll save around $10.")
 })
 
 test('a plan and its reminder keep the area they were set for', async ({ page }) => {

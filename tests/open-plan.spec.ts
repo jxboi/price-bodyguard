@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 const openButton = (page: Page) => page.getByRole('button', { name: 'Nudge me before it climbs' })
 const back = (page: Page) => page.getByRole('button', { name: 'Back' })
-const planHeading = (page: Page) => page.getByRole('heading', { name: 'When are you eating?' })
+const planHeading = (page: Page) => page.getByRole('heading', { name: 'When are you ordering?' })
 const feeHeading = (page: Page) => page.getByRole('heading', { name: 'Usual delivery fee right now' })
 
 /** Clicks a button and records where both screens are, on every frame, until they stop. */
@@ -38,7 +38,7 @@ test('the main button is in view, full width, without an icon', async ({ page })
   const box = (await button.boundingBox())!
   expect(box).toEqual({ x: 24, y: height - 24 - 54, width: width - 48, height: 54 })
 
-  const label = page.getByText("Eating later? I'll remind you in time.", { exact: true })
+  const label = page.getByText("Ordering later? I'll remind you in time.", { exact: true })
   await expect(label).toBeInViewport({ ratio: 1 })
   const labelBox = (await label.boundingBox())!
   expect(labelBox.y + labelBox.height).toBeLessThan(box.y)

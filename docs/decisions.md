@@ -2,6 +2,11 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-25: On the plan screen the price runs through the dollars from the old fee to the new one, in step with the bars. It keeps its place, and the old and new price never overlap. "to" and the second fee slide straight to their new place, and the first fee skips dollars too wide for the room it has at that moment, such as "$10" on the way from "$11" to "$9". On the way it may use 4 px of the space before "to", so that it counts along with the bars in steps of at most $2. Every digit keeps its shape. A plain fade would be simpler, but the check asks for the price to glide. With less motion set on the phone it fades, as before.
+- 2026-12-25: The space for the line about the saving is always kept, so nothing moves when it goes. The bars on small phones take the height that the two dropped lines gave up.
+- 2026-12-25: A nudge for a time when waiting is fine also leaves when the fee climbs. With no climb left that evening, such as at 9pm or 10pm, it leaves when its hour is over, because the fee it names is for that hour. The old limit of 30 minutes went with "Order by 5:30".
+- 2026-12-25: From an hour on, a nudge says how long ago it came in whole hours, "1 hr ago", as phones do. In Punggol it can wait until 6:45, and "105 min ago" pushed the app's name onto a second line on a small phone.
+- 2026-12-25: Every screen heading is 30 px instead of 32, as measured in the new plan mockup, and a little smaller on small phones. "When are you ordering?" is longer than the old words and ran past the right edge.
 - 2026-12-25: The owner changed the plan screen and the nudge. The app asks when the user is ordering, because the fee is set then. The price moves under the bars with the saving below it. The cheaper-time and pick-up lines are dropped, so the features `cheaper-nearby` and `pick-up` are removed. The cut-off is when the fee climbs, not 5:30. This replaces older lines that say otherwise.
 - 2026-12-25: The way to add a fee moves from under the big price to a quiet line under the hours. The owner chose it: the app should help before it asks, and few people will add fees. It replaces older lines that name "Add the fee you see".
 - 2026-12-24: Dark mode is one feature. It is one set of colours that every screen shares, so half of it could not be shipped or judged.

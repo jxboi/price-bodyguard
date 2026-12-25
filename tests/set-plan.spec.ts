@@ -26,7 +26,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => document.fonts.ready)
   await page.getByRole('button', { name: 'Nudge me before it climbs' }).tap()
-  await expect(page.getByRole('heading', { name: 'When are you eating?' })).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('heading', { name: 'When are you ordering?' })).toBeInViewport({ ratio: 1 })
 })
 
 test('starts on Thursday 7pm with its fee and an early nudge', async ({ page }) => {
@@ -57,7 +57,7 @@ test('the heading, fee and message match every day and time, on one line each', 
           : "Cheap by then. I'll nudge you when it's time.",
       )
       const lines = await page
-        .locator('.plan-screen .action .cross-fade > :not(.leaving)')
+        .locator('.plan-screen :is(.plan-fee-label .cross-fade > :not(.leaving), .plan-fee-range, .promise .cross-fade > :not(.leaving))')
         .evaluateAll((texts) => texts.map((text) => ({ count: text.getClientRects().length, right: text.getBoundingClientRect().right })))
       expect(lines).toHaveLength(3)
       for (const line of lines) {

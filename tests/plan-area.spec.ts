@@ -67,7 +67,7 @@ test('a plan for another area says so on every screen it is on', async ({ page }
   await row(page).getByRole('button', { name: 'Change Thursday 7pm in Bedok' }).tap()
   await settle(page)
   await expect(change(page).locator('.area-tag')).toHaveText('Bedok')
-  await expect(change(page).getByRole('heading', { name: 'When are you eating?' })).toHaveAccessibleDescription('Bedok')
+  await expect(change(page).getByRole('heading', { name: 'When are you ordering?' })).toHaveAccessibleDescription('Bedok')
   await change(page).getByRole('radio', { name: '8pm' }).tap()
   await change(page).locator('.main-button').tap()
   await settle(page)
@@ -80,7 +80,7 @@ test('the nudge and the reminder name the other area', async ({ page }) => {
   await choose(page, 'Tampines')
   await skip(page, 'to 5pm')
   await expect(message(page)).toHaveText(
-    "Hey, dinner at 7 tonight in Bedok, right? Delivery's about to get expensive. Order by 5:30 and you'll save around $8.",
+    "Hey, ordering at 7 tonight in Bedok, right? Delivery's about to get expensive. Order before 6 and you'll save around $8.",
   )
   await page.getByRole('button', { name: 'Remind in 15 min' }).tap()
   await expect(line(page).locator('.area-tag')).toHaveText('Bedok')
@@ -90,7 +90,7 @@ test('the nudge and the reminder name the other area', async ({ page }) => {
   await expect(row(page).locator('.area-tag')).toHaveText('Bedok')
   await skip(page, '15 min')
   await expect(message(page)).toHaveText(
-    "Me again. 15 minutes left before the fee climbs in Bedok. Order by 5:30 and you'll save around $8.",
+    "Me again. The fee climbs around 6 in Bedok. Order before then and you'll save around $8.",
   )
 })
 
@@ -99,13 +99,13 @@ test('so do the nudge when waiting is fine, and the ones where the fee climbs la
   await start(page, { time: thursday + 21 * 60, area: 'Tampines', plans: [plan], seen: [] })
   await skip(page, 'to 10pm')
   await expect(message(page)).toHaveText(
-    "Hey, dinner at 10 tonight in Jurong East, right? Delivery's cheap now, usually $4 to $6. Good time to order.",
+    "Hey, ordering at 10 tonight in Jurong East, right? Delivery's cheap now, usually $4 to $6. Good time to order.",
   )
 
   const punggol = { ...jurongTonight, area: 'Punggol' }
   await start(page, { time: thursday + 17 * 60, area: 'Tampines', plans: [punggol], seen: [] })
   await expect(message(page)).toHaveText(
-    "Hey, dinner at 7 tonight in Punggol, right? The fee climbs around 7. Order before then and you'll save around $7.",
+    "Hey, ordering at 7 tonight in Punggol, right? The fee climbs around 7. Order before then and you'll save around $7.",
   )
   await page.getByRole('button', { name: 'Remind in 15 min' }).tap()
   await skip(page, '15 min')
@@ -304,5 +304,5 @@ test('tapping the area opens what it is about', async ({ page }) => {
   await tapMiddle(line(page).locator('.area-tag .cross-fade'))
   await expect(page.getByRole('heading', { name: 'Your plans' })).toBeFocused()
   await tapMiddle(row(page).locator('.area-tag .cross-fade'))
-  await expect(change(page).getByRole('heading', { name: 'When are you eating?' })).toBeFocused()
+  await expect(change(page).getByRole('heading', { name: 'When are you ordering?' })).toBeFocused()
 })

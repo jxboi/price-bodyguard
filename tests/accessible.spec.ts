@@ -68,13 +68,12 @@ test('a whole evening works by keyboard alone', async ({ page }) => {
   await expect(opening(page).getByRole('button', { name: 'Seeing a different fee?' })).toBeFocused()
   await press(page, 'Tab', 'Enter')
 
-  await expect(page.getByRole('heading', { name: 'When are you eating?' })).toBeFocused()
+  await expect(page.getByRole('heading', { name: 'When are you ordering?' })).toBeFocused()
   await press(page, 'Tab')
   await expect(plan(page).getByRole('radio', { name: 'Thursday' })).toBeFocused()
   await press(page, 'Tab', 'ArrowRight')
   await expect(plan(page).getByRole('radio', { name: '8pm' })).toBeChecked()
-  // 8pm is expensive, so the offer of a cheaper time comes before the button.
-  await press(page, 'Tab', 'Tab', 'Enter')
+  await press(page, 'Tab', 'Enter')
   await expect(page.getByText("Thursday 8pm. I'll nudge you at 5pm.")).toBeVisible()
 
   await press(page, 'Tab', 'Tab', 'Enter')
@@ -103,7 +102,6 @@ test('every control shows when it has the focus', async ({ page }) => {
   await expectRing(plan(page).getByRole('button', { name: 'Back' }))
   await expectRing(plan(page).locator('.day-picker').getByRole('radio', { checked: true }))
   await expectRing(plan(page).locator('.hour-picker').getByRole('radio', { checked: true }))
-  await expectRing(plan(page).getByRole('button', { name: 'Or eat at 9pm' }))
   await expectRing(plan(page).getByRole('button', { name: 'Nudge me' }))
   await press(page, 'Shift')
   await plan(page).getByRole('button', { name: 'Back' }).focus()
@@ -166,8 +164,8 @@ test('every control has a name and is at least 44 px high', async ({ page }) => 
   await plan(page).getByRole('button', { name: 'Back' }).tap()
   await openNudge(page)
   await checkControls()
-  // The area, the line about the fee, 7 days and a button, then back and 5 areas, then back, 2 steps, a slider and a button, then back, 7 days, 6 hours, a cheaper time and a button, then 2 answers, and the test control's 3 each time.
-  expect(seen).toHaveLength(10 + 6 + 5 + 16 + 2 + 3 * 5)
+  // The area, the line about the fee, 7 days and a button, then back and 5 areas, then back, 2 steps, a slider and a button, then back, 7 days, 6 hours and a button, then 2 answers, and the test control's 3 each time.
+  expect(seen).toHaveLength(10 + 6 + 5 + 15 + 2 + 3 * 5)
 })
 
 test('the selected day and time are announced', async ({ page }) => {

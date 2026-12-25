@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 const message = (time: number, range: string) =>
-  `Hey, dinner at ${time} tonight, right? Delivery's cheap now, usually ${range}. Good time to order.`
+  `Hey, ordering at ${time} tonight, right? Delivery's cheap now, usually ${range}. Good time to order.`
 
 const lockScreen = (page: Page) => page.getByRole('region', { name: 'Lock screen' })
 const nudge = (page: Page) => page.locator('.nudge-message')
@@ -55,7 +55,7 @@ test('"Got it" replies and ends the plan', async ({ page }) => {
   await page.getByRole('button', { name: 'Got it' }).tap()
   await expect(lockScreen(page).getByText('Nice. Enjoy your dinner.', { exact: true })).toBeVisible()
   await expect(lockScreen(page)).toBeHidden()
-  await expect(actionLabel(page)).toHaveText("Eating later? I'll remind you in time.")
+  await expect(actionLabel(page)).toHaveText("Ordering later? I'll remind you in time.")
   await skip(page, '15 min')
   await expect(lockScreen(page)).toBeHidden()
   await skipQuietly(page, 10, 10)
@@ -71,15 +71,24 @@ test('a plan for another day nudges on that day, with its own time and fee', asy
   await expect(page.locator('.lock-date')).toHaveText('Friday 25 December')
 })
 
-test('a 5pm plan nudges at 5pm, and unanswered it leaves once 5:30 has passed', async ({ page }) => {
+test('with no climb to come, an unanswered nudge leaves after its own hour', async ({ page }) => {
+  await setPlan(page, 'Thursday', '9pm')
+  await skipQuietly(page, 5, 8)
+  await skip(page, 'to 9pm')
+  for (let quarter = 0; quarter < 3; quarter++) await skip(page, '15 min')
+  await expect(page.locator('.nudge-age')).toHaveText('45 min ago')
+  await skip(page, '15 min')
+  await expect(lockScreen(page)).toBeHidden()
+})
+
+test('a 5pm plan nudges at 5pm, and unanswered it leaves when the fee climbs at 6pm', async ({ page }) => {
   await setPlan(page, 'Thursday', '5pm')
   await skip(page, 'to 5pm')
   await expect(nudge(page)).toHaveText(message(5, '$4 to $6'))
-  await skip(page, '15 min')
-  await skip(page, '15 min')
-  await expect(page.locator('.nudge-age')).toHaveText('30 min ago')
+  for (let quarter = 0; quarter < 3; quarter++) await skip(page, '15 min')
+  await expect(page.locator('.nudge-age')).toHaveText('45 min ago')
   await expect(lockScreen(page).getByRole('button')).toHaveText(['Got it'])
   await skip(page, '15 min')
   await expect(lockScreen(page)).toBeHidden()
-  await skipQuietly(page, 6, 10)
+  await skipQuietly(page, 7, 10)
 })

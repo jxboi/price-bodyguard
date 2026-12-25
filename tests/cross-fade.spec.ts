@@ -113,13 +113,13 @@ test('no changing words move when the words they replace are gone', async ({ pag
   await expectWords(2)
   await back('.fee-screen')
   await page.locator('.opening-screen .main-button').tap()
-  // The two ways around, the label, the fee and the promise.
-  await expectWords(5)
+  // The label, the saving and the promise. The fee runs to its new dollars instead.
+  await expectWords(3)
   await back('.plan-screen')
   await page.locator('.see-plans').tap()
   await expectWords(4)
   await page.locator('.change-plan').tap()
-  await expectWords(6)
+  await expectWords(4)
   await back('.change-screen')
   await page.locator('.cancel-plan').tap()
   await expectWords(1)

@@ -336,7 +336,7 @@
       "\"Remind in 15 min\" is offered only while the reminder would still come before the fee climbs",
       "README.md and the tests use the new words"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "price-under-bars",
@@ -353,6 +353,6 @@
       "At 390 px and 320 px every line fits on one line and nothing overlaps, in light and dark",
       "The same layout is used when changing a plan"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]

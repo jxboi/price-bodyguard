@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-const reminderAt7 = "Me again. 15 minutes left before the fee climbs. Order by 5:30 and you'll save around $9."
+const reminderAt7 = "Me again. The fee climbs around 6. Order before then and you'll save around $9."
 
 const lockScreen = (page: Page) => page.getByRole('region', { name: 'Lock screen' })
 const message = (page: Page) => page.locator('.nudge-message')
@@ -19,10 +19,10 @@ async function setPlan(page: Page, day?: string, time?: string) {
   await page.getByRole('button', { name: 'Nudge me', exact: true }).tap()
 }
 
-/** Skips from 5pm to 5pm the next day, checking that nothing comes on the way. */
-async function skipQuietlyToNextDay(page: Page, day: string) {
-  for (const to of ['to 6pm', 'to 7pm', 'to 8pm', 'to 9pm', 'to 10pm', `to ${day} 4pm`]) {
-    await skip(page, to)
+/** Skips from 5pm, or the hour given, to 5pm the next day, checking that nothing comes on the way. */
+async function skipQuietlyToNextDay(page: Page, day: string, from = 5) {
+  for (let hour = from + 1; hour <= 11; hour++) {
+    await skip(page, hour === 11 ? `to ${day} 4pm` : `to ${hour}pm`)
     await expect(lockScreen(page)).toBeHidden()
   }
   await skip(page, 'to 5pm')
@@ -58,19 +58,19 @@ test('the reminder comes at 5:15 with only "Got it", and nothing comes after it'
   await expect(reply(page, 'Nice. Enjoy your dinner.')).toBeVisible()
   await skip(page, '15 min')
   await expect(lockScreen(page)).toBeHidden()
-  await expect(actionLabel(page)).toHaveText("Eating later? I'll remind you in time.")
+  await expect(actionLabel(page)).toHaveText("Ordering later? I'll remind you in time.")
   await skipQuietlyToNextDay(page, 'Fri')
   await expect(lockScreen(page)).toBeHidden()
 })
 
-test('an unanswered reminder leaves once 5:30 has passed', async ({ page }) => {
+test('an unanswered reminder leaves when the fee climbs at 6pm', async ({ page }) => {
   await remind(page).tap()
-  await skip(page, '15 min')
-  await skip(page, '15 min')
-  await expect(page.locator('.nudge-age')).toHaveText('15 min ago')
+  for (let quarter = 0; quarter < 3; quarter++) await skip(page, '15 min')
+  await expect(page.locator('.lock-time')).toHaveText('5:45')
+  await expect(page.locator('.nudge-age')).toHaveText('30 min ago')
   await skip(page, '15 min')
   await expect(lockScreen(page)).toBeHidden()
-  await skipQuietlyToNextDay(page, 'Fri')
+  await skipQuietlyToNextDay(page, 'Fri', 6)
   await expect(lockScreen(page)).toBeHidden()
 })
 
@@ -95,6 +95,11 @@ test('skipping the clock mid-reply unfolds the reminder in its place', async ({ 
 })
 
 test('a reminder that would come too late is not offered', async ({ page }) => {
+  for (const time of ['5:15', '5:30']) {
+    await skip(page, '15 min')
+    await expect(page.locator('.lock-time')).toHaveText(time)
+    await expect(remind(page)).toBeVisible()
+  }
   await skip(page, '15 min')
   await expect(remind(page)).toHaveCount(0)
   await expect(gotIt(page)).toBeVisible()
@@ -117,7 +122,7 @@ test('planning another day keeps the reminder, and both come', async ({ page }) 
   await expect(lockScreen(page)).toBeHidden()
   await expect(actionLabel(page)).toHaveText("Friday 7pm. I'll nudge you at 5pm.")
   await skipQuietlyToNextDay(page, 'Fri')
-  await expect(message(page)).toContainText('Hey, dinner at 7 tonight, right?')
+  await expect(message(page)).toContainText('Hey, ordering at 7 tonight, right?')
   await expect(lockScreen(page).getByRole('button')).toHaveText(['Remind in 15 min', 'Got it'])
 })
 

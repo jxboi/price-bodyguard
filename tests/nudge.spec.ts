@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 const thursdayAt7 =
-  "Hey, dinner at 7 tonight, right? Delivery's about to get expensive. Order by 5:30 and you'll save around $9."
+  "Hey, ordering at 7 tonight, right? Delivery's about to get expensive. Order before 6 and you'll save around $9."
 
 const lockScreen = (page: Page) => page.getByRole('region', { name: 'Lock screen' })
 const nudge = (page: Page) => page.locator('.nudge-message')
@@ -70,14 +70,41 @@ test('with no plan set, nothing nudges', async ({ page }) => {
   }
 })
 
-test('an unanswered nudge ages, then leaves once 5:30 has passed', async ({ page }) => {
+test('an unanswered nudge ages, then leaves when the fee climbs at 6pm', async ({ page }) => {
   await setPlan(page)
   await skipTo(page, 5)
-  for (const [time, age] of [['5:15', '15 min ago'], ['5:30', '30 min ago']]) {
+  for (const [time, age] of [['5:15', '15 min ago'], ['5:30', '30 min ago'], ['5:45', '45 min ago']]) {
     await skip(page, '15 min')
     await expect(page.locator('.lock-time')).toHaveText(time)
     await expect(page.locator('.nudge-age')).toHaveText(age)
   }
+  await skip(page, '15 min')
+  await expect(lockScreen(page)).toBeHidden()
+})
+
+test('the top line stays on one line, and nothing drops, however long the nudge waits', async ({ page }) => {
+  // The fee climbs latest in Punggol, so a nudge can wait there the longest.
+  const plan = { area: 'Punggol', day: 'Thu', hour: 19, nudgeAt: 5340 }
+  const kept = JSON.stringify({ time: 5340, area: 'Punggol', plans: [plan], seen: [] })
+  await page.evaluate((kept) => localStorage.setItem('price-bodyguard', kept), kept)
+  await page.reload()
+  await page.evaluate(() => document.fonts.ready)
+  const places = () =>
+    page.evaluate(async () => {
+      await Promise.allSettled(document.getAnimations().map((animation) => animation.finished))
+      const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect()
+      // Within the nudge, because reaching for the test control scrolls the page.
+      const top = (selector: string) => Math.round(box(selector).top - box('.nudge').top)
+      return { name: box('.nudge-app').height, message: top('.nudge-message'), buttons: top('.nudge-buttons') }
+    })
+  const start = await places()
+  expect(start.name).toBe(24)
+  for (const time of ['5:15', '5:30', '5:45', '6:00', '6:15', '6:30', '6:45']) {
+    await skip(page, '15 min')
+    await expect(page.locator('.lock-time')).toHaveText(time)
+    expect(await places(), time).toEqual(start)
+  }
+  await expect(page.locator('.nudge-age')).toHaveText('1 hr ago')
   await skip(page, '15 min')
   await expect(lockScreen(page)).toBeHidden()
 })
@@ -168,6 +195,8 @@ test('the line about a set plan stays on one line for every day and time', async
 test('the line between the buttons moves and fades with the button that folds away', async ({ page }) => {
   await setPlan(page)
   await skip(page, 'to 5pm')
+  // One more skip, to 5:45, folds the button away: a reminder would come too late.
+  for (let quarter = 0; quarter < 2; quarter++) await skip(page, '15 min')
   await page.waitForTimeout(400)
   const remind = page.locator('.remind')
   const fullWidth = (await remind.boundingBox())!.width
