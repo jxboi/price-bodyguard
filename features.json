@@ -328,6 +328,6 @@
       "The phone's bars around the app take the app's background colour, light or dark",
       "No screen has a setting, a word or a button for it"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
