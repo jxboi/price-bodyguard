@@ -157,8 +157,9 @@ export function replaceNotice(title: string): string {
   return `${title} replaced.`
 }
 
-/** How long ago the nudge came: "now" or "15 min ago". */
+/** How long ago the nudge came: "now", "15 min ago" or, from an hour on, "1 hr ago". */
 export function nudgeAge(nudge: Nudge, now: ClockTime): string {
   const minutes = now - nudge.at
-  return minutes === 0 ? 'now' : `${minutes} min ago`
+  if (minutes === 0) return 'now'
+  return minutes < 60 ? `${minutes} min ago` : `${Math.floor(minutes / 60)} hr ago`
 }

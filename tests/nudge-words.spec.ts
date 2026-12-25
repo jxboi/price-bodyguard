@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test'
 import { advice } from '../src/advice'
 import { areas } from '../src/areas'
+import { clockHour } from '../src/clock'
 import { days, isExpensive } from '../src/fees'
-import { currentNudge, remindLater } from '../src/nudge'
+import { currentNudge, nudgeAge, remindLater } from '../src/nudge'
 import { activatePlan, isWorthOrderingEarly, mealHours, saving } from '../src/plan'
 
 // The rules have no screen, so one run is enough.
@@ -63,6 +64,24 @@ test('messages leave when the fee climbs, and a reminder is offered only while i
       }
     }
   }
+})
+
+test('the age of any nudge or reminder is one of a few short ones', () => {
+  const ages = new Set<string>()
+  for (const area of areas) {
+    for (const day of days) {
+      for (const hour of mealHours) {
+        const plan = activatePlan({ area, day, hour }, monday4pm)
+        const reminder = remindLater(plan, plan.nudgeAt)
+        for (let now = plan.nudgeAt; clockHour(now) <= 22; now += 15) {
+          for (const nudge of [currentNudge([plan], undefined, now, area), currentNudge([], reminder, now, area)]) {
+            if (nudge) ages.add(nudgeAge(nudge, now))
+          }
+        }
+      }
+    }
+  }
+  expect([...ages].sort()).toEqual(['1 hr ago', '15 min ago', '30 min ago', '45 min ago', 'now'])
 })
 
 test('only Punggol climbs later than 6pm, from Monday to Thursday', () => {

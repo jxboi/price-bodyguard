@@ -82,6 +82,33 @@ test('an unanswered nudge ages, then leaves when the fee climbs at 6pm', async (
   await expect(lockScreen(page)).toBeHidden()
 })
 
+test('the top line stays on one line, and nothing drops, however long the nudge waits', async ({ page }) => {
+  // The fee climbs latest in Punggol, so a nudge can wait there the longest.
+  const plan = { area: 'Punggol', day: 'Thu', hour: 19, nudgeAt: 5340 }
+  const kept = JSON.stringify({ time: 5340, area: 'Punggol', plans: [plan], seen: [] })
+  await page.evaluate((kept) => localStorage.setItem('price-bodyguard', kept), kept)
+  await page.reload()
+  await page.evaluate(() => document.fonts.ready)
+  const places = () =>
+    page.evaluate(async () => {
+      await Promise.allSettled(document.getAnimations().map((animation) => animation.finished))
+      const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect()
+      // Within the nudge, because reaching for the test control scrolls the page.
+      const top = (selector: string) => Math.round(box(selector).top - box('.nudge').top)
+      return { name: box('.nudge-app').height, message: top('.nudge-message'), buttons: top('.nudge-buttons') }
+    })
+  const start = await places()
+  expect(start.name).toBe(24)
+  for (const time of ['5:15', '5:30', '5:45', '6:00', '6:15', '6:30', '6:45']) {
+    await skip(page, '15 min')
+    await expect(page.locator('.lock-time')).toHaveText(time)
+    expect(await places(), time).toEqual(start)
+  }
+  await expect(page.locator('.nudge-age')).toHaveText('1 hr ago')
+  await skip(page, '15 min')
+  await expect(lockScreen(page)).toBeHidden()
+})
+
 /** Skips to 5pm and records the lock screen and its nudge on every frame, until they stop. */
 const recordArrival = (page: Page) =>
   page.evaluate(async () => {
