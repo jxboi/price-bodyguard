@@ -64,7 +64,7 @@ export function LockScreen({ ref, nudge, reply, time, onRemind, onGotIt }: Props
             tabIndex={-1}
           >
             <div className="nudge-body" role="alert">
-              <img className="nudge-icon" src="/icon.svg" alt="" />
+              <img className="nudge-icon" src={`${import.meta.env.BASE_URL}icon.svg`} alt="" />
               <h2 className="nudge-app">Price bodyguard</h2>
               <span className="nudge-age">
                 <CrossFade text={nudgeAge(shown.nudge, shown.time)} />
