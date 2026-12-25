@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-25: The owner changed the plan screen and the nudge. The app asks when the user is ordering, because the fee is set then. The price moves under the bars with the saving below it. The cheaper-time and pick-up lines are dropped, so the features `cheaper-nearby` and `pick-up` are removed. The cut-off is when the fee climbs, not 5:30. This replaces older lines that say otherwise.
 - 2026-12-25: The way to add a fee moves from under the big price to a quiet line under the hours. The owner chose it: the app should help before it asks, and few people will add fees. It replaces older lines that name "Add the fee you see".
 - 2026-12-24: Dark mode is one feature. It is one set of colours that every screen shares, so half of it could not be shipped or judged.
 - 2026-12-24: The dark background is a warm near-black, not navy. The owner dropped the dark navy background, and this keeps the warmth of the light one. The colours are in `docs/design.md`.

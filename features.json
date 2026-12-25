@@ -49,7 +49,7 @@
     "screen": "plan",
     "description": "The main button opens the plan screen",
     "checks": [
-      "\"Nudge me before it climbs\" slides forward to \"When are you eating?\"",
+      "\"Nudge me before it climbs\" slides forward to \"When are you ordering?\"",
       "The back arrow slides the other way, to the opening screen"
     ],
     "status": "passing"
@@ -82,7 +82,7 @@
     "description": "The nudge arrives at the right time",
     "checks": [
       "With a Thursday 7pm plan, nothing appears before 5pm and the nudge appears at 5pm",
-      "It reads \"Hey, dinner at 7 tonight, right? Delivery's about to get expensive. Order by 5:30 and you'll save around $9.\"",
+      "It reads \"Hey, ordering at 7 tonight, right? Delivery's about to get expensive. Order before 6 and you'll save around $9.\"",
       "A Friday 8pm plan nudges on Friday, names 8 and says around $8",
       "With no plan set, no nudge appears"
     ],
@@ -142,33 +142,6 @@
     "status": "passing"
   },
   {
-    "id": "cheaper-nearby",
-    "screen": "plan",
-    "description": "When the chosen time is expensive, a cheaper time nearby is offered",
-    "checks": [
-      "Thursday 7pm offers \"Or eat at 9pm, usually $5 to $7\", Thursday 6pm offers 5pm at \"$4 to $6\", and Monday 7pm offers 8pm at \"$6 to $10\"",
-      "The offer is only there when the chosen time's bar is orange, and nothing else on the screen moves when it comes or goes",
-      "Tapping it picks that time: the bars, fee and message change smoothly, and \"Nudge me\" then sets a plan for that time",
-      "At 390 px and 320 px the offer is on one line and the plan screen fits without scrolling",
-      "It can be used by keyboard with a visible focus, is at least 44 px high, and the new time is announced",
-      "The drafted wording is listed in docs/for-owner.md"
-    ],
-    "status": "passing"
-  },
-  {
-    "id": "pick-up",
-    "screen": "plan",
-    "description": "When the chosen time is expensive, picking it up yourself is offered",
-    "checks": [
-      "Thursday 7pm says, next to the cheaper time, that picking it up yourself has no delivery fee",
-      "It is only there when the chosen time's bar is orange, and nothing else on the screen moves when it comes or goes",
-      "It only informs: the time picked, the message and the plan that \"Nudge me\" sets stay the same",
-      "At 390 px and 320 px it does not wrap, and the plan screen fits without scrolling",
-      "The drafted wording is listed in docs/for-owner.md"
-    ],
-    "status": "passing"
-  },
-  {
     "id": "see-plans",
     "screen": "plans",
     "description": "The plans that are set can be seen in one place",
@@ -205,7 +178,7 @@
       "A plan can be cancelled from \"Your plans\" without a question first, and it glides away",
       "A plan cancelled by mistake can be brought back with one tap, for a moment",
       "A cancelled plan never nudges, after a reload too, and a reminder on its way can be cancelled the same way",
-      "With no plan left, the opening screen says \"Eating later? I'll remind you in time.\" again",
+      "With no plan left, the opening screen says \"Ordering later? I'll remind you in time.\" again",
       "It can be used by keyboard with a visible focus, and is at least 44 px high",
       "The drafted wording is listed in docs/for-owner.md"
     ],
@@ -336,7 +309,7 @@
     "description": "The way to add a fee is a quiet line under the hours, not a link under the big price",
     "checks": [
       "Nothing sits between the advice line and the days. \"Add the fee you see\" is gone",
-      "\"Seeing a different fee?\" is a small grey line under the 10pm row, as in docs/mockups/5-opening-fee-line.png, with its left edge on the same line as the times",
+      "\"Seeing a different fee?\" is a small grey line under the 10pm row, as in docs/mockups/1-opening.png, with its left edge on the same line as the times",
       "Tapping it slides forward to the existing \"What fee do you see?\" screen, which stays as it is",
       "After \"Save fee\" the same spot says \"You saw $12. Change it\" for a $12 fee, until the hour is over, and tapping it opens the fee to change or remove",
       "The opening screen has no slider, field or other control for entering a fee",
@@ -346,5 +319,40 @@
       "README.md and the tests describe the new line and place"
     ],
     "status": "passing"
+  },
+  {
+    "id": "ordering-words",
+    "screen": "all",
+    "description": "The app asks when the user is ordering, and the nudge and reminder say to order before the fee climbs",
+    "checks": [
+      "The plan screen is headed \"When are you ordering?\", on one line at 390 px and 320 px",
+      "With no plan, the line above the opening button says \"Ordering later? I'll remind you in time.\"",
+      "Every nudge opens with \"Hey, ordering at 7 tonight, right?\", with the plan's own time, in all areas, including the nudge when waiting is fine",
+      "No screen, nudge or screen reader label still asks when the user is eating or says \"dinner at\". \"Nice. Enjoy your dinner.\" and \"Where are you eating?\" stay",
+      "The Thursday 7pm nudge reads \"Hey, ordering at 7 tonight, right? Delivery's about to get expensive. Order before 6 and you'll save around $9.\"",
+      "The reminder at 5:15 reads \"Me again. The fee climbs around 6. Order before then and you'll save around $9.\", with only \"Got it\"",
+      "No text says \"5:30\" or \"15 minutes left\"",
+      "An unanswered nudge or reminder leaves when the fee climbs, at 6pm, or 7pm where it climbs later",
+      "\"Remind in 15 min\" is offered only while the reminder would still come before the fee climbs",
+      "README.md and the tests use the new words"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "price-under-bars",
+    "screen": "plan",
+    "description": "The plan screen shows the price right under the bars, with how to save below it",
+    "checks": [
+      "The screen matches docs/mockups/2-plan.png: heading, days, bars, then \"Usual fee, Thursday 7pm\", \"$11 to $17\" and \"Order before 6pm and save around $9.\", with only the $9 in teal",
+      "\"Or eat at 9pm\" and \"Or pick it up yourself, no delivery fee\" are gone, for every day, time and area",
+      "\"I'll nudge you at 5pm, while it's $4 to $6.\" sits in grey just above the button",
+      "The saving follows the day and time picked: Thursday 6pm says $6 and Saturday 7pm says $12",
+      "When waiting is fine, such as Thursday 10pm, the saving line is gone and nothing else jumps",
+      "Where the fee climbs later, the line says so: Punggol on a Thursday at 8pm says \"Order before 7pm\"",
+      "Picking another time glides the price and fades the line, and the price stays in place",
+      "At 390 px and 320 px every line fits on one line and nothing overlaps, in light and dark",
+      "The same layout is used when changing a plan"
+    ],
+    "status": "failing"
   }
 ]

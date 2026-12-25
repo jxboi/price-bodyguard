@@ -52,18 +52,20 @@ Font: the phone's system font, with Inter as the fallback.
 - **Opening screen, when no change is coming:** "Good time to order."
 - **Opening button:** "Nudge me before it climbs", with no icon.
 - **Opening button, once the evening's nudge time, 5pm, has come:** "Nudge me next time".
-- **Line above the opening button:** "Eating later? I'll remind you in time."
+- **Line above the opening button:** "Ordering later? I'll remind you in time."
 - **The same line, when a plan is set:** "Thursday 7pm. I'll nudge you at 5pm.", or "Thursday 10pm. I'll nudge you then." when waiting is fine.
 - **The same line, with more than one plan:** the plan just set, then the next nudge to come once the app is opened again.
 - **The same line, while a reminder is on its way:** "I'll nudge you again at 5:15pm."
 - **Plan screen, when today's nudge time has gone:** "I'll nudge you at 5pm next Thursday."
+- **Plan screen heading:** "When are you ordering?"
+- **Plan screen, under the price:** "Order before 6pm and save around $9.", only when ordering early saves money. The hour is when the fee climbs.
 - **Plan button:** "Nudge me", with a thin outline bell.
-- **Nudge:** "Hey, dinner at 7 tonight, right? Delivery's about to get expensive. Order by 5:30 and you'll save around $9." Buttons: "Remind in 15 min" and "Got it".
+- **Nudge:** "Hey, ordering at 7 tonight, right? Delivery's about to get expensive. Order before 6 and you'll save around $9." Buttons: "Remind in 15 min" and "Got it".
 - **After "Got it":** "Nice. Enjoy your dinner."
 - **After "Remind in 15 min":** "Sure. Back at 5:15."
-- **Reminder:** "Me again. 15 minutes left before the fee climbs. Order by 5:30 and you'll save around $9." Button: "Got it".
-- **Nudge, where the fee climbs later than 6pm:** "Hey, dinner at 7 tonight, right? The fee climbs around 7. Order before then and you'll save around $7." The reminder: "Me again. The fee climbs around 7. Order before then and you'll save around $7."
-- **A plan for another area than the one in use:** a pin and the area's name, such as "Bedok", beside the plan's usual words. The nudge says "Hey, dinner at 7 tonight in Bedok, right?" and the reminder "15 minutes left before the fee climbs in Bedok." or "The fee climbs around 7 in Punggol."
+- **Reminder:** "Me again. The fee climbs around 6. Order before then and you'll save around $9." Button: "Got it".
+- **Nudge, where the fee climbs later than 6pm:** "Hey, ordering at 7 tonight, right? The fee climbs around 7. Order before then and you'll save around $7." The reminder: "Me again. The fee climbs around 7. Order before then and you'll save around $7."
+- **A plan for another area than the one in use:** a pin and the area's name, such as "Bedok", beside the plan's usual words. The nudge says "Hey, ordering at 7 tonight in Bedok, right?" and the reminder "The fee climbs around 6 in Bedok."
 - Times inside the app always show am or pm. A nudge can leave it out when "tonight" makes it clear.
 
 ## Tried and dropped
@@ -80,6 +82,9 @@ The owner rejected these. Bring one back only if the owner asks.
 - "Open Grab" and "Not tonight" buttons: the app informs, and the user decides what to do next.
 - "Add the fee you see" under the big price: it asked for help before the app had helped.
 - A fee slider that opens on the opening screen: it turned a glance into a form.
+- "Or eat at 9pm" on the plan screen: nobody planning dinner at 7 wants supper at 9.
+- "Or pick it up yourself, no delivery fee": redundant, everyone knows it.
+- "When are you eating?": the fee depends on when the order is placed.
 
 ## References for polish
 

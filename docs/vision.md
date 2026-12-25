@@ -12,7 +12,7 @@ Guests are coming, there is no time to go out for food, and you open the app. A 
 
 ## What changes
 
-You tell the app when you are eating, and nothing else: a day and a time. It watches for you and nudges you early: "Hey, dinner at 7 tonight, right? Delivery's about to get expensive. Order by 5:30 and you'll save around $9." You choose, and the evening goes to plan.
+You tell the app when you are ordering, and nothing else: a day and a time. It watches for you and nudges you early: "Hey, ordering at 7 tonight, right? Delivery's about to get expensive. Order before 6 and you'll save around $9." You choose, and the evening goes to plan.
 
 1. **The heart: the warning.** It reaches you before the spike, without you asking.
 2. **Behind it: the forecast.** It is the first thing you see when you open the app: average delivery fees by time of day, for any day of the week, with nothing to type in first.
