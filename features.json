@@ -345,6 +345,6 @@
       "It looks right in dark too, with the dark grey from docs/design.md",
       "README.md and the tests describe the new line and place"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
