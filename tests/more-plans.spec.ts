@@ -83,11 +83,11 @@ test('each plan brings its own nudge, and answering one leaves the other', async
   await setPlan(page)
   await setPlan(page, 'Friday', '8pm')
   await skip(page, 'to 5pm')
-  await expect(message(page)).toContainText('dinner at 7 tonight, right?')
+  await expect(message(page)).toContainText('ordering at 7 tonight, right?')
   await answer(page, 'Got it')
   await expect(actionLabel(page)).toHaveText("Friday 8pm. I'll nudge you at 5pm.")
   await skipQuietlyToNextDay(page, 'Fri')
-  await expect(message(page)).toContainText('dinner at 8 tonight, right?')
+  await expect(message(page)).toContainText('ordering at 8 tonight, right?')
   await expect(message(page)).toContainText('save around $8.')
   await answer(page, 'Got it')
   await skipQuietlyToNextDay(page, 'Sat')
@@ -105,9 +105,9 @@ test('a reminder for one plan, and a nudge nobody answers, leave the others', as
   await expect(message(page)).toContainText('Me again.')
   await answer(page, 'Got it')
   await skipQuietlyToNextDay(page, 'Fri')
-  await expect(message(page)).toContainText('dinner at 8 tonight, right?')
+  await expect(message(page)).toContainText('ordering at 8 tonight, right?')
   await skipQuietlyToNextDay(page, 'Sat')
-  await expect(message(page)).toContainText('dinner at 6 tonight, right?')
+  await expect(message(page)).toContainText('ordering at 6 tonight, right?')
 })
 
 test('the opening line shows the plan just set, then the next nudge once the app is opened again', async ({ page }) => {
@@ -144,7 +144,7 @@ test('another time for the same evening changes its plan, and it nudges once', a
     await expect(lockScreen(page)).toBeHidden()
   }
   await skip(page, 'to 10pm')
-  await expect(message(page)).toContainText('dinner at 10 tonight, right?')
+  await expect(message(page)).toContainText('ordering at 10 tonight, right?')
 })
 
 test('the same weekday next week is another evening', async ({ page }) => {
@@ -235,7 +235,7 @@ test('a nudge for one plan does not end the change of another', async ({ page })
   await change(page, 'Friday 7pm').tap()
   await pick(page, '.change-screen', ['8pm'])
   await skip(page, 'to 5pm')
-  await expect(message(page)).toContainText('dinner at 7 tonight, right?')
+  await expect(message(page)).toContainText('ordering at 7 tonight, right?')
   await answer(page, 'Got it')
   await page.getByRole('button', { name: 'Change plan', exact: true }).tap()
   await expect(titles(page)).toHaveText(['Friday 8pm'])
@@ -344,7 +344,7 @@ test('a plan kept by the app before it could hold more than one is still there',
   await openPlans(page)
   await expect(titles(page)).toHaveText(['Thursday 7pm', 'Friday 7pm'])
   await skip(page, 'to 5pm')
-  await expect(message(page)).toContainText('dinner at 7 tonight, right?')
+  await expect(message(page)).toContainText('ordering at 7 tonight, right?')
 })
 
 test('a plan for every day can be read to the end, and a moved one is brought into view', async ({ page }) => {

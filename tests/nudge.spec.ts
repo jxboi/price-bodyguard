@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 const thursdayAt7 =
-  "Hey, dinner at 7 tonight, right? Delivery's about to get expensive. Order by 5:30 and you'll save around $9."
+  "Hey, ordering at 7 tonight, right? Delivery's about to get expensive. Order before 6 and you'll save around $9."
 
 const lockScreen = (page: Page) => page.getByRole('region', { name: 'Lock screen' })
 const nudge = (page: Page) => page.locator('.nudge-message')
@@ -70,10 +70,10 @@ test('with no plan set, nothing nudges', async ({ page }) => {
   }
 })
 
-test('an unanswered nudge ages, then leaves once 5:30 has passed', async ({ page }) => {
+test('an unanswered nudge ages, then leaves when the fee climbs at 6pm', async ({ page }) => {
   await setPlan(page)
   await skipTo(page, 5)
-  for (const [time, age] of [['5:15', '15 min ago'], ['5:30', '30 min ago']]) {
+  for (const [time, age] of [['5:15', '15 min ago'], ['5:30', '30 min ago'], ['5:45', '45 min ago']]) {
     await skip(page, '15 min')
     await expect(page.locator('.lock-time')).toHaveText(time)
     await expect(page.locator('.nudge-age')).toHaveText(age)
@@ -168,6 +168,8 @@ test('the line about a set plan stays on one line for every day and time', async
 test('the line between the buttons moves and fades with the button that folds away', async ({ page }) => {
   await setPlan(page)
   await skip(page, 'to 5pm')
+  // One more skip, to 5:45, folds the button away: a reminder would come too late.
+  for (let quarter = 0; quarter < 2; quarter++) await skip(page, '15 min')
   await page.waitForTimeout(400)
   const remind = page.locator('.remind')
   const fullWidth = (await remind.boundingBox())!.width

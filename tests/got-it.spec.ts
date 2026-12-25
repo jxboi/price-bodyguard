@@ -36,7 +36,7 @@ test('"Got it" replies on one line in place of the message, then the app comes b
 
   await expect(lockScreen(page)).toBeHidden()
   await expect(mainButton(page)).toBeFocused()
-  await expect(page.locator('.action-label')).toHaveText("Eating later? I'll remind you in time.")
+  await expect(page.locator('.action-label')).toHaveText("Ordering later? I'll remind you in time.")
 })
 
 test('after "Got it", nothing nudges for that plan again', async ({ page }) => {

@@ -46,7 +46,7 @@ export function PlanScreen({ area, time, planToChange, heading, onBack, onSet }:
       </BackBar>
 
       <h1 className="plan-heading" ref={heading} tabIndex={-1} aria-describedby={areaTag}>
-        When are you eating?
+        When are you ordering?
       </h1>
 
       <DayPicker day={plan.day} onPick={setPickedDay} />

@@ -1,10 +1,7 @@
 import type { Area } from './areas'
-import { clockFace, formatTime, type ClockTime } from './clock'
-import { climbHour, feeRange, formatRange } from './fees'
-import { earlyHour, isWorthOrderingEarly, otherArea, planPromise, planReminder, saving, type ActivePlan } from './plan'
-
-/** How long a plan's nudge is good for, in minutes. The early one says so with its "Order by" time. */
-const timeToOrder = 30
+import { clockFace, clockHour, formatTime, laterThatDay, type ClockTime } from './clock'
+import { climbHour, feeRange, formatRange, type Hour } from './fees'
+import { isWorthOrderingEarly, otherArea, planPromise, planReminder, saving, type ActivePlan } from './plan'
 
 /** How long "Remind in 15 min" waits, in minutes. */
 const reminderWait = 15
@@ -14,7 +11,7 @@ export type Reminder = { plan: ActivePlan; at: ClockTime }
 
 /** A message on the lock screen. */
 export type Nudge = {
-  /** Before a climb, at the meal itself when waiting is fine, or the reminder the user asked for. */
+  /** Before a climb, at the plan's own hour when waiting is fine, or the reminder the user asked for. */
   kind: 'early' | 'cheap' | 'reminder'
   /** The plan it is about. */
   plan: ActivePlan
@@ -25,12 +22,22 @@ export type Nudge = {
   canRemind: boolean
 }
 
-/** When a plan's messages end. After this their advice may no longer be true. */
-const orderBy = (plan: ActivePlan): ClockTime => plan.nudgeAt + timeToOrder
+/** The hour the fee climbs after a plan's nudge, if it still does that evening. */
+function climbAfterNudge({ area, day, nudgeAt }: ActivePlan): Hour | undefined {
+  return climbHour(area, day, clockHour(nudgeAt))
+}
+
+/**
+ * When a plan's messages end: once the fee climbs, their advice is no longer true.
+ * With no climb to come, the fee they name is for that hour only.
+ */
+function endOf(plan: ActivePlan): ClockTime {
+  return laterThatDay(plan.nudgeAt, climbAfterNudge(plan) ?? clockHour(plan.nudgeAt) + 1)
+}
 
 /** Whether a plan's nudge can still come, or is waiting for an answer. */
 export function isOpen(plan: ActivePlan, now: ClockTime): boolean {
-  return now <= orderBy(plan)
+  return now < endOf(plan)
 }
 
 export function remindLater(plan: ActivePlan, now: ClockTime): Reminder {
@@ -38,8 +45,8 @@ export function remindLater(plan: ActivePlan, now: ClockTime): Reminder {
 }
 
 /**
- * What is on the lock screen now, if anything. If nobody answers, it leaves once
- * the time to order has gone. There is never more than one, because an evening
+ * What is on the lock screen now, if anything. If nobody answers, it leaves when
+ * the fee climbs. There is never more than one, because an evening
  * holds one plan or its reminder. It names the plan's area if that is not the one in use.
  */
 export function currentNudge(
@@ -53,11 +60,11 @@ export function currentNudge(
   }
   const plan = plans.find((plan) => now >= plan.nudgeAt && isOpen(plan, now))
   if (plan) {
-    // The meal is now, so there is no later order to be reminded of.
+    // The time to order is now, so there is no later order to be reminded of.
     if (!isWorthOrderingEarly(plan)) {
       return { kind: 'cheap', plan, at: plan.nudgeAt, message: cheapMessage(plan, areaInUse), canRemind: false }
     }
-    const canRemind = now + reminderWait < orderBy(plan)
+    const canRemind = now + reminderWait < endOf(plan)
     return { kind: 'early', plan, at: plan.nudgeAt, message: earlyMessage(plan, areaInUse), canRemind }
   }
 }
@@ -79,22 +86,28 @@ function inOtherArea(plan: ActivePlan, areaInUse: Area): string {
   return area ? ` in ${area}` : ''
 }
 
-/** What is coming, and what to do about it. The words for a climb around 6pm depend on the message. */
-function climbAdvice(plan: ActivePlan, climbsSoon: string, place = ''): string {
-  const climb = climbHour(plan.area, plan.day, earlyHour)!
-  const save = `and you'll save around $${saving(plan)}.`
-  if (climb === earlyHour + 1) return `${climbsSoon} Order by ${clockFace(orderBy(plan))} ${save}`
-  // The fee stays down for longer, so there is no such hurry. Drafted wording,
-  // waiting for the owner: see docs/for-owner.md.
-  return `The fee climbs around ${climb - 12}${place}. Order before then ${save}`
+/** When the fee climbs, for a nudge that comes before it does: 6 for 6pm. */
+function climbTime(plan: ActivePlan): number {
+  return climbAfterNudge(plan)! - 12
+}
+
+function orderBefore(plan: ActivePlan, time: string): string {
+  return `Order before ${time} and you'll save around $${saving(plan)}.`
 }
 
 function greeting(plan: ActivePlan, areaInUse: Area): string {
-  return `Hey, dinner at ${plan.hour - 12} tonight${inOtherArea(plan, areaInUse)}, right?`
+  return `Hey, ordering at ${plan.hour - 12} tonight${inOtherArea(plan, areaInUse)}, right?`
 }
 
 function earlyMessage(plan: ActivePlan, areaInUse: Area): string {
-  return `${greeting(plan, areaInUse)} ${climbAdvice(plan, "Delivery's about to get expensive.")}`
+  const climb = climbTime(plan)
+  // Where the fee stays down for longer, it is not about to climb yet. Drafted
+  // wording, waiting for the owner: see docs/for-owner.md.
+  const advice =
+    climb > 6
+      ? `The fee climbs around ${climb}. ${orderBefore(plan, 'then')}`
+      : `Delivery's about to get expensive. ${orderBefore(plan, `${climb}`)}`
+  return `${greeting(plan, areaInUse)} ${advice}`
 }
 
 /** Drafted wording, waiting for the owner: see docs/for-owner.md. It claims no saving, because there is none. */
@@ -102,9 +115,8 @@ function cheapMessage(plan: ActivePlan, areaInUse: Area): string {
   return `${greeting(plan, areaInUse)} Delivery's cheap now, usually ${formatRange(feeRange(plan.area, plan.day, plan.hour))}. Good time to order.`
 }
 
-function reminderMessage({ plan, at }: Reminder, areaInUse: Area): string {
-  const place = inOtherArea(plan, areaInUse)
-  return `Me again. ${climbAdvice(plan, `${orderBy(plan) - at} minutes left before the fee climbs${place}.`, place)}`
+function reminderMessage({ plan }: Reminder, areaInUse: Area): string {
+  return `Me again. The fee climbs around ${climbTime(plan)}${inOtherArea(plan, areaInUse)}. ${orderBefore(plan, 'then')}`
 }
 
 /** What the app promises while a reminder is on its way. */

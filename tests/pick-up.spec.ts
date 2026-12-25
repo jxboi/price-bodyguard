@@ -27,7 +27,7 @@ const layout = (page: Page) =>
 
 const openPlan = async (page: Page) => {
   await page.locator('.opening-screen .main-button').tap()
-  await expect(page.getByRole('heading', { name: 'When are you eating?' })).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('heading', { name: 'When are you ordering?' })).toBeInViewport({ ratio: 1 })
 }
 
 const skipHour = (page: Page) => page.getByRole('button', { name: /^Skip to/ }).tap()

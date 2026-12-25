@@ -606,7 +606,7 @@ button:focus-visible {
 /* Always one line: it shrinks to fit phones narrower than 390px. */
 .plan-heading {
   margin-top: 30px;
-  font-size: min(32px, 9.35cqi);
+  font-size: min(30px, 8.77cqi);
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.025em;

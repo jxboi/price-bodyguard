@@ -70,7 +70,7 @@ export function OpeningScreen(props: Props) {
             <AreaTag area={reminderArea} />
           </div>
           <p aria-hidden={reminder !== undefined}>
-            <CrossFade text={reminder ?? "Eating later? I'll remind you in time."} />
+            <CrossFade text={reminder ?? "Ordering later? I'll remind you in time."} />
           </p>
           <ForwardIcon />
           {reminder && (

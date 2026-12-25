@@ -62,6 +62,11 @@ export function nextTimeAt(now: ClockTime, day: Day, hour: Hour): ClockTime {
   return time > now ? time : time + minutesPerWeek
 }
 
+/** That hour on the same date as the time given. */
+export function laterThatDay(time: ClockTime, hour: number): ClockTime {
+  return Math.floor(time / minutesPerDay) * minutesPerDay + hour * minutesPerHour
+}
+
 /** The time as a phone's clock shows it: "5:00" or "5:15". */
 export function clockFace(time: ClockTime): string {
   return `${clockHour(time) - 12}:${String(time % minutesPerHour).padStart(2, '0')}`

@@ -28,7 +28,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => document.fonts.ready)
   await page.getByRole('button', { name: 'Nudge me before it climbs' }).tap()
-  await expect(page.getByRole('heading', { name: 'When are you eating?' })).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('heading', { name: 'When are you ordering?' })).toBeInViewport({ ratio: 1 })
 })
 
 test('every expensive time has an offer on one line, and no other time does', async ({ page }) => {

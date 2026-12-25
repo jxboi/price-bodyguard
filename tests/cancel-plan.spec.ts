@@ -10,7 +10,7 @@ const notice = (page: Page) => page.locator('.undo-bar p')
 const titles = (page: Page) => page.locator('.plan-title')
 const lockScreen = (page: Page) => page.getByRole('region', { name: 'Lock screen' })
 const skip = (page: Page, to: string) => page.getByRole('button', { name: `Skip ${to}`, exact: true }).tap()
-const noPlan = "Eating later? I'll remind you in time."
+const noPlan = "Ordering later? I'll remind you in time."
 
 /** Longer than a cancelled plan can be brought back. */
 const afterUndo = { timeout: 9000 }
@@ -76,7 +76,7 @@ test('a plan is cancelled at once and glides away, and Undo glides it back', asy
   await expect(titles(page)).toHaveText(['Thursday 7pm'])
   await expect(undo(page)).toBeHidden()
   await skip(page, 'to 5pm')
-  await expect(page.locator('.nudge-message')).toContainText('dinner at 7 tonight, right?')
+  await expect(page.locator('.nudge-message')).toContainText('ordering at 7 tonight, right?')
 })
 
 test('with nothing left, the opening screen comes back once it is too late to undo', async ({ page }) => {

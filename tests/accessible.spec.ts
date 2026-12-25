@@ -68,7 +68,7 @@ test('a whole evening works by keyboard alone', async ({ page }) => {
   await expect(opening(page).getByRole('button', { name: 'Seeing a different fee?' })).toBeFocused()
   await press(page, 'Tab', 'Enter')
 
-  await expect(page.getByRole('heading', { name: 'When are you eating?' })).toBeFocused()
+  await expect(page.getByRole('heading', { name: 'When are you ordering?' })).toBeFocused()
   await press(page, 'Tab')
   await expect(plan(page).getByRole('radio', { name: 'Thursday' })).toBeFocused()
   await press(page, 'Tab', 'ArrowRight')

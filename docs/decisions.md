@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-25: A nudge for a time when waiting is fine also leaves when the fee climbs. With no climb left that evening, such as at 9pm or 10pm, it leaves when its hour is over, because the fee it names is for that hour. The old limit of 30 minutes went with "Order by 5:30".
+- 2026-12-25: Every screen heading is 30 px instead of 32, as measured in the new plan mockup, and a little smaller on small phones. "When are you ordering?" is longer than the old words and ran past the right edge.
 - 2026-12-25: The owner changed the plan screen and the nudge. The app asks when the user is ordering, because the fee is set then. The price moves under the bars with the saving below it. The cheaper-time and pick-up lines are dropped, so the features `cheaper-nearby` and `pick-up` are removed. The cut-off is when the fee climbs, not 5:30. This replaces older lines that say otherwise.
 - 2026-12-25: The way to add a fee moves from under the big price to a quiet line under the hours. The owner chose it: the app should help before it asks, and few people will add fees. It replaces older lines that name "Add the fee you see".
 - 2026-12-24: Dark mode is one feature. It is one set of colours that every screen shares, so half of it could not be shipped or judged.

@@ -5,7 +5,7 @@ const plans = (page: Page) => page.locator('.plans-screen')
 const changing = (page: Page) => page.locator('.change-screen')
 const line = (page: Page) => page.getByRole('button', { name: 'See your plans' })
 const plansHeading = (page: Page) => page.getByRole('heading', { name: 'Your plans' })
-const planHeading = (page: Page) => page.getByRole('heading', { name: 'When are you eating?' })
+const planHeading = (page: Page) => page.getByRole('heading', { name: 'When are you ordering?' })
 const row = (page: Page) => page.getByRole('button', { name: /^Change (?!plan)/ })
 const save = (page: Page) => page.getByRole('button', { name: 'Change plan', exact: true })
 const lockScreen = (page: Page) => page.getByRole('region', { name: 'Lock screen' })
@@ -118,7 +118,7 @@ test('the nudge comes for the new day, and not for the old one', async ({ page }
     await expect(lockScreen(page)).toBeHidden()
   }
   await skip(page, 'to 5pm')
-  await expect(message(page)).toContainText('dinner at 8 tonight, right?')
+  await expect(message(page)).toContainText('ordering at 8 tonight, right?')
   await expect(message(page)).toContainText('save around $8.')
 })
 
@@ -131,7 +131,7 @@ test('the nudge comes for the new time, and not for the old one', async ({ page 
     await expect(lockScreen(page)).toBeHidden()
   }
   await skip(page, 'to 9pm')
-  await expect(message(page)).toContainText('dinner at 9 tonight, right?')
+  await expect(message(page)).toContainText('ordering at 9 tonight, right?')
 })
 
 test('going back leaves the plan as it was, and the next visit starts from it', async ({ page }) => {
@@ -146,7 +146,7 @@ test('going back leaves the plan as it was, and the next visit starts from it', 
   await row(page).tap()
   await expectPicked(page, 'Thursday', '7pm')
   await skip(page, 'to 5pm')
-  await expect(message(page)).toContainText('dinner at 7 tonight, right?')
+  await expect(message(page)).toContainText('ordering at 7 tonight, right?')
 })
 
 test('the screen for a new plan keeps its own choices', async ({ page }) => {
@@ -193,7 +193,7 @@ test('when the nudge comes while its plan is being changed, that ends', async ({
   await row(page).tap()
   await pick(page, '.change-screen', ['Friday'])
   await skip(page, 'to 5pm')
-  await expect(message(page)).toContainText('dinner at 7 tonight, right?')
+  await expect(message(page)).toContainText('ordering at 7 tonight, right?')
   await page.getByRole('button', { name: 'Got it' }).tap()
   await expect(lockScreen(page)).toBeHidden({ timeout: 6000 })
   await expect(opening(page).locator('.main-button')).toBeFocused()

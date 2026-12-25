@@ -2,7 +2,7 @@ import type { Area } from './areas'
 import { clockDay, clockHour, isSameDate, minutesPerDay, nextTimeAt, type ClockTime } from './clock'
 import { averageFee, dayNames, feeRange, formatHour, formatRange, hours, isExpensive, worthwhileSaving, type Day, type Hour } from './fees'
 
-/** When the user is eating, and where. The fees are the ones for that area. */
+/** When the user is ordering, and where the food goes. The fees are the ones for that area. */
 export type Plan = { area: Area; day: Day; hour: Hour }
 
 /** The plan's area when it is not the one in use, and so has to be named. */
