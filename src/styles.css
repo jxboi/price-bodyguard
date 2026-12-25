@@ -442,9 +442,9 @@ button:focus-visible {
 }
 
 .hours {
-  /* The space below keeps the last row clear of the fade above the button. */
-  margin: 20px 0 24px;
+  margin: 20px 0 0;
   padding: 0;
+  border-bottom: 1px solid var(--line);
   list-style: none;
 }
 
@@ -679,19 +679,6 @@ button:focus-visible {
   margin-left: auto;
   font-variant-numeric: tabular-nums;
   text-align: right;
-}
-
-/* Under the advice, before the days. Its tap target takes most of the space around it. */
-.add-fee {
-  align-self: flex-start;
-  margin-top: 2px;
-  font-size: 16px;
-  line-height: 22px;
-  white-space: nowrap;
-}
-
-.add-fee + .day-picker {
-  margin-top: 12px;
 }
 
 .fee-seen {
@@ -1178,6 +1165,29 @@ button:focus-visible {
   border-radius: 2px;
   outline: 2px solid var(--text);
   outline-offset: 4px;
+}
+
+/* Under the hours, and quiet: the app helps before it asks. */
+.add-fee {
+  align-self: flex-start;
+  height: 48px;
+  /* Keeps the line clear of the fade above the main button. */
+  margin-bottom: 24px;
+  /* The keyboard can reach it while it is behind the main button. It then scrolls clear
+     of the button, the line above that and the fade, and no further, because the page
+     would scroll for the rest. */
+  --covered: 144px;
+  scroll-margin-bottom: calc(var(--covered) + max(0px, env(safe-area-inset-bottom) - 24px));
+  color: var(--grey);
+  font-size: 15px;
+  font-weight: inherit;
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+/* The plan's area adds a line of 22px above the button. */
+.opening-screen:has(.reminder-area:not(.unneeded)) .add-fee {
+  --covered: 166px;
 }
 
 /* Over the rest of the row, which opens the plan. */
